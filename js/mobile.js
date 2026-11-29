@@ -1,4 +1,4 @@
-// TradeVault Mobile — sidebar hidden on phones only
+// TradeVault Mobile — minimal (navbar handles everything)
 (function () {
     if (window.innerWidth <= 768) {
         const st = document.createElement('style');
