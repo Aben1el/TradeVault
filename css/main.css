@@ -1618,3 +1618,86 @@ body.sidebar-collapsed main,
 body.tv-sb-min main {
     margin-left: 76px !important;
 }
+
+/* ============ UNIVERSAL SIDEBAR COLLAPSE FIX ============ */
+
+/* Force glass effect only (no width lock) */
+.sidebar {
+    background: rgba(10, 10, 12, 0.85) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
+    transition: width 0.3s ease !important;
+}
+
+/* Expanded: 260px */
+body:not(.sidebar-collapsed):not(.tv-sb-min) .sidebar {
+    width: 260px !important;
+}
+
+/* Collapsed: 76px — overrides ANY previous width rule */
+body.sidebar-collapsed .sidebar,
+body.tv-sb-min .sidebar,
+.sidebar.collapsed,
+.sidebar.mini {
+    width: 76px !important;
+}
+
+/* Hide text labels when collapsed */
+body.sidebar-collapsed .sidebar .nav-item span,
+body.tv-sb-min .sidebar .nav-item span,
+body.sidebar-collapsed .sidebar .nav-item p,
+body.tv-sb-min .sidebar .nav-item p,
+body.sidebar-collapsed .sidebar .brand-text,
+body.tv-sb-min .sidebar .brand-text,
+body.sidebar-collapsed .sidebar > div:first-child span,
+body.tv-sb-min .sidebar > div:first-child span,
+body.sidebar-collapsed .sidebar > div:first-child strong,
+body.tv-sb-min .sidebar > div:first-child strong {
+    display: none !important;
+}
+
+/* Center icons when collapsed */
+body.sidebar-collapsed .sidebar .nav-item,
+body.tv-sb-min .sidebar .nav-item {
+    justify-content: center !important;
+    padding: 0.8rem 0 !important;
+}
+
+/* Center top row when collapsed */
+body.sidebar-collapsed .sidebar > div:first-child,
+body.tv-sb-min .sidebar > div:first-child {
+    justify-content: center !important;
+}
+
+/* Hide footer text when collapsed */
+body.sidebar-collapsed .sidebar-footer strong,
+body.tv-sb-min .sidebar-footer strong,
+body.sidebar-collapsed .sidebar-footer small,
+body.tv-sb-min .sidebar-footer small,
+body.sidebar-collapsed .sidebar-footer .btn,
+body.tv-sb-min .sidebar-footer .btn {
+    display: none !important;
+}
+
+body.sidebar-collapsed .sidebar-footer,
+body.tv-sb-min .sidebar-footer {
+    justify-content: center !important;
+    padding: 0.8rem 0.4rem !important;
+}
+
+/* Main content margin — responsive to state */
+body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
+body:not(.sidebar-collapsed):not(.tv-sb-min) .main-content,
+body:not(.sidebar-collapsed):not(.tv-sb-min) main {
+    margin-left: 260px !important;
+}
+
+body.sidebar-collapsed #mainContent,
+body.tv-sb-min #mainContent,
+body.sidebar-collapsed .main-content,
+body.tv-sb-min .main-content,
+body.sidebar-collapsed main,
+body.tv-sb-min main {
+    margin-left: 76px !important;
+}
