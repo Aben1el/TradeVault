@@ -61,6 +61,55 @@
     </style>
 </head>
 <body>
+    <!-- ============ TRADEVAULT TOP NAVBAR ============ -->
+<nav id="tvNavbar" style="position:fixed;top:0;left:0;right:0;height:64px;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(10,12,16,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(217,224,231,0.08);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <div style="display:flex;align-items:center;gap:2rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#D9E0E7;">
+            <span style="font-size:1.3rem;">◆</span>
+            <span>TradeVault</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.25rem;">
+            <a class="tv-nav-link" data-go="dashboard" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📊 Dashboard</a>
+            <a class="tv-nav-link" data-go="journal" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📄 Journal</a>
+            <a class="tv-nav-link" data-go="trades" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📈 Trades</a>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button id="tvThemeBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(217,224,231,0.1);background:rgba(217,224,231,0.05);color:#A6AEB6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🌙</button>
+    </div>
+</nav>
+<style>
+    .sidebar, #sidebar, aside.sidebar { display: none !important; }
+    #mainContent, .main-content, main { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; padding-left: 2rem !important; padding-right: 2rem !important; }
+    .tv-nav-link:hover { background: rgba(217,224,231,0.08); color: #D9E0E7; }
+    .tv-nav-link.active { background: rgba(217,224,231,0.12); color: #D9E0E7; }
+    @media (max-width: 768px) {
+        #tvNavbar { padding: 0 1rem; }
+        #mainContent, .main-content, main { padding-left: 1rem !important; padding-right: 1rem !important; }
+    }
+</style>
+<script>
+    document.querySelectorAll('.tv-nav-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const go = link.dataset.go;
+            if (window.app && window.app.navigateTo) window.app.navigateTo(go);
+        });
+    });
+    document.getElementById('tvThemeBtn').addEventListener('click', () => {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-theme') || 'dark';
+        const next = current === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('tv_theme', next);
+        document.getElementById('tvThemeBtn').textContent = next === 'light' ? '☀️' : '🌙';
+    });
+    const savedTheme = localStorage.getItem('tv_theme');
+    if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('tvThemeBtn').textContent = savedTheme === 'light' ? '☀️' : '🌙';
+    }
+</script>
     <!-- Loading Screen v3 -->
     <div id="loading-screen">
         <div class="loader-content">
