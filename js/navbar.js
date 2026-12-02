@@ -1,122 +1,161 @@
-// ============ TradeVault Premium Top Navbar ============
+// ============ TradeVault Floating Centered Glass Navbar ============
 (function () {
     if (window.__tvNavbarLoaded) return;
     window.__tvNavbarLoaded = 1;
 
+    const ICONS = {
+        dashboard: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/></svg>',
+        journal: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+        trades: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
+        reviews: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        strategies: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        analytics: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+        psychology: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        calculators: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+        goals: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+        settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+        profile: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        home: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        logout: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        chevron: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+        menu: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+    };
+
     const NAV_ITEMS = [
-        { id: 'dashboard', label: 'Dashboard', icon: '📊', primary: true },
-        { id: 'journal', label: 'Journal', icon: '📄', primary: true },
-        { id: 'trades', label: 'Trades', icon: '📈', primary: true },
-        { id: 'reviews', label: 'Reviews', icon: '📖' },
-        { id: 'strategies', label: 'Strategies', icon: '⭐' },
-        { id: 'analytics', label: 'Analytics', icon: '📉' },
-        { id: 'psychology', label: 'Psychology', icon: '❤️' },
-        { id: 'calculators', label: 'Calculators', icon: '🧮' },
-        { id: 'goals', label: 'Goals', icon: '🎯' },
+        { id: 'dashboard', label: 'Dashboard', tier: 'primary' },
+        { id: 'journal', label: 'Journal', tier: 'primary' },
+        { id: 'trades', label: 'Trades', tier: 'primary' },
+        { id: 'reviews', label: 'Reviews', tier: 'mid' },
+        { id: 'strategies', label: 'Strategies', tier: 'mid' },
+        { id: 'analytics', label: 'Analytics', tier: 'mid' },
+        { id: 'psychology', label: 'Psychology', tier: 'more' },
+        { id: 'calculators', label: 'Calculators', tier: 'more' },
+        { id: 'goals', label: 'Goals', tier: 'more' },
+        { id: 'settings', label: 'Settings', tier: 'more' }
     ];
 
-    function waitForApp(cb) {
-        if (window.app && window.app.navigateTo) return cb();
-        const check = setInterval(() => {
-            if (window.app && window.app.navigateTo) { clearInterval(check); cb(); }
-        }, 100);
-        setTimeout(() => clearInterval(check), 10000);
+    function syncAppActiveClass() {
+        const mc = document.getElementById('mainContent');
+        const active = !!(mc && mc.style.display === 'block');
+        document.body.classList.toggle('tv-app-active', active);
+    }
+
+    function navigateToSection(sectionId) {
+        if (!sectionId) return;
+        if (window.app && typeof window.app.navigateTo === 'function') {
+            window.app.navigateTo(sectionId);
+        } else {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const sec = document.getElementById(sectionId);
+            if (sec) sec.classList.add('active');
+        }
+        updateActiveState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function buildNavbar() {
         if (document.getElementById('tvNavbar')) return;
 
-        // Hide sidebar completely
-        document.querySelectorAll('.sidebar, #sidebar, aside.sidebar').forEach(el => {
+        // Keep legacy sidebar & mobile hamburger hidden
+        document.querySelectorAll('.sidebar, #sidebar, aside.sidebar, #mobileMenuToggle').forEach(el => {
             el.style.display = 'none';
         });
 
         const nav = document.createElement('nav');
         nav.id = 'tvNavbar';
+        nav.setAttribute('aria-label', 'Journal navigation');
         nav.innerHTML = `
             <div class="tv-nav-left">
-                <div class="tv-logo">
-                    <span class="tv-logo-mark">◆</span>
+                <button type="button" class="tv-logo" id="tvLogoHomeBtn" title="Back to Dashboard">
+                    <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
                     <span class="tv-logo-text">TradeVault</span>
-                </div>
+                </button>
+                <div class="tv-nav-divider"></div>
                 <div class="tv-nav-links">
-                    ${NAV_ITEMS.filter(i => i.primary).map(i => `
-                        <a class="tv-nav-link" data-go="${i.id}">
-                            <span class="tv-nav-icon">${i.icon}</span>
+                    ${NAV_ITEMS.filter(i => i.tier === 'primary' || i.tier === 'mid').map(i => `
+                        <button type="button" class="tv-nav-link ${i.tier === 'mid' ? 'tv-nav-mid' : ''}" data-go="${i.id}">
+                            <span class="tv-nav-icon">${ICONS[i.id]}</span>
                             <span class="tv-nav-label">${i.label}</span>
-                        </a>
+                        </button>
                     `).join('')}
                     <div class="tv-dropdown tv-more-dropdown">
-                        <button class="tv-nav-link tv-dropdown-toggle">
-                            <span class="tv-nav-icon">⋯</span>
-                            <span class="tv-nav-label">More</span>
-                            <span class="tv-arrow">▾</span>
+                        <button type="button" class="tv-nav-link tv-dropdown-toggle" id="tvMoreBtn">
+                            <span class="tv-nav-label" id="tvMoreLabel">More</span>
+                            <span class="tv-arrow">${ICONS.chevron}</span>
                         </button>
-                        <div class="tv-dropdown-menu">
-                            ${NAV_ITEMS.filter(i => !i.primary).map(i => `
-                                <a class="tv-dropdown-item" data-go="${i.id}">
-                                    <span class="tv-dropdown-icon">${i.icon}</span>
+                        <div class="tv-dropdown-menu" id="tvMoreMenu">
+                            ${NAV_ITEMS.filter(i => i.tier === 'mid').map(i => `
+                                <button type="button" class="tv-dropdown-item tv-dropdown-mid" data-go="${i.id}">
+                                    <span class="tv-dropdown-icon">${ICONS[i.id]}</span>
                                     <span>${i.label}</span>
-                                </a>
+                                </button>
+                            `).join('')}
+                            <div class="tv-menu-divider tv-dropdown-mid-divider"></div>
+                            ${NAV_ITEMS.filter(i => i.tier === 'more').map(i => `
+                                <button type="button" class="tv-dropdown-item" data-go="${i.id}">
+                                    <span class="tv-dropdown-icon">${ICONS[i.id]}</span>
+                                    <span>${i.label}</span>
+                                </button>
                             `).join('')}
                         </div>
                     </div>
                 </div>
             </div>
             <div class="tv-nav-right">
-                <div class="tv-sync-pill">
-                    <span class="tv-sync-dot"></span>
-                    <span class="tv-sync-text">LIVE</span>
-                </div>
-                <button class="tv-icon-btn" id="tvThemeBtn" title="Toggle theme">
-                    <span id="tvThemeIcon">🌙</span>
+                <button type="button" class="tv-icon-btn" id="tvThemeBtn" title="Toggle theme">
+                    <span id="tvThemeIcon">${ICONS.moon}</span>
                 </button>
                 <div class="tv-dropdown tv-profile-dropdown">
-                    <button class="tv-profile-btn" id="tvProfileBtn">
+                    <button type="button" class="tv-profile-btn" id="tvProfileBtn" title="Account & Profile">
                         <div class="tv-avatar" id="tvNavAvatar">T</div>
-                        <div class="tv-profile-info">
-                            <span class="tv-profile-name" id="tvNavName">Trader</span>
-                            <span class="tv-profile-plan" id="tvNavPlan">Pro</span>
-                        </div>
-                        <span class="tv-arrow">▾</span>
+                        <span class="tv-profile-name" id="tvNavName">Trader</span>
+                        <span class="tv-arrow">${ICONS.chevron}</span>
                     </button>
                     <div class="tv-dropdown-menu tv-profile-menu">
                         <div class="tv-profile-header">
                             <div class="tv-avatar tv-avatar-lg" id="tvProfileAvatar">T</div>
                             <div>
                                 <div class="tv-profile-name" id="tvProfileName">Trader</div>
-                                <div class="tv-profile-plan" id="tvProfilePlan">Pro Trader</div>
+                                <div class="tv-profile-plan" id="tvProfilePlan">Trading Journal</div>
                             </div>
                         </div>
                         <div class="tv-menu-divider"></div>
-                        <a class="tv-dropdown-item" data-go="settings">
-                            <span>⚙️</span><span>Settings</span>
+                        <a class="tv-dropdown-item" href="profile.html">
+                            <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Profile</span>
                         </a>
-                        <a class="tv-dropdown-item" id="tvUpgradeLink">
-                            <span>⭐</span><span>Upgrade to Pro</span>
-                        </a>
-                        <a class="tv-dropdown-item" id="tvInstallLink">
-                            <span>📱</span><span>Install App</span>
-                        </a>
-                        <div class="tv-menu-divider"></div>
-                        <a class="tv-dropdown-item tv-danger" id="tvLogoutLink">
-                            <span>🚪</span><span>Logout</span>
-                        </a>
+                        <button type="button" class="tv-dropdown-item" data-go="settings">
+                            <span class="tv-dropdown-icon">${ICONS.settings}</span><span>Settings</span>
+                        </button>
+                        <button type="button" class="tv-dropdown-item" id="tvHomeLink">
+                            <span class="tv-dropdown-icon">${ICONS.home}</span><span>Back to Home</span>
+                        </button>
+                        <div class="tv-menu-divider" id="tvLogoutDivider" style="display:none;"></div>
+                        <button type="button" class="tv-dropdown-item tv-danger" id="tvLogoutLink" style="display:none;">
+                            <span class="tv-dropdown-icon">${ICONS.logout}</span><span>Log Out</span>
+                        </button>
                     </div>
                 </div>
-                <button class="tv-icon-btn tv-mobile-toggle" id="tvMobileToggle">
-                    <span>☰</span>
+                <button type="button" class="tv-icon-btn tv-mobile-toggle" id="tvMobileToggle" aria-label="Menu">
+                    ${ICONS.menu}
                 </button>
             </div>
         `;
         document.body.appendChild(nav);
 
-        // Navigation
+        // Logo click -> Dashboard
+        document.getElementById('tvLogoHomeBtn').addEventListener('click', () => {
+            navigateToSection('dashboard');
+            closeAllDropdowns();
+        });
+
+        // Navigation clicks
         nav.querySelectorAll('[data-go]').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
-                const go = el.dataset.go;
-                if (window.app && window.app.navigateTo) window.app.navigateTo(go);
+                e.stopPropagation();
+                navigateToSection(el.dataset.go);
                 closeAllDropdowns();
                 closeMobileMenu();
             });
@@ -132,63 +171,69 @@
             updateThemeIcon();
         });
 
+        // More dropdown
+        document.getElementById('tvMoreBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDropdown('.tv-more-dropdown');
+        });
+
         // Profile dropdown
         document.getElementById('tvProfileBtn').addEventListener('click', (e) => {
             e.stopPropagation();
             toggleDropdown('.tv-profile-dropdown');
         });
 
-        // More dropdown
-        document.querySelector('.tv-more-dropdown .tv-dropdown-toggle').addEventListener('click', (e) => {
+        // Back to home
+        document.getElementById('tvHomeLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            closeAllDropdowns();
+            if (typeof window.tvShowLanding === 'function') window.tvShowLanding();
+            else {
+                const back = document.getElementById('backToHomeBtn');
+                if (back) back.click();
+            }
+        });
+
+        // Logout (shown only if signed in)
+        document.getElementById('tvLogoutLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.tvClient && tvClient.auth) {
+                tvClient.auth.signOut().then(() => {
+                    localStorage.removeItem('tv_active_account_id');
+                    location.href = 'auth.html';
+                });
+            }
+        });
+
+        // Mobile toggle
+        document.getElementById('tvMobileToggle').addEventListener('click', (e) => {
             e.stopPropagation();
-            toggleDropdown('.tv-more-dropdown');
+            toggleMobileMenu();
         });
 
         // Close dropdowns on outside click
         document.addEventListener('click', closeAllDropdowns);
 
-        // Mobile toggle
-        document.getElementById('tvMobileToggle').addEventListener('click', toggleMobileMenu);
-
-        // Upgrade link
-        document.getElementById('tvUpgradeLink').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (window.tvPlan && tvPlan.showUpgrade) tvPlan.showUpgrade();
-            closeAllDropdowns();
-        });
-
-        // Install link
-        document.getElementById('tvInstallLink').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (window.showToast) showToast('Use "Add to Home Screen" in your browser menu');
-            closeAllDropdowns();
-        });
-
-        // Logout
-        document.getElementById('tvLogoutLink').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (window.tvClient && tvClient.auth) {
-                tvClient.auth.signOut().then(() => {
-                    localStorage.clear();
-                    location.href = 'auth.html';
-                });
-            } else {
-                localStorage.clear();
-                location.href = 'auth.html';
-            }
-        });
-
+        syncAppActiveClass();
         updateActiveState();
         syncProfileInfo();
         updateThemeIcon();
 
-        new MutationObserver(() => { updateActiveState(); syncProfileInfo(); }).observe(document.body, {
+        const mc = document.getElementById('mainContent');
+        if (mc) {
+            new MutationObserver(syncAppActiveClass).observe(mc, { attributes: true, attributeFilter: ['style'] });
+        }
+        new MutationObserver(() => {
+            updateActiveState();
+            syncProfileInfo();
+        }).observe(document.body, {
             childList: true, subtree: true, attributes: true, attributeFilter: ['class']
         });
     }
 
     function toggleDropdown(selector) {
         const dd = document.querySelector(selector);
+        if (!dd) return;
         const isOpen = dd.classList.contains('open');
         closeAllDropdowns();
         if (!isOpen) dd.classList.add('open');
@@ -201,33 +246,50 @@
     function updateActiveState() {
         const active = document.querySelector('.section.active');
         const id = active ? active.id : 'dashboard';
-        document.querySelectorAll('.tv-nav-link[data-go], .tv-dropdown-item[data-go]').forEach(el => {
+        document.querySelectorAll('#tvNavbar [data-go], #tvMobileMenu [data-go]').forEach(el => {
             el.classList.toggle('active', el.dataset.go === id);
         });
+        const moreIds = ['psychology', 'calculators', 'goals', 'settings'];
+        const midIds = ['reviews', 'strategies', 'analytics'];
+        const isNarrow = window.innerWidth <= 1080;
+        const inMore = moreIds.includes(id) || (isNarrow && midIds.includes(id));
+        const moreBtn = document.getElementById('tvMoreBtn');
+        const moreLabel = document.getElementById('tvMoreLabel');
+        if (moreBtn) moreBtn.classList.toggle('active', inMore);
+        if (moreLabel) {
+            const match = NAV_ITEMS.find(i => i.id === id);
+            moreLabel.textContent = (inMore && match) ? match.label : 'More';
+        }
     }
 
     function syncProfileInfo() {
-        const name = localStorage.getItem('tv_name') || 'Trader';
-        const plan = localStorage.getItem('tv_plan') || 'free';
-        const planLabel = plan === 'pro' ? 'Pro' : plan === 'owner' ? 'Owner' : 'Free';
-        const planFull = plan === 'pro' ? 'Pro Trader' : plan === 'owner' ? 'Owner' : 'Free Plan';
+        const prof = window.tvProfile;
+        const name = (prof && (prof.username || prof.name)) || localStorage.getItem('tv_name') || 'Trader';
         const initial = name.charAt(0).toUpperCase();
 
-        ['tvNavName', 'tvProfileName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = name; });
-        ['tvNavAvatar', 'tvProfileAvatar'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = initial; });
-        const np = document.getElementById('tvNavPlan'); if (np) np.textContent = planLabel;
-        const pp = document.getElementById('tvProfilePlan'); if (pp) pp.textContent = planFull;
+        ['tvNavName', 'tvProfileName'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = name;
+        });
+        ['tvNavAvatar', 'tvProfileAvatar'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = initial;
+        });
 
-        const upgradeLink = document.getElementById('tvUpgradeLink');
-        if (upgradeLink) upgradeLink.style.display = (plan === 'pro' || plan === 'owner') ? 'none' : '';
+        const hasAuth = !!(window.tvClient && window.tvProfile);
+        const ld = document.getElementById('tvLogoutDivider');
+        const ll = document.getElementById('tvLogoutLink');
+        if (ld) ld.style.display = hasAuth ? '' : 'none';
+        if (ll) ll.style.display = hasAuth ? '' : 'none';
     }
 
     function updateThemeIcon() {
         const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const svg = current === 'light' ? ICONS.sun : ICONS.moon;
         const icon = document.getElementById('tvThemeIcon');
-        if (icon) icon.textContent = current === 'light' ? '☀️' : '🌙';
+        if (icon) icon.innerHTML = svg;
         const mobileIcon = document.getElementById('tvThemeIconMobile');
-        if (mobileIcon) mobileIcon.textContent = current === 'light' ? '☀️' : '🌙';
+        if (mobileIcon) mobileIcon.innerHTML = svg;
     }
 
     function toggleMobileMenu() {
@@ -238,24 +300,30 @@
         menu.id = 'tvMobileMenu';
         menu.innerHTML = `
             <div class="tv-mobile-header">
-                <div class="tv-logo"><span class="tv-logo-mark">◆</span><span>TradeVault</span></div>
-                <button class="tv-mobile-close">✕</button>
+                <div class="tv-logo">
+                    <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
+                    <span>TradeVault</span>
+                </div>
+                <button type="button" class="tv-mobile-close" aria-label="Close">✕</button>
             </div>
             <div class="tv-mobile-links">
                 ${NAV_ITEMS.map(i => `
-                    <a class="tv-mobile-link" data-go="${i.id}">
-                        <span class="tv-nav-icon">${i.icon}</span>
+                    <button type="button" class="tv-mobile-link" data-go="${i.id}">
+                        <span class="tv-nav-icon">${ICONS[i.id]}</span>
                         <span>${i.label}</span>
-                    </a>
+                    </button>
                 `).join('')}
             </div>
             <div class="tv-mobile-footer">
-                <button class="tv-mobile-theme-btn" id="tvThemeBtnMobile">
-                    <span id="tvThemeIconMobile">🌙</span><span>Theme</span>
-                </button>
-                <a class="tv-mobile-link" data-go="settings">
-                    <span class="tv-nav-icon">⚙️</span><span>Settings</span>
+                <a class="tv-mobile-link" href="profile.html">
+                    <span class="tv-nav-icon">${ICONS.profile}</span><span>Profile</span>
                 </a>
+                <button type="button" class="tv-mobile-link" id="tvMobileHomeBtn">
+                    <span class="tv-nav-icon">${ICONS.home}</span><span>Back to Home</span>
+                </button>
+                <button type="button" class="tv-mobile-theme-btn" id="tvThemeBtnMobile">
+                    <span id="tvThemeIconMobile">${ICONS.moon}</span><span>Switch Theme</span>
+                </button>
             </div>
         `;
         document.body.appendChild(menu);
@@ -264,13 +332,19 @@
         menu.querySelectorAll('[data-go]').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
-                if (window.app && window.app.navigateTo) window.app.navigateTo(el.dataset.go);
+                navigateToSection(el.dataset.go);
                 closeMobileMenu();
             });
+        });
+        menu.querySelector('#tvMobileHomeBtn').addEventListener('click', () => {
+            closeMobileMenu();
+            if (typeof window.tvShowLanding === 'function') window.tvShowLanding();
         });
         menu.querySelector('#tvThemeBtnMobile').addEventListener('click', () => {
             document.getElementById('tvThemeBtn').click();
         });
+        updateActiveState();
+        updateThemeIcon();
         setTimeout(() => menu.classList.add('open'), 10);
     }
 
@@ -279,5 +353,7 @@
         if (menu) menu.classList.remove('open');
     }
 
-    waitForApp(buildNavbar);
+    window.addEventListener('resize', updateActiveState);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildNavbar);
+    else buildNavbar();
 })();

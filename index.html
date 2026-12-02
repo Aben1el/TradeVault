@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TradeVault - Professional Trading Journal</title>
-    <link rel="icon" type="image/png" href="/TradingJournal/Images/favicon.png">
+    <link rel="icon" type="image/png" href="Images/favicon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/components.css">
@@ -61,55 +61,6 @@
     </style>
 </head>
 <body>
-    <!-- ============ TRADEVAULT TOP NAVBAR ============ -->
-<nav id="tvNavbar" style="position:fixed;top:0;left:0;right:0;height:64px;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(10,12,16,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(217,224,231,0.08);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
-    <div style="display:flex;align-items:center;gap:2rem;">
-        <div style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#D9E0E7;">
-            <span style="font-size:1.3rem;">◆</span>
-            <span>TradeVault</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.25rem;">
-            <a class="tv-nav-link" data-go="dashboard" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📊 Dashboard</a>
-            <a class="tv-nav-link" data-go="journal" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📄 Journal</a>
-            <a class="tv-nav-link" data-go="trades" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📈 Trades</a>
-        </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:0.75rem;">
-        <button id="tvThemeBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(217,224,231,0.1);background:rgba(217,224,231,0.05);color:#A6AEB6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🌙</button>
-    </div>
-</nav>
-<style>
-    .sidebar, #sidebar, aside.sidebar { display: none !important; }
-    #mainContent, .main-content, main { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; padding-left: 2rem !important; padding-right: 2rem !important; }
-    .tv-nav-link:hover { background: rgba(217,224,231,0.08); color: #D9E0E7; }
-    .tv-nav-link.active { background: rgba(217,224,231,0.12); color: #D9E0E7; }
-    @media (max-width: 768px) {
-        #tvNavbar { padding: 0 1rem; }
-        #mainContent, .main-content, main { padding-left: 1rem !important; padding-right: 1rem !important; }
-    }
-</style>
-<script>
-    document.querySelectorAll('.tv-nav-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const go = link.dataset.go;
-            if (window.app && window.app.navigateTo) window.app.navigateTo(go);
-        });
-    });
-    document.getElementById('tvThemeBtn').addEventListener('click', () => {
-        const html = document.documentElement;
-        const current = html.getAttribute('data-theme') || 'dark';
-        const next = current === 'light' ? 'dark' : 'light';
-        html.setAttribute('data-theme', next);
-        localStorage.setItem('tv_theme', next);
-        document.getElementById('tvThemeBtn').textContent = next === 'light' ? '☀️' : '🌙';
-    });
-    const savedTheme = localStorage.getItem('tv_theme');
-    if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('tvThemeBtn').textContent = savedTheme === 'light' ? '☀️' : '🌙';
-    }
-</script>
     <!-- Loading Screen v3 -->
     <div id="loading-screen">
         <div class="loader-content">
@@ -524,7 +475,7 @@ if (typeof dashboard === 'undefined') {
     <script src="js/weekly.js"></script>
     
     <script>
-        window.addEventListener('load', () => {
+        const tvBootApp = () => {
             const loadingScreen = document.getElementById('loading-screen');
             const landingPage = document.getElementById('landing-page');
             const mainApp = document.getElementById('mainContent');
@@ -588,8 +539,7 @@ if (typeof dashboard === 'undefined') {
                 setTimeout(() => {
                     landingPage.style.display = 'none';
                     mainApp.style.display = 'block';
-                    sidebar.style.display = 'flex';
-                    mobileMenuToggle.style.display = '';
+                    document.body.classList.add('tv-app-active');
                     backBtn.style.display = 'block';
                     if (typeof app !== 'undefined') app.init();
                 }, 450);
@@ -597,12 +547,14 @@ if (typeof dashboard === 'undefined') {
 
             function showLandingUI() {
                 mainApp.style.display = 'none';
+                document.body.classList.remove('tv-app-active');
                 sidebar.style.display = 'none';
                 mobileMenuToggle.style.display = 'none';
                 backBtn.style.display = 'none';
                 landingPage.style.display = 'block';
                 setTimeout(() => { landingPage.style.opacity = '1'; }, 50);
             }
+            window.tvShowLanding = () => setView('landing');
 
             async function setView(view, push = true) {
                 if (view === 'journal' && window.tvClient) {
@@ -636,14 +588,14 @@ if (typeof dashboard === 'undefined') {
                     history.replaceState({ view: 'journal' }, '', '#journal');
                 })();
             } else {
+                landingPage.style.display = 'block';
+                setTimeout(() => { landingPage.classList.add('visible'); initScrollReveal(); }, 20);
                 setTimeout(() => {
                     loadingScreen.classList.add('fade-out');
                     setTimeout(() => {
                         loadingScreen.style.display = 'none';
-                        landingPage.style.display = 'block';
-                        setTimeout(() => { landingPage.classList.add('visible'); initScrollReveal(); }, 50);
-                    }, 450);
-                }, 1100);
+                    }, 250);
+                }, 250);
             }
 
             enterBtns.forEach(b => b.onclick = () => setView('journal'));
@@ -679,7 +631,9 @@ if (typeof dashboard === 'undefined') {
             if (dropJournal) dropJournal.onclick = () => { dropdown.classList.remove('open'); setView('journal'); };
             const dropProfile = document.getElementById('dropProfile');
             if (dropProfile) dropProfile.onclick = () => { dropdown.classList.remove('open'); location.href = 'profile.html'; };
-        });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tvBootApp);
+        else tvBootApp();
 
        function initScrollReveal() {
     const observer = new IntersectionObserver((entries) => {
@@ -698,10 +652,10 @@ try { initScrollReveal(); } catch (e) {}
     function fade(el) {
         if (!el || el.dataset.tvKilled) return;
         el.dataset.tvKilled = '1';
-        el.style.transition = 'opacity .4s ease';
+        el.style.transition = 'opacity .25s ease';
         el.style.opacity = '0';
         el.style.pointerEvents = 'none';
-        setTimeout(function () { el.style.display = 'none'; }, 420);
+        setTimeout(function () { el.style.display = 'none'; }, 260);
     }
     function kill() {
         if (done) return; done = true;
@@ -716,9 +670,9 @@ try { initScrollReveal(); } catch (e) {}
         });
         document.body.classList.add('tv-loaded');
     }
-    if (document.readyState === 'complete') setTimeout(kill, 700);
-    else window.addEventListener('load', function () { setTimeout(kill, 700); });
-    setTimeout(kill, 4000);
+    if (document.readyState !== 'loading') setTimeout(kill, 500);
+    else document.addEventListener('DOMContentLoaded', function () { setTimeout(kill, 500); });
+    setTimeout(kill, 1200);
 })();
 </script>
 </body>
