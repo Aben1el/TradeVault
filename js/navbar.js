@@ -221,14 +221,26 @@
 
         const mc = document.getElementById('mainContent');
         if (mc) {
-            new MutationObserver(syncAppActiveClass).observe(mc, { attributes: true, attributeFilter: ['style'] });
+            new MutationObserver(() => {
+                syncAppActiveClass();
+                syncProfileInfo();
+            }).observe(mc, { attributes: true, attributeFilter: ['style'] });
         }
-        new MutationObserver(() => {
+
+        const sectionObserver = new MutationObserver(() => {
             updateActiveState();
-            syncProfileInfo();
-        }).observe(document.body, {
-            childList: true, subtree: true, attributes: true, attributeFilter: ['class']
         });
+        document.querySelectorAll('.section').forEach(sec => {
+            sectionObserver.observe(sec, { attributes: true, attributeFilter: ['class'] });
+        });
+
+        const sideName = document.getElementById('sidebarUserName');
+        if (sideName) {
+            new MutationObserver(syncProfileInfo).observe(sideName, {
+                childList: true, characterData: true, subtree: true
+            });
+        }
+        window.addEventListener('tv-client-ready', () => setTimeout(syncProfileInfo, 300));
     }
 
     function toggleDropdown(selector) {
@@ -247,7 +259,10 @@
         const active = document.querySelector('.section.active');
         const id = active ? active.id : 'dashboard';
         document.querySelectorAll('#tvNavbar [data-go], #tvMobileMenu [data-go]').forEach(el => {
-            el.classList.toggle('active', el.dataset.go === id);
+            const shouldActive = el.dataset.go === id;
+            if (el.classList.contains('active') !== shouldActive) {
+                el.classList.toggle('active', shouldActive);
+            }
         });
         const moreIds = ['psychology', 'calculators', 'goals', 'settings'];
         const midIds = ['reviews', 'strategies', 'analytics'];
@@ -255,10 +270,13 @@
         const inMore = moreIds.includes(id) || (isNarrow && midIds.includes(id));
         const moreBtn = document.getElementById('tvMoreBtn');
         const moreLabel = document.getElementById('tvMoreLabel');
-        if (moreBtn) moreBtn.classList.toggle('active', inMore);
+        if (moreBtn && moreBtn.classList.contains('active') !== inMore) {
+            moreBtn.classList.toggle('active', inMore);
+        }
         if (moreLabel) {
             const match = NAV_ITEMS.find(i => i.id === id);
-            moreLabel.textContent = (inMore && match) ? match.label : 'More';
+            const nextLabel = (inMore && match) ? match.label : 'More';
+            if (moreLabel.textContent !== nextLabel) moreLabel.textContent = nextLabel;
         }
     }
 
@@ -269,18 +287,19 @@
 
         ['tvNavName', 'tvProfileName'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.textContent = name;
+            if (el && el.textContent !== name) el.textContent = name;
         });
         ['tvNavAvatar', 'tvProfileAvatar'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.textContent = initial;
+            if (el && el.textContent !== initial) el.textContent = initial;
         });
 
         const hasAuth = !!(window.tvClient && window.tvProfile);
+        const nextDisplay = hasAuth ? '' : 'none';
         const ld = document.getElementById('tvLogoutDivider');
         const ll = document.getElementById('tvLogoutLink');
-        if (ld) ld.style.display = hasAuth ? '' : 'none';
-        if (ll) ll.style.display = hasAuth ? '' : 'none';
+        if (ld && ld.style.display !== nextDisplay) ld.style.display = nextDisplay;
+        if (ll && ll.style.display !== nextDisplay) ll.style.display = nextDisplay;
     }
 
     function updateThemeIcon() {

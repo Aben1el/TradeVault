@@ -93,12 +93,16 @@
     }
 
     function boot() { proCalc(); gradeChart(); }
-    new MutationObserver(() => {
+    const mo = new MutationObserver(() => {
         const a = document.getElementById('analytics');
         if (a && a.classList.contains('active')) gradeChart();
         const c = document.getElementById('calculators');
         if (c && c.classList.contains('active')) proCalc();
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+    ['analytics', 'calculators'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
     if (document.readyState === 'complete') setTimeout(boot, 700);
     else window.addEventListener('load', () => setTimeout(boot, 700));
 })();
