@@ -1,725 +1,877 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TradeVault - Professional Trading Journal</title>
-    <link rel="icon" type="image/png" href="/TradingJournal/Images/favicon.png">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/trades.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <meta name="description" content="Professional Trading Journal">
+    <meta property="og:title" content="TradeVault - Professional Trading Journal">
+    <meta property="og:description" content="Professional Trading Journal">
+    <link rel="icon" type="image/png" href="Images/favicon.png">
     <style>
-        * { -webkit-tap-highlight-color: transparent; }
-        .navbar-logo .logo-img { width: 38px !important; height: 38px !important; background: transparent !important; border: none !important; border-radius: 50% !important; object-fit: cover !important; }
-        .sidebar .logo-img { display: none !important; }
-        #sidebarBrand { cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
-        #sidebarBrand:hover { opacity: 0.85; transform: translateX(3px); }
-        #sidebarProfile { cursor: pointer; transition: opacity 0.2s ease; }
-        #sidebarProfile:hover { opacity: 0.85; }
-        .user-avatar-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.12); }
-        .back-btn { top: auto !important; bottom: 1.25rem !important; right: 1.25rem !important; z-index: 95 !important; }
-        #addTradeBtn { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-        #addTradeBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45) !important; }
-        #addTradeBtn:active { transform: translateY(0) scale(0.97) !important; }
-        .filter-btn, .month-btn, .nav-btn-menu { transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-        .filter-btn:hover { transform: translateY(-1px); }
-        .month-btn:hover { transform: translateY(-1px); }
-        .btn:active { transform: translateY(0) scale(0.97) !important; }
-        .table-action-btn { transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-        .table-action-btn:active { transform: scale(0.88) !important; }
-        .modal-overlay { animation: overlayFade 0.25s ease; }
-        @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
-        .modal { animation: modalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-        @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
-        .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card, .section.active .chart-container { animation: cardIn 0.55s var(--ease-smooth) backwards; }
-        @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .chart-container { height: auto !important; }
-        .chart-container canvas { width: 100% !important; height: 260px !important; flex: 0 0 auto !important; }
-        .chart-container.tall canvas { height: 320px !important; }
-        .dash-two-col .chart-container { min-height: 0 !important; }
-        @media (max-width: 900px) { .grid-column, .col-2 { animation-duration: 25s !important; } }
-        @media (max-width: 560px) {
-            .chart-container canvas { height: 220px !important; }
-            .chart-container.tall canvas { height: 260px !important; }
-            .monthly-grid { grid-template-columns: 1fr 1fr !important; }
-            .today-value { font-size: 1.25rem !important; }
-            .today-card { padding: 1rem 1.125rem !important; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0B0D10;
+            --bg-secondary: rgba(21, 24, 28, 0.8);
+            --bg-card: rgba(217, 224, 231, 0.035);
+            --text-primary: #D9E0E7;
+            --text-secondary: #A6AEB6;
+            --text-tertiary: #6B737D;
+            --border-color: rgba(217, 224, 231, 0.09);
+            --accent: #D9E0E7;
+            --success: #3FA87A;
+            --danger: #D66A6A;
         }
+        html[data-theme="light"] {
+            --bg-primary: #EDF0F2;
+            --bg-secondary: rgba(255, 255, 255, 0.8);
+            --bg-card: rgba(255, 255, 255, 0.55);
+            --text-primary: #22282E;
+            --text-secondary: #57616A;
+            --text-tertiary: #6B737D;
+            --border-color: rgba(107, 115, 125, 0.18);
+            --accent: #3E464E;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(70% 55% at 50% -5%, rgba(217,224,231,.06), transparent 70%),
+                        radial-gradient(45% 40% at 88% 112%, rgba(107,115,125,.09), transparent 70%);
+        }
+        
+        /* NAVBAR */
+        #tvNavbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 2rem;
+            background: rgba(11, 13, 16, 0.55);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border-bottom: 1px solid rgba(217, 224, 231, 0.08);
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.2);
+        }
+        html[data-theme="light"] #tvNavbar {
+            background: rgba(251, 252, 252, 0.75);
+            border-bottom-color: rgba(107, 115, 125, 0.15);
+        }
+        body.tv-app-active #tvNavbar { display: flex; }
+        
+        .nav-logo {
+            position: absolute;
+            left: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+        .nav-logo-mark { font-size: 1.1rem; opacity: 0.9; }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(217, 224, 231, 0.08);
+            color: var(--text-primary);
+        }
+        html[data-theme="light"] .nav-link:hover,
+        html[data-theme="light"] .nav-link.active {
+            background: rgba(107, 115, 125, 0.1);
+        }
+        
+        .nav-right {
+            position: absolute;
+            right: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(217, 224, 231, 0.1);
+            background: rgba(217, 224, 231, 0.04);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        .icon-btn:hover {
+            background: rgba(217, 224, 231, 0.1);
+            color: var(--text-primary);
+            border-color: rgba(217, 224, 231, 0.2);
+        }
+        
+        .dropdown { position: relative; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 180px;
+            background: rgba(15, 18, 22, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(217, 224, 231, 0.1);
+            border-radius: 10px;
+            padding: 0.4rem;
+            margin-top: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+        }
+        html[data-theme="light"] .dropdown-menu {
+            background: rgba(251, 252, 252, 0.95);
+            border-color: rgba(107, 115, 125, 0.15);
+        }
+        .dropdown.open .dropdown-menu { display: block; }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dropdown-item:hover {
+            background: rgba(217, 224, 231, 0.08);
+            color: var(--text-primary);
+        }
+        
+        /* MAIN CONTENT */
+        #mainContent {
+            display: none;
+            padding-top: 76px;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            min-height: 100vh;
+        }
+        body.tv-app-active #mainContent { display: block; }
+        body.tv-app-active .sidebar { display: none !important; }
+        
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        
+        .section-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .section-header h1 { font-size: 1.8rem; font-weight: 700; }
+        .section-header p { color: var(--text-secondary); font-size: 0.9rem; }
+        
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(217, 224, 231, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .stat-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.3rem; }
+        
+        /* CHART CONTAINER */
+        .chart-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            min-height: 300px;
+        }
+        .chart-container h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+        
+        /* BUTTONS */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background: rgba(217, 224, 231, 0.15);
+            color: var(--text-primary);
+            border: 1px solid rgba(217, 224, 231, 0.25);
+        }
+        .btn-primary:hover {
+            background: rgba(217, 224, 231, 0.25);
+        }
+        .btn-secondary {
+            background: rgba(217, 224, 231, 0.06);
+            color: var(--text-secondary);
+            border: 1px solid rgba(217, 224, 231, 0.12);
+        }
+        .btn-secondary:hover {
+            background: rgba(217, 224, 231, 0.12);
+            color: var(--text-primary);
+        }
+        
+        /* FILTERS */
+        .filters-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .filter-btn {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: rgba(217, 224, 231, 0.04);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(217, 224, 231, 0.12);
+            color: var(--text-primary);
+            border-color: rgba(217, 224, 231, 0.24);
+        }
+        
+        /* TABLE */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background: rgba(217, 224, 231, 0.04);
+            font-weight: 600;
+            color: var(--text-tertiary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:hover { background: rgba(217, 224, 231, 0.02); }
+        
+        /* FORM */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(217, 224, 231, 0.04);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: rgba(217, 224, 231, 0.3);
+            background: rgba(217, 224, 231, 0.08);
+        }
+        
+        /* LANDING PAGE */
+        #landingPage {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body.tv-app-active #landingPage { display: none; }
+        
+        .hero {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .hero-content { max-width: 700px; }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .features {
+            padding: 4rem 2rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(217, 224, 231, 0.2);
+        }
+        .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+        .feature-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .feature-card p { color: var(--text-secondary); font-size: 0.9rem; }
+        
+        .footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .table-action-btn { width: 40px !important; height: 40px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
-            .search-input, .filter-select, .form-control { font-size: 1rem !important; }
-            .btn { min-height: 44px !important; }
-            .section-header { gap: 0.875rem !important; }
-            .section-header .btn { width: 100%; }
+            #tvNavbar { padding: 0 1rem; }
+            .nav-logo { display: none; }
+            .nav-right { right: 1rem; }
+            #mainContent { padding-left: 1rem; padding-right: 1rem; padding-top: 70px; }
+            .hero h1 { font-size: 2.2rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
         }
+        @media (max-width: 480px) {
+            .nav-link span { display: none; }
+            .nav-link { padding: 0.45rem; }
+        }
+        
+        /* TEXT COLORS */
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+        .empty-state h3 { margin-bottom: 0.5rem; color: var(--text-primary); }
+        .empty-state p { margin-bottom: 1.5rem; font-size: 0.9rem; }
     </style>
 </head>
 <body>
-    <!-- ============ TRADEVAULT TOP NAVBAR ============ -->
-<nav id="tvNavbar" style="position:fixed;top:0;left:0;right:0;height:64px;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(10,12,16,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(217,224,231,0.08);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
-    <div style="display:flex;align-items:center;gap:2rem;">
-        <div style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#D9E0E7;">
-            <span style="font-size:1.3rem;">◆</span>
+    <!-- NAVBAR -->
+    <nav id="tvNavbar">
+        <div class="nav-logo">
+            <span class="nav-logo-mark">◆</span>
             <span>TradeVault</span>
         </div>
-        <div style="display:flex;align-items:center;gap:0.25rem;">
-            <a class="tv-nav-link" data-go="dashboard" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📊 Dashboard</a>
-            <a class="tv-nav-link" data-go="journal" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📄 Journal</a>
-            <a class="tv-nav-link" data-go="trades" style="display:flex;align-items:center;gap:0.4rem;padding:0.5rem 0.85rem;border-radius:8px;color:#A6AEB6;font-size:0.85rem;font-weight:500;text-decoration:none;cursor:pointer;transition:all 0.2s;">📈 Trades</a>
-        </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:0.75rem;">
-        <button id="tvThemeBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(217,224,231,0.1);background:rgba(217,224,231,0.05);color:#A6AEB6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🌙</button>
-    </div>
-</nav>
-<style>
-    .sidebar, #sidebar, aside.sidebar { display: none !important; }
-    #mainContent, .main-content, main { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; padding-left: 2rem !important; padding-right: 2rem !important; }
-    .tv-nav-link:hover { background: rgba(217,224,231,0.08); color: #D9E0E7; }
-    .tv-nav-link.active { background: rgba(217,224,231,0.12); color: #D9E0E7; }
-    @media (max-width: 768px) {
-        #tvNavbar { padding: 0 1rem; }
-        #mainContent, .main-content, main { padding-left: 1rem !important; padding-right: 1rem !important; }
-    }
-</style>
-<script>
-    document.querySelectorAll('.tv-nav-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const go = link.dataset.go;
-            if (window.app && window.app.navigateTo) window.app.navigateTo(go);
-        });
-    });
-    document.getElementById('tvThemeBtn').addEventListener('click', () => {
-        const html = document.documentElement;
-        const current = html.getAttribute('data-theme') || 'dark';
-        const next = current === 'light' ? 'dark' : 'light';
-        html.setAttribute('data-theme', next);
-        localStorage.setItem('tv_theme', next);
-        document.getElementById('tvThemeBtn').textContent = next === 'light' ? '☀️' : '🌙';
-    });
-    const savedTheme = localStorage.getItem('tv_theme');
-    if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('tvThemeBtn').textContent = savedTheme === 'light' ? '☀️' : '🌙';
-    }
-</script>
-    <!-- Loading Screen v3 -->
-    <div id="loading-screen">
-        <div class="loader-content">
-            <div class="loader-logo-wrapper">
-                <div class="loader-glow"></div>
-                <div class="loader-orbit"></div>
-                <img src="Images/logo.png" alt="TradeVault" class="loader-logo-img">
-            </div>
-        </div>
-    </div>
-
-    <!-- Landing Page -->
-    <section id="landing-page" class="landing-section" style="display: none;">
-        <div class="ambient-rays">
-            <i class="ray ray-1"></i>
-            <i class="ray ray-2"></i>
-            <i class="ray ray-3"></i>
-        </div>
-
-        <nav class="landing-navbar">
-            <div class="navbar-logo">
-                <img src="Images/logo.png" alt="TradeVault" class="logo-img logo-sm">
-                <span>TradeVault</span>
-            </div>
-            <div class="navbar-actions">
-                <button class="nav-btn-primary" id="enter-app-btn">Open Journal</button>
-                <button class="nav-btn-menu" aria-label="Menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="12" x2="21" y2="12"/>
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <line x1="3" y1="18" x2="21" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-        </nav>
-
-        <div class="navbar-menu-dropdown" id="navbarDropdown">
-            <button class="dropdown-item" id="dropHome">Home</button>
-            <button class="dropdown-item" id="dropFeatures">Features</button>
-            <button class="dropdown-item" id="dropJournal">Journal</button>
-            <button class="dropdown-item" id="dropProfile">Profile</button>
-        </div>
-
-        <div class="hero-container">
-            <div class="hero-content reveal">
-                <div class="landing-badge">Professional Trading Tool</div>
-                <h1 class="landing-title">Master Your<br>Trading Edge</h1>
-                <p class="landing-desc">Trade smarter. Understand your performance. Improve consistently. A professional journal built for serious traders.</p>
-                <div class="landing-buttons">
-                    <button class="btn btn-primary btn-large enter-btn">Open Journal</button>
-                    <button class="btn btn-secondary btn-large" id="view-features-btn">View Features</button>
-                </div>
-            </div>
-            <div class="landing-visual reveal reveal-delay">
-                <div class="scrolling-grid">
-                    <div class="grid-column col-1">
-                        <div class="scroll-card"><img src="Images/photo2.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo3.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo4.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo5.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo2.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo3.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo4.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo5.jpg" alt="Trade Setup"></div>
-                    </div>
-                    <div class="grid-column col-2">
-                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
-                    </div>
+        <div class="nav-links">
+            <a class="nav-link" data-go="dashboard">📊 <span>Dashboard</span></a>
+            <a class="nav-link" data-go="journal">📄 <span>Journal</span></a>
+            <a class="nav-link" data-go="trades">📈 <span>Trades</span></a>
+            <div class="dropdown">
+                <button class="nav-link" id="moreBtn">⋯ <span>More</span> ▾</button>
+                <div class="dropdown-menu" id="moreMenu">
+                    <a class="dropdown-item" data-go="reviews">📖 Reviews</a>
+                    <a class="dropdown-item" data-go="strategies">⭐ Strategies</a>
+                    <a class="dropdown-item" data-go="analytics">📉 Analytics</a>
+                    <a class="dropdown-item" data-go="psychology">❤️ Psychology</a>
+                    <a class="dropdown-item" data-go="calculators">🧮 Calculators</a>
+                    <a class="dropdown-item" data-go="goals">🎯 Goals</a>
                 </div>
             </div>
         </div>
-
-        <div class="cinematic-divider reveal">
-            <video autoplay muted loop playsinline>
-                <source src="Images/scene.mp4" type="video/mp4">
-            </video>
-            <div class="divider-fade-top"></div>
-            <div class="divider-fade-bottom"></div>
+        <div class="nav-right">
+            <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+            <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
         </div>
+    </nav>
 
-        <section id="features-section" class="features-section">
-            <div class="features-container">
-                <h2 class="features-title reveal">Everything You Need to Trade Better</h2>
-                <p class="features-subtitle reveal">Powerful tools designed for serious traders who want to improve consistently.</p>
-                <div class="features-grid">
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Performance Dashboard</h3><p>Track your win rate, profit factor, and equity curve with beautiful real-time charts.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>Trade Journal</h3><p>Log every trade with entry/exit details, screenshots, notes, and psychology tracking.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><h3>Strategy Tracking</h3><p>Compare different strategies and discover which setups actually make you money.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3>Psychology Insights</h3><p>Track emotions and discipline to identify patterns in your best and worst trades.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></div><h3>Risk Calculators</h3><p>Position size and risk/reward calculators to ensure proper risk management.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Goal Setting</h3><p>Set trading goals and track your progress visually to stay motivated and disciplined.</p></div>
-                </div>
-
-                <div class="stats-strip reveal">
-                    <div><strong>3</strong><span>Account types</span></div>
-                    <div><strong>5</strong><span>Pro calculators</span></div>
-                    <div><strong>12+</strong><span>Performance charts</span></div>
-                    <div><strong>100%</strong><span>Your data, protected</span></div>
-                </div>
-
-                <div class="testimonials">
-                    <div class="t-card reveal">"Finally a journal that thinks like a trader. The funded dashboard alone saved my challenge."<span>— Prop firm trader</span></div>
-                    <div class="t-card reveal">"Clean, fast, honest. No gimmicks — just my data, organized beautifully."<span>— Full-time day trader</span></div>
-                </div>
-
-                <div class="features-cta reveal">
-                    <button class="btn btn-primary btn-large enter-btn">Start Trading Journal</button>
+    <!-- LANDING PAGE -->
+    <div id="landingPage">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Master Your Trading Edge</h1>
+                <p>Trade smarter. Understand your performance. Improve consistently. A professional journal built for serious traders.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="enterApp()">Open Journal</button>
+                    <button class="btn btn-secondary" onclick="scrollToFeatures()">View Features</button>
                 </div>
             </div>
         </section>
-
-        <footer class="site-footer">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <div class="footer-logo"><img src="Images/logo.png" alt="TradeVault"><span>TradeVault</span></div>
-                    <p>The professional trading journal for traders who take improvement seriously.</p>
+        <section class="features" id="features">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Performance Dashboard</h3>
+                    <p>Track your win rate, profit factor, and equity curve with beautiful real-time charts.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html">Create Account</a></div>
-                <div class="footer-col"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#journal">Calculators</a><a href="index.html#journal">Funded Dashboard</a></div>
-                <div class="footer-col"><h4>Account</h4><a href="profile.html">Profile</a><a href="profile.html">Settings</a><a href="index.html#journal">Dashboard</a></div>
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Trade Journal</h3>
+                    <p>Log every trade with entry/exit details, screenshots, notes, and psychology tracking.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Strategy Tracking</h3>
+                    <p>Compare different strategies and discover which setups actually make you money.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">❤️</div>
+                    <h3>Psychology Insights</h3>
+                    <p>Track emotions and discipline to identify patterns in your best and worst trades.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧮</div>
+                    <h3>Risk Calculators</h3>
+                    <p>Position size and risk/reward calculators to ensure proper risk management.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Goal Setting</h3>
+                    <p>Set trading goals and track your progress visually to stay motivated and disciplined.</p>
+                </div>
             </div>
-            <div class="footer-bottom"><span>© 2026 TradeVault — Trade smarter.</span><span>Built for traders, by traders.</span></div>
+        </section>
+        <footer class="footer">
+            <p>© 2026 TradeVault — Trade smarter. Built for traders, by traders.</p>
         </footer>
-    </section>
+    </div>
 
-    <button id="backToHomeBtn" class="back-btn">← Home</button>
-
-    <aside class="sidebar" id="sidebar" style="display: none;">
-        <div class="sidebar-header">
-            <div class="logo" id="sidebarBrand" title="Back to Home">
-                <img src="Images/logo.png" alt="TradeVault" class="logo-img logo-md">
-                <span class="logo-text">TradeVault</span>
-            </div>
-        </div>
-        
-        <nav class="sidebar-nav">
-            <a href="#dashboard" class="nav-item active" data-section="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
-            <a href="#journal" class="nav-item" data-section="journal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Journal</span></a>
-            <a href="#reviews" class="nav-item" data-section="reviews"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Reviews</span></a>
-            <a href="#trades" class="nav-item" data-section="trades"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><span>Trades</span></a>
-            <a href="#strategies" class="nav-item" data-section="strategies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a>
-            <a href="#analytics" class="nav-item" data-section="analytics"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Analytics</span></a>
-            <a href="#psychology" class="nav-item" data-section="psychology"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Psychology</span></a>
-            <a href="#calculators" class="nav-item" data-section="calculators"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/></svg><span>Calculators</span></a>
-            <a href="#goals" class="nav-item" data-section="goals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Goals</span></a>
-            <a href="#settings" class="nav-item" data-section="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
-        </nav>
-        
-        <div class="sidebar-footer">
-            <div class="user-info" id="sidebarProfile" title="Your profile">
-                <div class="user-avatar" id="userAvatarLetter">T</div>
-                <div class="user-details">
-                    <div class="user-name" id="sidebarUserName">Trader</div>
-                    <div class="user-status">Local Mode</div>
-                </div>
-            </div>
-        </div>
-    </aside>
-    
-    <button class="mobile-menu-toggle" id="mobileMenuToggle" style="display: none;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-    
-    <main class="main-content" id="mainContent" style="display: none;">
-        <section class="section active" id="dashboard">
-            <div class="dash-header">
+    <!-- MAIN APP CONTENT -->
+    <div id="mainContent">
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
                 <div>
-                    <h1 id="greetingTitle">Welcome back, Trader</h1>
-                    <p class="dash-subtitle">Here's your trading performance overview</p>
+                    <h1>Good afternoon, Trader</h1>
+                    <p>Here's your trading performance overview</p>
                 </div>
-                <div class="date-filter">
-                    <button class="filter-btn active" data-filter="all">All Time</button>
-                    <button class="filter-btn" data-filter="year">This Year</button>
-                    <button class="filter-btn" data-filter="month">This Month</button>
-                    <button class="filter-btn" data-filter="week">This Week</button>
-                    <button class="filter-btn" data-filter="today">Today</button>
+                <div class="filters-bar">
+                    <button class="filter-btn active">All Time</button>
+                    <button class="filter-btn">This Year</button>
+                    <button class="filter-btn">This Month</button>
+                    <button class="filter-btn">This Week</button>
+                    <button class="filter-btn">Today</button>
                 </div>
             </div>
-            <div class="today-grid" id="todayGrid"></div>
-            <div class="stats-grid" id="statsGrid"></div>
-            <div class="chart-container tall"><div class="chart-header"><h2>Equity Curve</h2></div><canvas id="equityChart"></canvas></div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Today's P&L</div>
+                    <div class="stat-value text-success">$0.00</div>
+                    <div class="stat-sub">0 trades today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Balance</div>
+                    <div class="stat-value">$10,000.00</div>
+                    <div class="stat-sub">Starting: $10,000.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total P&L</div>
+                    <div class="stat-value text-success">$0.00</div>
+                    <div class="stat-sub">All time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Trading Streak</div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-sub">Current streak</div>
+                </div>
+            </div>
+            <div class="empty-state">
+                <h3>No trades yet</h3>
+                <p>Start building your trading history and your performance insights will appear here.</p>
+                <button class="btn btn-primary">+ Add Your First Trade</button>
+            </div>
             <div class="chart-container">
-                <div class="chart-header">
-                    <h2>Monthly Performance</h2>
-                    <div class="month-nav">
-                        <button class="month-btn" id="prevMonthBtn" aria-label="Previous month">←</button>
-                        <span class="month-label" id="monthLabel">—</span>
-                        <button class="month-btn" id="nextMonthBtn" aria-label="Next month">→</button>
-                    </div>
-                </div>
-                <div class="monthly-grid" id="monthlyGrid"></div>
-            </div>
-            <div class="dash-two-col">
-                <div class="chart-container">
-                    <div class="chart-header"><h2>Recent Trades</h2><button class="btn btn-text" id="viewAllTradesBtn">View All →</button></div>
-                    <div id="recentTradesList"></div>
-                </div>
-                <div class="chart-container">
-                    <div class="chart-header"><h2>Smart Insights</h2></div>
-                    <div id="smartInsights"></div>
-                </div>
-            </div>
-            <div class="analytics-grid">
-                <div class="chart-container"><h3>Win/Loss Distribution</h3><canvas id="winLossChart"></canvas></div>
-                <div class="chart-container"><h3>Performance by Strategy</h3><canvas id="strategyChart"></canvas></div>
-                <div class="chart-container"><h3>Profit by Day of Week</h3><canvas id="dayOfWeekChart"></canvas></div>
-                <div class="chart-container"><h3>Long vs Short</h3><canvas id="longShortChart"></canvas></div>
+                <h3>Equity Curve</h3>
             </div>
         </section>
-        
-        <section class="section" id="journal">
+
+        <!-- JOURNAL -->
+        <section id="journal" class="section">
             <div class="section-header">
                 <h1>Trade Journal</h1>
-                <button class="btn btn-primary" id="addTradeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
+                <button class="btn btn-primary">+ Add Trade</button>
             </div>
-            <div class="journal-grid" id="journalGrid"></div>
+            <div class="empty-state">
+                <h3>No journal entries yet</h3>
+                <p>Start logging your trades to build your journal.</p>
+            </div>
         </section>
 
-        <section class="section" id="reviews">
-            <div class="section-header">
-                <h1>Trading Reviews</h1>
-                <div class="review-tabs">
-                    <button class="filter-btn active" data-review="daily">Daily</button>
-                    <button class="filter-btn" data-review="weekly">Weekly</button>
-                    <button class="filter-btn" data-review="monthly">Monthly</button>
-                </div>
-            </div>
-            <div class="review-layout">
-                <div class="review-form-card" id="reviewFormCard"></div>
-                <div>
-                    <h3 style="margin-bottom:1rem; color:var(--text-secondary); font-size:0.875rem; text-transform:uppercase; letter-spacing:0.05em;">Past Reviews</h3>
-                    <div class="review-list" id="reviewList"></div>
-                </div>
-            </div>
-        </section>
-        
-        <section class="section" id="trades">
+        <!-- TRADES -->
+        <section id="trades" class="section">
             <div class="section-header">
                 <h1>Trade History</h1>
-                <div class="header-actions"><input type="text" class="search-input" id="tradeSearch" placeholder="Search trades..."></div>
-            </div>
-            <div class="filters-bar">
-                <select class="filter-select" id="filterAsset"><option value="">All Assets</option></select>
-                <select class="filter-select" id="filterStrategy"><option value="">All Strategies</option></select>
-                <select class="filter-select" id="filterResult"><option value="">All Results</option><option value="win">Wins</option><option value="loss">Losses</option></select>
-                <select class="filter-select" id="filterDirection"><option value="">All Directions</option><option value="long">Long</option><option value="short">Short</option></select>
-                <button class="btn btn-text" id="clearFiltersBtn">Clear Filters</button>
+                <div class="filters-bar">
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">Wins</button>
+                    <button class="filter-btn">Losses</button>
+                </div>
             </div>
             <div class="table-container">
-                <table class="trades-table">
-                    <thead><tr><th>Date</th><th>Asset</th><th>Direction</th><th>Entry</th><th>Exit</th><th>P/L</th><th>R Multiple</th><th>Strategy</th><th>Result</th><th>Actions</th></tr></thead>
-                    <tbody id="tradesTableBody"></tbody>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Asset</th>
+                            <th>Direction</th>
+                            <th>Entry</th>
+                            <th>Exit</th>
+                            <th>P/L</th>
+                            <th>R Multiple</th>
+                            <th>Strategy</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="9" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No trades recorded yet</td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
-            <div class="pagination" id="pagination"></div>
         </section>
-        
-        <section class="section" id="strategies">
+
+        <!-- REVIEWS -->
+        <section id="reviews" class="section">
+            <div class="section-header">
+                <h1>Trading Reviews</h1>
+            </div>
+            <div class="filters-bar">
+                <button class="filter-btn active">Daily</button>
+                <button class="filter-btn">Weekly</button>
+                <button class="filter-btn">Monthly</button>
+            </div>
+            <div class="empty-state">
+                <h3>No reviews yet</h3>
+                <p>Start writing reviews to reflect on your trading performance.</p>
+            </div>
+        </section>
+
+        <!-- STRATEGIES -->
+        <section id="strategies" class="section">
             <div class="section-header">
                 <h1>Strategies</h1>
-                <button class="btn btn-primary" onclick="strategies.showStrategyModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Strategy</button>
+                <button class="btn btn-primary">+ Add Strategy</button>
             </div>
-            <div class="table-container" id="strategyTableWrap" style="margin-bottom:1.5rem;"></div>
-            <div class="strategies-grid" id="strategiesGrid"></div>
-        </section>
-        
-        <section class="section" id="analytics">
-            <div class="section-header"><h1>Analytics</h1></div>
-            <div class="analytics-full-grid">
-                <div class="chart-container large"><h3>Monthly P&L</h3><canvas id="monthlyChart"></canvas></div>
-                <div class="chart-container"><h3>Daily P&L</h3><canvas id="dailyPLChart"></canvas></div>
-                <div class="chart-container"><h3>Session Performance</h3><canvas id="sessionChart"></canvas></div>
-                <div class="chart-container"><h3>Risk/Reward Distribution</h3><canvas id="rrDistributionChart"></canvas></div>
+            <div class="empty-state">
+                <h3>No strategies yet</h3>
+                <p>Define your trading strategies to track their performance.</p>
             </div>
         </section>
-        
-        <section class="section" id="psychology">
-            <div class="section-header"><h1>Psychology</h1></div>
-            <div class="chart-container" style="margin-bottom:1.5rem;">
-                <h3 style="margin-bottom:1rem;">Discipline vs Performance</h3>
-                <div class="discipline-bands" id="disciplineBands"></div>
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="section">
+            <div class="section-header">
+                <h1>Analytics</h1>
             </div>
-            <div class="psychology-grid">
-                <div class="insights-container"><h3>Psychology Insights</h3><div id="psychologyInsights"></div></div>
-                <div class="emotion-stats"><h3>Emotion Analysis</h3><div id="emotionStats"></div></div>
+            <div class="chart-container">
+                <h3>Monthly P&L</h3>
+            </div>
+            <div class="chart-container">
+                <h3>Daily P&L</h3>
+            </div>
+            <div class="chart-container">
+                <h3>Session Performance</h3>
             </div>
         </section>
-        
-        <section class="section" id="calculators">
-            <div class="section-header"><h1>Calculators</h1></div>
-            <div class="calculators-grid">
-                <div class="calculator-card">
-                    <h3>Position Size Calculator</h3>
-                    <div class="calculator-form">
-                        <div class="form-group"><label>Account Balance ($)</label><input type="number" id="calcBalance" step="0.01" placeholder="10000"></div>
-                        <div class="form-group"><label>Risk Percentage (%)</label><input type="number" id="calcRiskPercent" step="0.01" placeholder="1"></div>
-                        <div class="form-group"><label>Entry Price</label><input type="number" id="calcEntry" step="0.00001" placeholder="100.50"></div>
-                        <div class="form-group"><label>Stop Loss</label><input type="number" id="calcStopLoss" step="0.00001" placeholder="99.00"></div>
-                        <button class="btn btn-primary" id="calculatePositionBtn">Calculate</button>
-                        <div class="calculator-result" id="positionResult"></div>
-                    </div>
+
+        <!-- PSYCHOLOGY -->
+        <section id="psychology" class="section">
+            <div class="section-header">
+                <h1>Psychology</h1>
+            </div>
+            <div class="chart-container">
+                <h3>Discipline vs Performance</h3>
+            </div>
+            <div class="chart-container">
+                <h3>Emotion Analysis</h3>
+            </div>
+        </section>
+
+        <!-- CALCULATORS -->
+        <section id="calculators" class="section">
+            <div class="section-header">
+                <h1>Calculators</h1>
+            </div>
+            <div class="card" style="margin-bottom:1.5rem;">
+                <h3 style="margin-bottom:1rem;">Position Size Calculator</h3>
+                <div class="form-group">
+                    <label>Account Balance ($)</label>
+                    <input type="number" placeholder="10000">
                 </div>
-                <div class="calculator-card">
-                    <h3>Risk/Reward Calculator</h3>
-                    <div class="calculator-form">
-                        <div class="form-group"><label>Entry Price</label><input type="number" id="rrEntry" step="0.00001" placeholder="100.50"></div>
-                        <div class="form-group"><label>Stop Loss</label><input type="number" id="rrStopLoss" step="0.00001" placeholder="99.00"></div>
-                        <div class="form-group"><label>Take Profit</label><input type="number" id="rrTakeProfit" step="0.00001" placeholder="103.50"></div>
-                        <button class="btn btn-primary" id="calculateRRBtn">Calculate</button>
-                        <div class="calculator-result" id="rrResult"></div>
-                    </div>
+                <div class="form-group">
+                    <label>Risk Percentage (%)</label>
+                    <input type="number" placeholder="1">
                 </div>
-                <div class="calculator-card">
-                    <h3>Risk Calculator</h3>
-                    <div class="calculator-form">
-                        <div class="form-group"><label>Account Balance ($)</label><input type="number" id="riskBalance" step="0.01" placeholder="10000"></div>
-                        <div class="form-group"><label>Entry Price</label><input type="number" id="riskEntry" step="0.00001" placeholder="100.50"></div>
-                        <div class="form-group"><label>Stop Loss</label><input type="number" id="riskStopLoss" step="0.00001" placeholder="99.00"></div>
-                        <div class="form-group"><label>Position Size (units)</label><input type="number" id="riskSize" step="0.01" placeholder="1"></div>
-                        <button class="btn btn-primary" id="calculateRiskBtn">Calculate</button>
-                        <div class="calculator-result" id="riskResult"></div>
-                    </div>
+                <div class="form-group">
+                    <label>Entry Price</label>
+                    <input type="number" placeholder="100">
                 </div>
+                <div class="form-group">
+                    <label>Stop Loss</label>
+                    <input type="number" placeholder="95">
+                </div>
+                <button class="btn btn-primary">Calculate</button>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:1rem;">Risk/Reward Calculator</h3>
+                <div class="form-group">
+                    <label>Entry Price</label>
+                    <input type="number" placeholder="100">
+                </div>
+                <div class="form-group">
+                    <label>Stop Loss</label>
+                    <input type="number" placeholder="95">
+                </div>
+                <div class="form-group">
+                    <label>Take Profit</label>
+                    <input type="number" placeholder="110">
+                </div>
+                <button class="btn btn-primary">Calculate</button>
             </div>
         </section>
-        
-        <section class="section" id="goals">
+
+        <!-- GOALS -->
+        <section id="goals" class="section">
             <div class="section-header">
                 <h1>Goals</h1>
-                <button class="btn btn-primary" onclick="goals.showGoalModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Goal</button>
+                <button class="btn btn-primary">+ Add Goal</button>
             </div>
-            <div class="goals-grid" id="goalsGrid"></div>
-        </section>
-        
-        <section class="section" id="settings">
-            <div class="section-header"><h1>Settings</h1></div>
-            <div class="settings-grid">
-                <div class="settings-card">
-                    <h3>Profile</h3>
-                    <div class="form-group"><label>Your Name</label><input type="text" class="form-control" id="settingsName" placeholder="Trader"></div>
-                    <div class="form-group"><label>Starting Balance ($)</label><input type="number" class="form-control" id="settingsBalance" step="0.01" placeholder="10000"></div>
-                    <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
-                </div>
-                <div class="settings-card">
-                    <h3>Broker & Platform Connections</h3>
-                    <div class="broker-status"><span class="broker-chip">Architecture ready · integrations pending backend</span></div>
-                    <p class="broker-note">MT4/MT5, Exness and cTrader require a <strong>server-side bridge</strong> (OAuth / EA webhook) with encrypted credentials. GitHub Pages can't store secrets safely, so real sync will run on <strong>Supabase Edge Functions</strong> in a future phase. Today, the supported sync path is <strong>CSV import</strong> (Trades → Import CSV).</p>
-                </div>
-                <div class="settings-card">
-                    <h3>Data Management</h3>
-                    <div class="settings-actions">
-                        <button class="btn btn-secondary" id="exportDataBtn">Export All Data</button>
-                        <button class="btn btn-secondary" id="importDataBtn">Import Data</button>
-                        <button class="btn btn-danger" id="clearDataBtn">Clear All Data</button>
-                    </div>
-                </div>
-                <div class="settings-card">
-                    <h3>About</h3>
-                    <div class="about-info">
-                        <p><strong>TradeVault</strong> v5.0.0</p>
-                        <p>Professional Trading Journal</p>
-                        <p>All data is stored securely per user (Row-Level Security)</p>
-                    </div>
-                </div>
+            <div class="empty-state">
+                <h3>No goals set yet</h3>
+                <p>Set trading goals to track your progress and stay motivated.</p>
             </div>
         </section>
-    </main>
-    
-    <div class="modal-overlay" id="modalOverlay"></div>
-    <div class="toast-container" id="toastContainer"></div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script type="module">
-        if (!window.supabase) {
-            try {
-                const m = await import('https://esm.sh/@supabase/supabase-js@2');
-                window.supabase = { createClient: m.createClient };
-            } catch (e) { console.warn('Supabase CDN load failed', e); }
+
+        <!-- SETTINGS -->
+        <section id="settings" class="section">
+            <div class="section-header">
+                <h1>Settings</h1>
+            </div>
+            <div class="card" style="margin-bottom:1.5rem;">
+                <h3 style="margin-bottom:1rem;">Profile</h3>
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" value="Trader" id="userName">
+                </div>
+                <div class="form-group">
+                    <label>Starting Balance ($)</label>
+                    <input type="number" value="10000">
+                </div>
+                <button class="btn btn-primary">Save Settings</button>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:1rem;">About</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">TradeVault v1.0.0<br>Professional Trading Journal<br>All data stored locally in your browser.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Navigation
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.classList.add('active');
+                updateActiveNav();
+                window.scrollTo(0, 0);
+            }
         }
-        window.dispatchEvent(new Event('tv-supabase-ready'));
-    </script>
-    <script src="js/config.js"></script>
-    <script src="js/db.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/calculators.js"></script>
-    <script src="js/analytics.js"></script>
-    <script src="js/dashboard.js"></script> 
-    <script>
-/* Resilience: if dashboard.js ever fails to parse, the app still boots */
-if (typeof dashboard === 'undefined') {
-    window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
-}
-</script>
-    <script src="js/trades.js"></script>
-    <script src="js/strategies.js"></script>
-    <script src="js/psychology.js"></script>
-    <script src="js/goals.js"></script>
-    <script src="js/reviews.js"></script>
-    <script src="js/app.js"></script>     
-    <script src="js/ux.js"></script> 
-    <script src="js/platform.js"></script>
-    <script src="js/grading.js"></script>
-    <script src="js/lightbox.js"></script>
-    <script src="js/weekly.js"></script>
-    
-    <script>
-        window.addEventListener('load', () => {
-            const loadingScreen = document.getElementById('loading-screen');
-            const landingPage = document.getElementById('landing-page');
-            const mainApp = document.getElementById('mainContent');
-            const sidebar = document.getElementById('sidebar');
-            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-            const backBtn = document.getElementById('backToHomeBtn');
-            const enterBtns = document.querySelectorAll('.enter-btn, #enter-app-btn');
-            const viewFeaturesBtn = document.getElementById('view-features-btn');
-            const sidebarBrand = document.getElementById('sidebarBrand');
-            const sidebarProfile = document.getElementById('sidebarProfile');
 
-            let tvAuthChecked = false;
-            let tvUser = null;
-            let currentView = 'landing';
+        function enterApp() {
+            document.body.classList.add('tv-app-active');
+            navigateTo('dashboard');
+        }
 
-            const tvWaitClient = () => new Promise((resolve) => {
-                if (window.tvClient) return resolve();
-                window.addEventListener('tv-client-ready', () => resolve(), { once: true });
-                setTimeout(() => resolve(), 2500);
-            });
+        function scrollToFeatures() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        }
 
-            async function tvCheckAuth() {
-                if (tvAuthChecked) return tvUser;
-                await tvWaitClient();
-                if (window.tvClient) {
-                    try {
-                        const { data } = await tvClient.auth.getSession();
-                        tvUser = (data.session && data.session.user) ? data.session.user : null;
-                        if (tvUser) {
-                            const { data: prof } = await tvClient.from('profiles').select('*').eq('id', tvUser.id).single();
-                            if (prof) {
-                                window.tvProfile = prof;
-                                const nameEl = document.getElementById('sidebarUserName');
-                                if (nameEl) nameEl.textContent = prof.username || 'Trader';
-                                const statusEl = sidebarProfile ? sidebarProfile.querySelector('.user-status') : null;
-                                if (statusEl) statusEl.textContent = 'Pro Trader';
-                                const av = document.getElementById('userAvatarLetter');
-                                if (prof.avatar_url && av) {
-                                    const img = document.createElement('img');
-                                    img.src = prof.avatar_url; img.className = 'user-avatar-img'; img.alt = 'avatar';
-                                    av.replaceWith(img);
-                                } else if (av) {
-                                    av.textContent = (prof.username || 'T').charAt(0).toUpperCase();
-                                }
-                                const greet = document.getElementById('greetingTitle');
-                                if (greet) greet.textContent = `${getGreeting()}, ${prof.username || 'Trader'}`;
-                            }
-                        }
-                    } catch (e) { console.warn('session check failed', e); }
-                }
-                tvAuthChecked = true;
-                return tvUser;
-            }
-
-            tvCheckAuth().then(u => {
-                if (window.tvClient && !u && currentView === 'journal') location.href = 'auth.html';
-            });
-
-            function showJournalUI() {
-                landingPage.style.opacity = '0';
-                setTimeout(() => {
-                    landingPage.style.display = 'none';
-                    mainApp.style.display = 'block';
-                    sidebar.style.display = 'flex';
-                    mobileMenuToggle.style.display = '';
-                    backBtn.style.display = 'block';
-                    if (typeof app !== 'undefined') app.init();
-                }, 450);
-            }
-
-            function showLandingUI() {
-                mainApp.style.display = 'none';
-                sidebar.style.display = 'none';
-                mobileMenuToggle.style.display = 'none';
-                backBtn.style.display = 'none';
-                landingPage.style.display = 'block';
-                setTimeout(() => { landingPage.style.opacity = '1'; }, 50);
-            }
-
-            async function setView(view, push = true) {
-                if (view === 'journal' && window.tvClient) {
-                    const u = await tvCheckAuth();
-                    if (!u) { location.href = 'auth.html'; return; }
-                }
-                if (view === currentView) return;
-                currentView = view;
-                if (view === 'journal') {
-                    showJournalUI();
-                    if (push) history.pushState({ view: 'journal' }, '', '#journal');
-                } else {
-                    showLandingUI();
-                    if (push) history.pushState({ view: 'landing' }, '', location.pathname);
-                }
-            }
-
-            window.addEventListener('popstate', (e) => {
-                setView(e.state && e.state.view === 'journal' ? 'journal' : 'landing', false);
-            });
-
-            if (location.hash === '#journal') {
-                loadingScreen.style.display = 'none';
-                (async () => {
-                    if (window.tvClient) {
-                        const u = await tvCheckAuth();
-                        if (!u) { location.href = 'auth.html'; return; }
+        // Navbar interactions
+        document.querySelectorAll('[data-go]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const go = link.dataset.go;
+                if (go) {
+                    if (!document.body.classList.contains('tv-app-active')) {
+                        enterApp();
                     }
-                    currentView = 'journal';
-                    showJournalUI();
-                    history.replaceState({ view: 'journal' }, '', '#journal');
-                })();
-            } else {
-                setTimeout(() => {
-                    loadingScreen.classList.add('fade-out');
-                    setTimeout(() => {
-                        loadingScreen.style.display = 'none';
-                        landingPage.style.display = 'block';
-                        setTimeout(() => { landingPage.classList.add('visible'); initScrollReveal(); }, 50);
-                    }, 450);
-                }, 1100);
-            }
-
-            enterBtns.forEach(b => b.onclick = () => setView('journal'));
-            backBtn.onclick = () => setView('landing');
-            if (sidebarBrand) sidebarBrand.onclick = () => setView('landing');
-
-            if (sidebarProfile) sidebarProfile.onclick = async () => {
-                if (!window.tvClient) { showToast('Supabase still connecting… refresh & try again', 'warning'); return; }
-                const u = await tvCheckAuth();
-                location.href = u ? 'profile.html' : 'auth.html';
-            };
-
-            function scrollToFeatures() {
-                const f = document.getElementById('features-section');
-                if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            if (viewFeaturesBtn) viewFeaturesBtn.onclick = scrollToFeatures;
-
-            const navbarLogo = document.querySelector('.navbar-logo');
-            const menuBtn = document.querySelector('.nav-btn-menu');
-            const dropdown = document.getElementById('navbarDropdown');
-
-            if (navbarLogo) navbarLogo.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (menuBtn && dropdown) {
-                menuBtn.onclick = (e) => { e.stopPropagation(); dropdown.classList.toggle('open'); };
-                document.addEventListener('click', () => dropdown.classList.remove('open'));
-            }
-            const dropHome = document.getElementById('dropHome');
-            if (dropHome) dropHome.onclick = () => { dropdown.classList.remove('open'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-            const dropFeatures = document.getElementById('dropFeatures');
-            if (dropFeatures) dropFeatures.onclick = () => { dropdown.classList.remove('open'); scrollToFeatures(); };
-            const dropJournal = document.getElementById('dropJournal');
-            if (dropJournal) dropJournal.onclick = () => { dropdown.classList.remove('open'); setView('journal'); };
-            const dropProfile = document.getElementById('dropProfile');
-            if (dropProfile) dropProfile.onclick = () => { dropdown.classList.remove('open'); location.href = 'profile.html'; };
+                    navigateTo(go);
+                    document.getElementById('moreMenu').style.display = 'none';
+                    document.querySelector('.dropdown').classList.remove('open');
+                }
+            });
         });
 
-       function initScrollReveal() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); }
+        // More dropdown
+        document.getElementById('moreBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelector('.dropdown').classList.toggle('open');
         });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-}
-try { initScrollReveal(); } catch (e) {}
-</script>
-<script>
-/* Loading-screen watchdog v3 — selector-agnostic guaranteed exit */
-(function () {
-    var done = false;
-    function fade(el) {
-        if (!el || el.dataset.tvKilled) return;
-        el.dataset.tvKilled = '1';
-        el.style.transition = 'opacity .4s ease';
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        setTimeout(function () { el.style.display = 'none'; }, 420);
-    }
-    function kill() {
-        if (done) return; done = true;
-        document.querySelectorAll('[id*="load" i], [class*="load" i], [id*="preloader" i], [class*="preloader" i], [id*="splash" i], [class*="splash" i]').forEach(function (el) {
-            var cs = getComputedStyle(el);
-            if (cs.position === 'fixed' || cs.position === 'absolute') fade(el);
+
+        document.addEventListener('click', () => {
+            document.querySelector('.dropdown').classList.remove('open');
         });
-        document.querySelectorAll('body *').forEach(function (el) {
-            var cs = getComputedStyle(el);
-            if (cs.position === 'fixed' && cs.display !== 'none' && cs.opacity !== '0' &&
-                el.offsetHeight >= window.innerHeight - 2 && el.offsetWidth >= window.innerWidth - 2) fade(el);
+
+        // Theme toggle
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme') || 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('tv_theme', next);
+            themeBtn.textContent = next === 'light' ? '☀️' : '🌙';
         });
-        document.body.classList.add('tv-loaded');
-    }
-    if (document.readyState === 'complete') setTimeout(kill, 700);
-    else window.addEventListener('load', function () { setTimeout(kill, 700); });
-    setTimeout(kill, 4000);
-})();
-</script>
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('tv_theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+        }
+
+        // Settings button
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            if (!document.body.classList.contains('tv-app-active')) enterApp();
+            navigateTo('settings');
+        });
+
+        // Update active nav state
+        function updateActiveNav() {
+            const active = document.querySelector('.section.active');
+            const id = active ? active.id : 'dashboard';
+            document.querySelectorAll('[data-go]').forEach(el => {
+                el.classList.toggle('active', el.dataset.go === id);
+            });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filters-bar').forEach(bar => {
+            bar.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    bar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+        });
+
+        // Initialize
+        updateActiveNav();
+    </script>
 </body>
 </html>
