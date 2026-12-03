@@ -1,7 +1,7 @@
 // Load the Moonstone runtime patcher
 (function () {
     var s = document.createElement('script');
-    s.src = 'js/palette.js?v=5';
+    s.src = 'js/palette.js?v=6';
     document.head.appendChild(s);
 })();
 

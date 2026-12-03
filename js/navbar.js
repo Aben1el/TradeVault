@@ -104,6 +104,21 @@
                 </div>
             </div>
             <div class="tv-nav-right">
+                <div class="tv-dropdown tv-acc-dropdown" id="tvAccDropdown">
+                    <button type="button" class="tv-acc-btn" id="tvAccBtn" aria-expanded="false" aria-haspopup="true" title="Switch or Add Trading Account">
+                        <span class="tv-acc-dot" id="tvAccEmoji">📊</span>
+                        <span class="tv-acc-label" id="tvAccLabel">Accounts</span>
+                        <span class="tv-arrow">${ICONS.chevron}</span>
+                    </button>
+                    <div class="tv-dropdown-menu tv-acc-menu acc-menu" id="tvAccMenu">
+                        <div id="tvAccMenuList"><div class="tv-acc-empty">No accounts yet</div></div>
+                        <div class="tv-menu-divider"></div>
+                        <button type="button" class="tv-dropdown-item tv-acc-add acc-add" id="tvNavAddAccBtn">
+                            <span class="tv-dropdown-icon">+</span>
+                            <span>Add Account</span>
+                        </button>
+                    </div>
+                </div>
                 <button type="button" class="tv-icon-btn" id="tvThemeBtn" title="Toggle theme">
                     <span id="tvThemeIcon">${ICONS.moon}</span>
                 </button>
@@ -122,6 +137,9 @@
                             </div>
                         </div>
                         <div class="tv-menu-divider"></div>
+                        <button type="button" class="tv-dropdown-item" id="tvProfileAddAccBtn">
+                            <span class="tv-dropdown-icon">+</span><span>Add Trading Account</span>
+                        </button>
                         <a class="tv-dropdown-item" href="profile.html">
                             <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Profile</span>
                         </a>
@@ -186,6 +204,25 @@
             }
         });
 
+        // Account switcher dropdown + Add Account triggers
+        function triggerAddAccount(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            closeAllDropdowns();
+            closeMobileMenu();
+            if (typeof window.tvOpenAccountModal === 'function') window.tvOpenAccountModal();
+        }
+        const accBtn = document.getElementById('tvAccBtn');
+        if (accBtn) {
+            accBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown('.tv-acc-dropdown');
+            });
+        }
+        ['tvNavAddAccBtn', 'tvProfileAddAccBtn', 'journalAddAccountBtn', 'settingsAddAccountBtn'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', triggerAddAccount);
+        });
+
         // More dropdown
         document.getElementById('tvMoreBtn').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -233,6 +270,8 @@
         updateActiveState();
         syncProfileInfo();
         updateThemeIcon();
+        window.dispatchEvent(new Event('tv-navbar-ready'));
+        if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
 
         const mc = document.getElementById('mainContent');
         if (mc) {
@@ -263,11 +302,19 @@
         if (!dd) return;
         const isOpen = dd.classList.contains('open');
         closeAllDropdowns();
-        if (!isOpen) dd.classList.add('open');
+        if (!isOpen) {
+            dd.classList.add('open');
+            const toggle = dd.querySelector('[aria-expanded]');
+            if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        }
     }
 
     function closeAllDropdowns() {
-        document.querySelectorAll('.tv-dropdown.open').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.tv-dropdown.open').forEach(d => {
+            d.classList.remove('open');
+            const toggle = d.querySelector('[aria-expanded]');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        });
     }
 
     function updateActiveState() {
@@ -340,6 +387,13 @@
                 </button>
                 <button type="button" class="tv-mobile-close" aria-label="Close">✕</button>
             </div>
+            <div class="tv-mobile-accounts">
+                <div class="tv-mobile-acc-title">Trading Accounts</div>
+                <div id="tvMobileAccList"></div>
+                <button type="button" class="tv-mobile-link tv-acc-add acc-add" id="tvMobileAddAccBtn">
+                    <span class="tv-nav-icon">+</span><span>Add Account</span>
+                </button>
+            </div>
             <div class="tv-mobile-links">
                 ${NAV_ITEMS.map(i => `
                     <button type="button" class="tv-mobile-link" data-go="${i.id}">
@@ -363,6 +417,11 @@
         document.body.appendChild(menu);
 
         menu.querySelector('.tv-mobile-close').addEventListener('click', closeMobileMenu);
+        menu.querySelector('#tvMobileAddAccBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            closeMobileMenu();
+            if (typeof window.tvOpenAccountModal === 'function') window.tvOpenAccountModal();
+        });
         menu.querySelectorAll('[data-go]').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -387,6 +446,7 @@
         });
         updateActiveState();
         updateThemeIcon();
+        if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
         setTimeout(() => menu.classList.add('open'), 10);
     }
 

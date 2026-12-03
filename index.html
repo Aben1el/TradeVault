@@ -281,7 +281,10 @@
         <section class="section" id="journal">
             <div class="section-header">
                 <h1>Trade Journal</h1>
-                <button class="btn btn-primary" id="addTradeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-secondary" id="journalAddAccountBtn">+ Add Account</button>
+                    <button class="btn btn-primary" id="addTradeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
+                </div>
             </div>
             <div class="journal-grid" id="journalGrid"></div>
         </section>
@@ -405,6 +408,14 @@
         <section class="section" id="settings">
             <div class="section-header"><h1>Settings</h1></div>
             <div class="settings-grid">
+                <div class="settings-card" id="settingsAccountsCard">
+                    <div class="settings-acc-head">
+                        <h3>Trading Accounts</h3>
+                        <button type="button" class="btn btn-primary settings-acc-add-btn" id="settingsAddAccountBtn">+ Add Account</button>
+                    </div>
+                    <p class="broker-note" style="margin-bottom:0.85rem;">Switch between Live, Funded, and Demo accounts or add a new account.</p>
+                    <div id="settingsAccountsList" class="settings-acc-list"></div>
+                </div>
                 <div class="settings-card">
                     <h3>Profile</h3>
                     <div class="form-group"><label>Your Name</label><input type="text" class="form-control" id="settingsName" placeholder="Trader"></div>
@@ -451,11 +462,11 @@
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
     <script src="js/config.js"></script>
-    <script src="js/db.js"></script>
+    <script src="js/db.js?v=2"></script>
     <script src="js/utils.js"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js"></script>
-    <script src="js/dashboard.js?v=4"></script> 
+    <script src="js/dashboard.js?v=5"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {

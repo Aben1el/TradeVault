@@ -1854,3 +1854,160 @@ html[data-theme="light"] .tv-mobile-theme-btn {
     border-color: rgba(255, 255, 255, 0.72);
 }
 
+/* ============ NAVBAR ACCOUNT SWITCHER ============ */
+.tv-acc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 34px;
+    padding: 0 0.72rem;
+    border-radius: 100px;
+    border: 1px solid rgba(217, 224, 231, 0.12);
+    background: rgba(217, 224, 231, 0.06);
+    color: #E6ECF2;
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+.tv-acc-btn:hover {
+    background: rgba(217, 224, 231, 0.14);
+    border-color: rgba(217, 224, 231, 0.22);
+    color: #FFFFFF;
+}
+.tv-acc-dot {
+    font-size: 0.78rem;
+    line-height: 1;
+}
+.tv-acc-label {
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tv-acc-menu {
+    min-width: 248px;
+}
+.tv-acc-row {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+.tv-acc-row .tv-dropdown-item {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.68rem;
+}
+.tv-acc-row .tv-acc-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tv-acc-del {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgba(217, 224, 231, 0.5);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.15s ease;
+}
+.tv-acc-del:hover {
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+}
+.tv-acc-add,
+.tv-acc-menu .tv-acc-add.acc-add {
+    color: #E6ECF2 !important;
+    font-weight: 600;
+    border-top: none !important;
+    border-radius: 10px !important;
+}
+.tv-acc-menu .acc-sum {
+    background: rgba(217, 224, 231, 0.05) !important;
+    border-color: rgba(217, 224, 231, 0.12) !important;
+    color: rgba(217, 224, 231, 0.72) !important;
+    margin-bottom: 0.35rem;
+}
+#journal .section-header .header-actions {
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+html[data-theme="light"] .tv-acc-menu .tv-acc-add.acc-add {
+    color: #0B111E !important;
+}
+html[data-theme="light"] .tv-acc-menu .acc-sum {
+    background: rgba(15, 23, 42, 0.05) !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    color: #334155 !important;
+}
+html[data-theme="light"] .tv-acc-menu .acc-sum b {
+    color: #0B111E !important;
+}
+.tv-acc-empty {
+    font-size: 0.76rem;
+    color: rgba(217, 224, 231, 0.55);
+    padding: 0.45rem 0.7rem;
+}
+.tv-mobile-accounts {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(217, 224, 231, 0.1);
+}
+.tv-mobile-acc-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(217, 224, 231, 0.55);
+    padding: 0 0.35rem 0.45rem;
+}
+
+@media (max-width: 1180px) {
+    .tv-acc-label {
+        max-width: 82px;
+    }
+}
+@media (max-width: 768px) {
+    .tv-acc-dropdown {
+        display: none;
+    }
+}
+
+html[data-theme="light"] .tv-acc-btn {
+    background: rgba(255, 255, 255, 0.40);
+    border-color: rgba(255, 255, 255, 0.68);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    color: #0B111E;
+}
+html[data-theme="light"] .tv-acc-btn:hover {
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.90);
+}
+html[data-theme="light"] .tv-acc-add {
+    color: #0B111E;
+}
+html[data-theme="light"] .tv-acc-empty,
+html[data-theme="light"] .tv-mobile-acc-title {
+    color: #475569;
+}
+html[data-theme="light"] .tv-acc-del {
+    color: #475569;
+}
+html[data-theme="light"] .tv-acc-del:hover {
+    background: rgba(220, 38, 38, 0.10);
+    color: #B91C1C;
+}
+html[data-theme="light"] .tv-mobile-accounts {
+    border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+
+

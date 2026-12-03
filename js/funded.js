@@ -2,9 +2,14 @@
 (function () {
     async function activeAccount() {
         const id = localStorage.getItem('tv_active_account_id');
-        if (!id || !window.tvClient) return null;
-        const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).single();
-        return data || null;
+        if (!id) return null;
+        if (window.tvClient) {
+            try {
+                const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).single();
+                if (data) return data;
+            } catch (e) {}
+        }
+        return (window.tvAccountsList || []).find(a => String(a.id) === String(id)) || null;
     }
 
     async function renderFunded() {
