@@ -6,10 +6,10 @@
     <title>TradeVault - Professional Trading Journal</title>
     <link rel="icon" type="image/png" href="Images/favicon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/main.css?v=5">
     <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/trades.css">
+    <link rel="stylesheet" href="css/dashboard.css?v=2">
+    <link rel="stylesheet" href="css/trades.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -455,7 +455,7 @@
     <script src="js/utils.js"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js"></script>
-    <script src="js/dashboard.js"></script> 
+    <script src="js/dashboard.js?v=4"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
@@ -552,7 +552,9 @@ if (typeof dashboard === 'undefined') {
                 mobileMenuToggle.style.display = 'none';
                 backBtn.style.display = 'none';
                 landingPage.style.display = 'block';
-                setTimeout(() => { landingPage.style.opacity = '1'; }, 50);
+                landingPage.classList.add('visible');
+                window.scrollTo(0, 0);
+                setTimeout(() => { landingPage.style.opacity = '1'; }, 20);
             }
             window.tvShowLanding = () => setView('landing');
 
@@ -561,7 +563,7 @@ if (typeof dashboard === 'undefined') {
                     const u = await tvCheckAuth();
                     if (!u) { location.href = 'auth.html'; return; }
                 }
-                if (view === currentView) return;
+                if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) return;
                 currentView = view;
                 if (view === 'journal') {
                     showJournalUI();
@@ -589,7 +591,9 @@ if (typeof dashboard === 'undefined') {
                 })();
             } else {
                 landingPage.style.display = 'block';
-                setTimeout(() => { landingPage.classList.add('visible'); initScrollReveal(); }, 20);
+                landingPage.style.opacity = '1';
+                landingPage.classList.add('visible');
+                setTimeout(() => { initScrollReveal(); }, 20);
                 setTimeout(() => {
                     loadingScreen.classList.add('fade-out');
                     setTimeout(() => {
@@ -668,6 +672,10 @@ try { initScrollReveal(); } catch (e) {}
             if (cs.position === 'fixed' && cs.display !== 'none' && cs.opacity !== '0' &&
                 el.offsetHeight >= window.innerHeight - 2 && el.offsetWidth >= window.innerWidth - 2) fade(el);
         });
+        if (location.hash !== '#journal') {
+            var lp = document.getElementById('landing-page');
+            if (lp) { lp.style.display = 'block'; lp.style.opacity = '1'; lp.classList.add('visible'); }
+        }
         document.body.classList.add('tv-loaded');
     }
     if (document.readyState !== 'loading') setTimeout(kill, 500);

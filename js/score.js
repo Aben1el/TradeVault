@@ -48,13 +48,14 @@
         const grade = score >= 85 ? ['S', '#2ebd85'] : score >= 70 ? ['A', '#2ebd85'] : score >= 55 ? ['B', '#7c7ff2'] : score >= 40 ? ['C', '#f59e0b'] : ['D', '#e5536b'];
 
         const C = 2 * Math.PI * 52;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         const card = document.createElement('div');
         card.id = 'scoreCard'; card.className = 'score-card';
         card.innerHTML = `
             <div class="score-gauge">
                 <svg viewBox="0 0 120 120">
                     <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
-                    <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/>
+                    <circle cx="60" cy="60" r="52" stroke="${isLight ? 'rgba(15,23,42,.10)' : 'rgba(255,255,255,.08)'}" stroke-width="10" fill="none"/>
                     <circle cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - score / 100)}"/>
                 </svg>
                 <div class="num"><b>${score}</b><span>Score</span></div>

@@ -128,11 +128,14 @@
             const day = all.filter(t => String(t.entryDate).split('T')[0] === date);
             if (!day.length) return;
             const pop = document.createElement('div');
-            pop.style.cssText = 'position:fixed;z-index:800;max-width:240px;background:rgba(20,22,30,.97);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.7rem .9rem;font-size:.72rem;color:#c9c9d2;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:none;';
+            const light = document.documentElement.getAttribute('data-theme') === 'light';
+            pop.style.cssText = light
+                ? 'position:fixed;z-index:800;max-width:240px;background:rgba(255,255,255,.97);border:1px solid rgba(15,23,42,.14);border-radius:12px;padding:.7rem .9rem;font-size:.72rem;color:#475569;box-shadow:0 20px 50px rgba(15,23,42,.18);pointer-events:none;'
+                : 'position:fixed;z-index:800;max-width:240px;background:rgba(20,22,30,.97);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.7rem .9rem;font-size:.72rem;color:#c9c9d2;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:none;';
             const r = cell.getBoundingClientRect();
             pop.style.left = Math.min(window.innerWidth - 250, r.left) + 'px';
             pop.style.top = (r.bottom + 8) + 'px';
-            pop.innerHTML = `<strong style="color:#fff;">${formatDate(date)}</strong>` + day.map(t => `<div style="display:flex;justify-content:space-between;gap:.6rem;margin-top:.25rem;"><span>${t.symbol} · ${t.direction}</span><span style="color:${t.profitLoss >= 0 ? '#2ebd85' : '#e5536b'}">${formatCurrency(t.profitLoss)}</span></div>`).join('');
+            pop.innerHTML = `<strong style="color:${light ? '#0F172A' : '#fff'};">${formatDate(date)}</strong>` + day.map(t => `<div style="display:flex;justify-content:space-between;gap:.6rem;margin-top:.25rem;"><span>${t.symbol} · ${t.direction}</span><span style="color:${t.profitLoss >= 0 ? (light ? '#059669' : '#2ebd85') : (light ? '#DC2626' : '#e5536b')}">${formatCurrency(t.profitLoss)}</span></div>`).join('');
             document.body.appendChild(pop);
             cell.__pop = pop;
         });

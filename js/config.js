@@ -13,7 +13,7 @@ window.tvClient = null;
     const t = localStorage.getItem('tv_theme') || 'dark';
     document.documentElement.dataset.theme = t;
     const s = document.createElement('script');
-    s.src = 'js/theme.js';
+    s.src = 'js/theme.js?v=2';
     document.body.appendChild(s);
 })();
 

@@ -124,7 +124,7 @@
 /* Analytics Grids */
 .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
 .analytics-grid .chart-container { margin-bottom: 0; }
-.analytics-full-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }
+.analytics-full-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr)); gap: 1.5rem; }
 .analytics-full-grid .chart-container { margin-bottom: 0; }
 .analytics-full-grid .chart-container.large { grid-column: span 2; }
 

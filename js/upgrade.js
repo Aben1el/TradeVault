@@ -11,19 +11,22 @@
             const w = ts.filter(t => t.profitLoss > 0).length;
             return { g, n: ts.length, wr: ts.length ? Math.round(w / ts.length * 100) : 0 };
         });
+        const existingGrade = document.getElementById('gradeChartCard');
+        if (existingGrade) existingGrade.remove();
         grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><canvas id="gradeCanvas"></canvas></div>');
+        const light = document.documentElement.getAttribute('data-theme') === 'light';
         new Chart(document.getElementById('gradeCanvas'), {
             type: 'bar',
             data: {
                 labels: stats.map(s => 'Grade ' + s.g),
-                datasets: [{ data: stats.map(s => s.wr), backgroundColor: ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#6B737D'], borderRadius: 8 }]
+                datasets: [{ data: stats.map(s => s.wr), backgroundColor: light ? ['#0F172A', '#334155', '#475569', '#64748B', '#94A3B8'] : ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#6B737D'], borderRadius: 8 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y}% win rate · ${stats[c.dataIndex].n} trades` } } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: '#6B737D' } },
-                    y: { max: 100, ticks: { color: '#6B737D', callback: v => v + '%' }, grid: { color: 'rgba(217,224,231,0.06)' } }
+                    x: { grid: { display: false }, ticks: { color: light ? '#64748B' : '#6B737D' } },
+                    y: { max: 100, ticks: { color: light ? '#64748B' : '#6B737D', callback: v => v + '%' }, grid: { color: light ? 'rgba(15,23,42,0.08)' : 'rgba(217,224,231,0.06)' } }
                 }
             }
         });
@@ -92,7 +95,15 @@
         };
     }
 
-    function boot() { proCalc(); gradeChart(); }
+    function boot() {
+        proCalc();
+        gradeChart();
+        if (typeof dashboard !== 'undefined' && !dashboard.__upgradeHooked && dashboard.loadAnalytics) {
+            dashboard.__upgradeHooked = true;
+            const oa = dashboard.loadAnalytics.bind(dashboard);
+            dashboard.loadAnalytics = async function () { const r = await oa(); gradeChart(); return r; };
+        }
+    }
     const mo = new MutationObserver(() => {
         const a = document.getElementById('analytics');
         if (a && a.classList.contains('active')) gradeChart();

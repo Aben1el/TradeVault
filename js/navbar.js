@@ -44,8 +44,8 @@
 
     function navigateToSection(sectionId) {
         if (!sectionId) return;
-        if (window.app && typeof window.app.navigateTo === 'function') {
-            window.app.navigateTo(sectionId);
+        if (typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+            app.navigateTo(sectionId);
         } else {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             const sec = document.getElementById(sectionId);
@@ -68,7 +68,7 @@
         nav.setAttribute('aria-label', 'Journal navigation');
         nav.innerHTML = `
             <div class="tv-nav-left">
-                <button type="button" class="tv-logo" id="tvLogoHomeBtn" title="Back to Dashboard">
+                <button type="button" class="tv-logo" id="tvLogoHomeBtn" title="Back to Home">
                     <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
                     <span class="tv-logo-text">TradeVault</span>
                 </button>
@@ -144,10 +144,16 @@
         `;
         document.body.appendChild(nav);
 
-        // Logo click -> Dashboard
-        document.getElementById('tvLogoHomeBtn').addEventListener('click', () => {
-            navigateToSection('dashboard');
+        // Logo click -> Home (Landing screen)
+        document.getElementById('tvLogoHomeBtn').addEventListener('click', (e) => {
+            e.preventDefault();
             closeAllDropdowns();
+            closeMobileMenu();
+            if (typeof window.tvShowLanding === 'function') window.tvShowLanding();
+            else {
+                const back = document.getElementById('backToHomeBtn');
+                if (back) back.click();
+            }
         });
 
         // Navigation clicks
@@ -169,6 +175,15 @@
             html.setAttribute('data-theme', next);
             localStorage.setItem('tv_theme', next);
             updateThemeIcon();
+            if (window.Chart) {
+                Chart.defaults.color = next === 'light' ? '#475569' : '#A6AEB6';
+                Chart.defaults.borderColor = next === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+            }
+            if (typeof dashboard !== 'undefined') {
+                const active = document.querySelector('.section.active');
+                if (active && active.id === 'dashboard' && dashboard.loadDashboard) dashboard.loadDashboard();
+                if (active && active.id === 'analytics' && dashboard.loadAnalytics) dashboard.loadAnalytics();
+            }
         });
 
         // More dropdown
@@ -319,10 +334,10 @@
         menu.id = 'tvMobileMenu';
         menu.innerHTML = `
             <div class="tv-mobile-header">
-                <div class="tv-logo">
+                <button type="button" class="tv-logo" id="tvMobileLogoHomeBtn" title="Back to Home">
                     <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
                     <span>TradeVault</span>
-                </div>
+                </button>
                 <button type="button" class="tv-mobile-close" aria-label="Close">✕</button>
             </div>
             <div class="tv-mobile-links">
@@ -354,6 +369,14 @@
                 navigateToSection(el.dataset.go);
                 closeMobileMenu();
             });
+        });
+        menu.querySelector('#tvMobileLogoHomeBtn').addEventListener('click', () => {
+            closeMobileMenu();
+            if (typeof window.tvShowLanding === 'function') window.tvShowLanding();
+            else {
+                const back = document.getElementById('backToHomeBtn');
+                if (back) back.click();
+            }
         });
         menu.querySelector('#tvMobileHomeBtn').addEventListener('click', () => {
             closeMobileMenu();

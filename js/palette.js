@@ -119,18 +119,425 @@
           .btn::after { display: none; }
         }
 
-        /* Daylight: clouds under a white frost veil */
-        html[data-theme="light"]::before { background: linear-gradient(180deg, rgba(240,244,247,.62), rgba(240,244,247,.74)); }
-        html[data-theme="light"] .card, html[data-theme="light"] .stat-card, html[data-theme="light"] .today-card,
-        html[data-theme="light"] .trade-card, html[data-theme="light"] .chart-container, html[data-theme="light"] .calculator-card,
-        html[data-theme="light"] .monthly-item, html[data-theme="light"] .recent-row, html[data-theme="light"] .smart-insight,
-        html[data-theme="light"] .plan-card2 {
-          background: rgba(255,255,255,.45) !important; border-color: rgba(107,115,125,.16) !important;
-          box-shadow: 0 10px 30px rgba(34,40,46,.08), inset 0 1px 0 rgba(255,255,255,.8); }
-        html[data-theme="light"] .modal { background: rgba(251,252,252,.70) !important; }
-        html[data-theme="light"] .sidebar, html[data-theme="light"] #tvBottomNav, html[data-theme="light"] #tvSheet { background: rgba(251,252,252,.55) !important; }
-        html[data-theme="light"] .btn-secondary, html[data-theme="light"] .filter-btn, html[data-theme="light"] .month-btn { background: rgba(255,255,255,.50) !important; }
-        html[data-theme="light"] input, html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-theme="light"] .form-control { background: rgba(255,255,255,.50) !important; }
+        /* Daylight: liquid white glass frames with clear background visibility */
+        html[data-theme="light"] {
+          --bg-primary: #E8EEF5;
+          --bg-secondary: rgba(255, 255, 255, 0.55);
+          --bg-tertiary: rgba(255, 255, 255, 0.36);
+          --bg-card: linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.40) 100%);
+          --bg-glass: rgba(255, 255, 255, 0.34);
+          --text-primary: #0B111E;
+          --text-secondary: #1E293B;
+          --text-tertiary: #334155;
+          --border-color: rgba(255, 255, 255, 0.62);
+          --border-hover: rgba(255, 255, 255, 0.85);
+          --accent-primary: #0F172A;
+          --accent-secondary: #1E293B;
+          --accent-gradient: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+          --success: #047857;
+          --danger: #B91C1C;
+          --warning: #B45309;
+          --shadow-md: 0 10px 32px rgba(15, 23, 42, 0.10);
+        }
+        html[data-theme="light"]:not(.tv-has-bg) body {
+          background: #E8EEF5 !important;
+          background-image:
+            radial-gradient(62% 48% at 14% 4%, rgba(191, 219, 254, 0.62), transparent 65%),
+            radial-gradient(52% 45% at 88% 14%, rgba(203, 213, 225, 0.65), transparent 65%),
+            radial-gradient(58% 48% at 50% 96%, rgba(226, 232, 240, 0.72), transparent 68%),
+            linear-gradient(180deg, #F1F5F9 0%, #DFE7F0 100%) !important;
+          color: #0B111E !important;
+        }
+        html[data-theme="light"]:not(.tv-has-bg)::before {
+          background: transparent !important;
+          opacity: 0 !important;
+        }
+        html[data-theme="light"]:not(.tv-has-bg) body::before {
+          opacity: 0.45 !important;
+          background:
+            radial-gradient(38% 34% at 22% 18%, rgba(255,255,255,.85), transparent 60%),
+            radial-gradient(30% 30% at 78% 32%, rgba(148,163,184,.25), transparent 60%),
+            radial-gradient(36% 38% at 50% 84%, rgba(191,219,254,.30), transparent 60%);
+        }
+        /* When a custom background is active in light mode: let the image show sharply with no milky sheet */
+        html[data-theme="light"].tv-has-bg body {
+          background: #E8EEF5 !important;
+          color: #0B111E !important;
+        }
+        html[data-theme="light"].tv-has-bg::before {
+          background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01) 55%, rgba(255,255,255,.08)) !important;
+        }
+        html[data-theme="light"].tv-has-bg body::before {
+          opacity: 0 !important;
+        }
+
+        /* Translucent Liquid White Glass Frames (matching dark liquid glass feel) */
+        html[data-theme="light"] .card,
+        html[data-theme="light"] .stat-card,
+        html[data-theme="light"] .today-card,
+        html[data-theme="light"] .trade-card,
+        html[data-theme="light"] .chart-container,
+        html[data-theme="light"] .calculator-card,
+        html[data-theme="light"] .settings-card,
+        html[data-theme="light"] .strategy-card,
+        html[data-theme="light"] .goal-card,
+        html[data-theme="light"] .review-form-card,
+        html[data-theme="light"] .review-item,
+        html[data-theme="light"] .insights-container,
+        html[data-theme="light"] .emotion-stats,
+        html[data-theme="light"] .table-container,
+        html[data-theme="light"] .tv-cal,
+        html[data-theme="light"] .funded-card,
+        html[data-theme="light"] .score-card,
+        html[data-theme="light"] .coach-card,
+        html[data-theme="light"] .onb-card,
+        html[data-theme="light"] .quote-card,
+        html[data-theme="light"] .plan-card,
+        html[data-theme="light"] .plan-card2,
+        html[data-theme="light"] .week-card,
+        html[data-theme="light"] #trades .filters-bar {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.26) 52%, rgba(255, 255, 255, 0.40) 100%) !important;
+          backdrop-filter: blur(18px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.64) !important;
+          box-shadow:
+            0 12px 34px rgba(15, 23, 42, 0.12),
+            0 0 0 0.5px rgba(15, 23, 42, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.94),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+            inset 0 0 22px rgba(255, 255, 255, 0.16) !important;
+          color: #0B111E;
+        }
+        html[data-theme="light"] .card:hover,
+        html[data-theme="light"] .stat-card:hover,
+        html[data-theme="light"] .today-card:hover,
+        html[data-theme="light"] .trade-card:hover,
+        html[data-theme="light"] .chart-container:hover,
+        html[data-theme="light"] .strategy-card:hover,
+        html[data-theme="light"] .goal-card:hover,
+        html[data-theme="light"] .funded-card:hover {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.60) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.48) 100%) !important;
+          border-color: rgba(255, 255, 255, 0.84) !important;
+          box-shadow:
+            0 16px 40px rgba(15, 23, 42, 0.15),
+            0 0 0 0.5px rgba(15, 23, 42, 0.08),
+            inset 0 1px 0 #FFFFFF,
+            inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+            inset 0 0 26px rgba(255, 255, 255, 0.22) !important;
+        }
+        html[data-theme="light"] .monthly-item,
+        html[data-theme="light"] .smart-insight,
+        html[data-theme="light"] .band-card,
+        html[data-theme="light"] .emotion-item,
+        html[data-theme="light"] .calculator-result,
+        html[data-theme="light"] .trade-detail-section,
+        html[data-theme="light"] .tf-calc,
+        html[data-theme="light"] .conn-block,
+        html[data-theme="light"] .conn-cred {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.15) 100%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.52) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+        }
+        html[data-theme="light"] .recent-row {
+          background: transparent !important;
+          border: none !important;
+          border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+        }
+        html[data-theme="light"] .recent-row:hover {
+          background: rgba(255, 255, 255, 0.28) !important;
+        }
+
+        /* Liquid Glass Headers & Empty states over custom background */
+        html[data-theme="light"].tv-has-bg .dash-header,
+        html[data-theme="light"].tv-has-bg .section-header {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.26) 100%);
+          backdrop-filter: blur(20px) saturate(165%);
+          -webkit-backdrop-filter: blur(20px) saturate(165%);
+          border: 1px solid rgba(255, 255, 255, 0.65);
+          border-radius: 20px;
+          padding: 1.25rem 1.5rem;
+          box-shadow:
+            0 12px 32px rgba(15, 23, 42, 0.11),
+            0 0 0 0.5px rgba(15, 23, 42, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.92),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+        }
+        html[data-theme="light"] #statsGrid .empty-state,
+        html[data-theme="light"] #journalGrid .empty-state {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.26) 100%);
+          backdrop-filter: blur(20px) saturate(165%);
+          -webkit-backdrop-filter: blur(20px) saturate(165%);
+          border: 1px solid rgba(255, 255, 255, 0.64);
+          border-radius: 20px;
+          box-shadow:
+            0 12px 32px rgba(15, 23, 42, 0.11),
+            inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        }
+
+        /* High-contrast Light Mode Typography with crisp glass legibility */
+        html[data-theme="light"] .dash-header h1,
+        html[data-theme="light"] #greetingTitle,
+        html[data-theme="light"] .section-header h1 {
+          background: none !important;
+          -webkit-background-clip: border-box !important;
+          -webkit-text-fill-color: #0B111E !important;
+          color: #0B111E !important;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        html[data-theme="light"] .dash-subtitle,
+        html[data-theme="light"] .empty-state p {
+          color: #1E293B !important;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        html[data-theme="light"] .stat-card,
+        html[data-theme="light"] .today-card,
+        html[data-theme="light"] .chart-container,
+        html[data-theme="light"] .onb-card,
+        html[data-theme="light"] .quote-card,
+        html[data-theme="light"] .score-card,
+        html[data-theme="light"] .week-card,
+        html[data-theme="light"] .settings-card {
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        html[data-theme="light"] .today-label,
+        html[data-theme="light"] .stat-label,
+        html[data-theme="light"] .m-label,
+        html[data-theme="light"] .today-sub,
+        html[data-theme="light"] .stat-sub,
+        html[data-theme="light"] .recent-meta,
+        html[data-theme="light"] .band-label,
+        html[data-theme="light"] .band-sub,
+        html[data-theme="light"] .sbar small,
+        html[data-theme="light"] .score-gauge .num span,
+        html[data-theme="light"] .score-right p,
+        html[data-theme="light"] .week-card small,
+        html[data-theme="light"] .week-card span {
+          color: #1E293B !important;
+        }
+        html[data-theme="light"] .today-value,
+        html[data-theme="light"] .stat-value,
+        html[data-theme="light"] .m-value,
+        html[data-theme="light"] .recent-symbol,
+        html[data-theme="light"] .month-label,
+        html[data-theme="light"] .band-value,
+        html[data-theme="light"] .empty-state h3,
+        html[data-theme="light"] .chart-container h3,
+        html[data-theme="light"] .chart-header h2,
+        html[data-theme="light"] .trade-symbol,
+        html[data-theme="light"] .trade-info-value,
+        html[data-theme="light"] .strategy-name,
+        html[data-theme="light"] .goal-title,
+        html[data-theme="light"] .strategy-stat-value,
+        html[data-theme="light"] .insights-container h3,
+        html[data-theme="light"] .emotion-stats h3,
+        html[data-theme="light"] .emotion-name,
+        html[data-theme="light"] .calculator-card h3,
+        html[data-theme="light"] .result-value,
+        html[data-theme="light"] .settings-card h3,
+        html[data-theme="light"] .trade-detail-grid strong,
+        html[data-theme="light"] .review-form-card h3,
+        html[data-theme="light"] .review-item h4,
+        html[data-theme="light"] .tv-cal-title,
+        html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-pl,
+        html[data-theme="light"] .funded-firm,
+        html[data-theme="light"] .score-right h4,
+        html[data-theme="light"] .coach-head strong,
+        html[data-theme="light"] .week-card h4,
+        html[data-theme="light"] .plan-card h4,
+        html[data-theme="light"] .onb-head strong,
+        html[data-theme="light"] .quote-card b,
+        html[data-theme="light"] .form-group label {
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .text-success,
+        html[data-theme="light"] .today-value.text-success,
+        html[data-theme="light"] .stat-value.text-success,
+        html[data-theme="light"] .m-value.text-success,
+        html[data-theme="light"] .f-value.text-success,
+        html[data-theme="light"] .pstat-value.text-success {
+          color: #047857 !important;
+        }
+        html[data-theme="light"] .text-danger,
+        html[data-theme="light"] .today-value.text-danger,
+        html[data-theme="light"] .stat-value.text-danger,
+        html[data-theme="light"] .m-value.text-danger,
+        html[data-theme="light"] .f-value.text-danger,
+        html[data-theme="light"] .pstat-value.text-danger {
+          color: #B91C1C !important;
+        }
+        html[data-theme="light"] .trade-info-label,
+        html[data-theme="light"] .trade-date,
+        html[data-theme="light"] .strategy-stat-label,
+        html[data-theme="light"] .result-label,
+        html[data-theme="light"] .progress-text,
+        html[data-theme="light"] .goal-meta,
+        html[data-theme="light"] .trade-detail-section h4,
+        html[data-theme="light"] .about-info p,
+        html[data-theme="light"] .insight-text,
+        html[data-theme="light"] .trade-detail-grid div,
+        html[data-theme="light"] .trades-table th,
+        html[data-theme="light"] .broker-note,
+        html[data-theme="light"] .tv-studio-note {
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .trades-table thead {
+          background: rgba(255, 255, 255, 0.24) !important;
+        }
+        html[data-theme="light"] .trades-table th {
+          border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-theme="light"] .trades-table td {
+          color: #0F172A !important;
+          border-bottom-color: rgba(15, 23, 42, 0.10) !important;
+        }
+        html[data-theme="light"] .trades-table tbody tr:hover {
+          background: rgba(255, 255, 255, 0.26) !important;
+        }
+        html[data-theme="light"] .tv-cal-dow {
+          background: rgba(255, 255, 255, 0.24) !important;
+          color: #1E293B !important;
+        }
+        html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss):not(.empty) {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.16)) !important;
+          border-color: rgba(255, 255, 255, 0.48) !important;
+        }
+        html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-day,
+        html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-n {
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .tv-cal-cell.win *,
+        html[data-theme="light"] .tv-cal-cell.loss * {
+          color: #FFFFFF !important;
+          text-shadow: none !important;
+        }
+        html[data-theme="light"] .onb-step.done {
+          color: #047857 !important;
+        }
+        html[data-theme="light"] .progress-bar,
+        html[data-theme="light"] .f-bar,
+        html[data-theme="light"] .sbar .track {
+          background: rgba(15, 23, 42, 0.12) !important;
+        }
+
+        /* Light Modals, Drawers & Translucent Liquid Controls */
+        html[data-theme="light"] .modal {
+          background: rgba(255, 255, 255, 0.88) !important;
+          backdrop-filter: blur(28px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.80) !important;
+          box-shadow: 0 32px 80px rgba(15, 23, 42, 0.22), inset 0 1px 0 #FFFFFF !important;
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .modal-overlay {
+          background: rgba(15, 23, 42, 0.28) !important;
+        }
+        html[data-theme="light"] .toast {
+          background: rgba(255, 255, 255, 0.86) !important;
+          backdrop-filter: blur(22px) saturate(160%) !important;
+          -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+          color: #0B111E !important;
+          border: 1px solid rgba(255, 255, 255, 0.78) !important;
+        }
+        html[data-theme="light"] .sidebar,
+        html[data-theme="light"] #tvBottomNav,
+        html[data-theme="light"] #tvSheet {
+          background: rgba(255, 255, 255, 0.65) !important;
+          backdrop-filter: blur(24px) saturate(170%) !important;
+          -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+        }
+        html[data-theme="light"] .btn-secondary,
+        html[data-theme="light"] .filter-btn,
+        html[data-theme="light"] .month-btn,
+        html[data-theme="light"] .tv-cal-btn,
+        html[data-theme="light"] .pagination-btn,
+        html[data-theme="light"] .table-action-btn,
+        html[data-theme="light"] .back-btn {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+          backdrop-filter: blur(14px) saturate(155%) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+          color: #0F172A !important;
+          border: 1px solid rgba(255, 255, 255, 0.66) !important;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+        }
+        html[data-theme="light"] .btn-secondary:hover,
+        html[data-theme="light"] .filter-btn:hover,
+        html[data-theme="light"] .month-btn:hover,
+        html[data-theme="light"] .tv-cal-btn:hover,
+        html[data-theme="light"] .table-action-btn:hover,
+        html[data-theme="light"] .back-btn:hover {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 100%) !important;
+          color: #0B111E !important;
+          border-color: rgba(255, 255, 255, 0.88) !important;
+        }
+        html[data-theme="light"] .filter-btn.active,
+        html[data-theme="light"] .month-btn.active,
+        html[data-theme="light"] .pagination-btn.active {
+          background: #0F172A !important;
+          color: #FFFFFF !important;
+          border-color: #0F172A !important;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.20) !important;
+        }
+        html[data-theme="light"] .btn-primary,
+        html[data-theme="light"] .btn-primary:hover {
+          background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
+          color: #FFFFFF !important;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18) !important;
+        }
+        html[data-theme="light"] .btn-text {
+          color: #1E293B !important;
+        }
+        html[data-theme="light"] .btn-text:hover {
+          color: #0B111E !important;
+        }
+        /* Keep Landing Page hero & pricing cards in their intended dark-hero contrast */
+        html[data-theme="light"] .landing-section .plan-card2 {
+          background: rgba(217, 224, 231, 0.035) !important;
+          border: 1px solid rgba(217, 224, 231, 0.09) !important;
+          box-shadow: 0 10px 34px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .09) !important;
+          color: #D9E0E7 !important;
+        }
+        html[data-theme="light"] .landing-section .btn-primary,
+        html[data-theme="light"] .landing-section .btn-primary:hover {
+          background: #FFFFFF !important;
+          color: #0A0A0A !important;
+        }
+        html[data-theme="light"] .landing-section .btn-secondary {
+          background: rgba(255, 255, 255, 0.05) !important;
+          color: #FFFFFF !important;
+          border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        html[data-theme="light"] input,
+        html[data-theme="light"] select,
+        html[data-theme="light"] textarea,
+        html[data-theme="light"] .form-control,
+        html[data-theme="light"] .search-input,
+        html[data-theme="light"] .filter-select,
+        html[data-theme="light"] #trades .filters-bar input[type="text"],
+        html[data-theme="light"] #trades .filters-bar select,
+        html[data-theme="light"] #trades .filters-bar input[type="date"] {
+          background: rgba(255, 255, 255, 0.44) !important;
+          backdrop-filter: blur(12px) saturate(150%) !important;
+          -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+          color: #0B111E !important;
+          border: 1px solid rgba(255, 255, 255, 0.64) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        }
+        html[data-theme="light"] input:focus,
+        html[data-theme="light"] select:focus,
+        html[data-theme="light"] textarea:focus,
+        html[data-theme="light"] .form-control:focus,
+        html[data-theme="light"] .search-input:focus {
+          background: rgba(255, 255, 255, 0.72) !important;
+          border-color: rgba(15, 23, 42, 0.28) !important;
+          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), inset 0 1px 0 #FFFFFF !important;
+        }
+        html[data-theme="light"] input::placeholder,
+        html[data-theme="light"] textarea::placeholder,
+        html[data-theme="light"] .search-input::placeholder {
+          color: #475569 !important;
+        }
     `;
     document.head.appendChild(gl);
 
@@ -139,9 +546,9 @@
     ov.textContent = [
         '.btn-primary, .btn-primary:hover { color: #0B0D10 !important; }',
         '::selection { background: rgba(217,224,231,.25); color: #0B0D10; }',
-        'html[data-theme="light"] { --bg-primary:#EDF0F2; --bg-secondary:#FBFCFC; --bg-tertiary:#E1E6E9; --bg-card:rgba(255,255,255,.86); --bg-glass:rgba(251,252,252,.7); --text-primary:#22282E; --text-secondary:#57616A; --text-tertiary:#6B737D; --border-color:rgba(107,115,125,.22); --border-hover:#8A9299; --accent-primary:#3E464E; --accent-secondary:#6B737D; --accent-gradient:linear-gradient(135deg,#6B737D 0%,#4A5259 100%); --shadow-md:0 4px 16px rgba(34,40,46,.12); }',
-        'html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn-primary:hover { color: #FBFCFC !important; }',
-        'html[data-theme="light"] ::selection { background: rgba(107,115,125,.25); color: #22282E; }'
+        'html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn-primary:hover { color: #FFFFFF !important; }',
+        'html[data-theme="light"] .landing-section .btn-primary, html[data-theme="light"] .landing-section .btn-primary:hover { color: #0A0A0A !important; }',
+        'html[data-theme="light"] ::selection { background: rgba(15,23,42,.15); color: #0F172A; }'
     ].join('\n');
     document.head.appendChild(ov);
 
@@ -205,7 +612,8 @@
 
     // ---- 5. Chart defaults ----
     if (window.Chart) {
-        Chart.defaults.color = '#A6AEB6';
-        Chart.defaults.borderColor = 'rgba(107,115,125,0.25)';
+        var isLightInit = document.documentElement.getAttribute('data-theme') === 'light';
+        Chart.defaults.color = isLightInit ? '#475569' : '#A6AEB6';
+        Chart.defaults.borderColor = isLightInit ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
     }
 })();

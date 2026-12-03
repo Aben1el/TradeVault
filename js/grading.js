@@ -125,11 +125,14 @@
         const entries = Object.entries(mistakes).sort((a, b) => b[1] - a[1]).slice(0, 5);
         if (!entries.length) return;
 
+        const existingCost = document.getElementById('costCard');
+        if (existingCost) existingCost.remove();
         grid.insertAdjacentHTML('beforeend', `
             <div class="chart-container" id="costCard">
                 <h3>💸 Cost of Mistakes (Top 5)</h3>
                 <canvas id="costCanvas"></canvas>
             </div>`);
+        const light = document.documentElement.getAttribute('data-theme') === 'light';
         
         new Chart(document.getElementById('costCanvas'), {
             type: 'bar',
@@ -138,7 +141,7 @@
                 datasets: [{
                     label: 'Cost ($)',
                     data: entries.map(e => e[1]),
-                    backgroundColor: 'rgba(229,83,107,.7)',
+                    backgroundColor: light ? 'rgba(220,38,38,.78)' : 'rgba(229,83,107,.7)',
                     borderRadius: 6
                 }]
             },
@@ -148,8 +151,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: '#8a8a93', callback: v => '$' + v }, grid: { color: 'rgba(255,255,255,.05)' } },
-                    y: { ticks: { color: '#c9c9d2' }, grid: { display: false } }
+                    x: { ticks: { color: light ? '#64748B' : '#8a8a93', callback: v => '$' + v }, grid: { color: light ? 'rgba(15,23,42,.08)' : 'rgba(255,255,255,.05)' } },
+                    y: { ticks: { color: light ? '#334155' : '#c9c9d2' }, grid: { display: false } }
                 }
             }
         });
@@ -160,7 +163,13 @@
             dashboard.__gradeHooked = true;
             if (dashboard.loadAnalytics) {
                 const oa = dashboard.loadAnalytics.bind(dashboard);
-                dashboard.loadAnalytics = async function () { const r = await oa(); costOfMistakes(); return r; };
+                dashboard.loadAnalytics = async function () {
+                    const old = document.getElementById('costCard');
+                    if (old) old.remove();
+                    const r = await oa();
+                    costOfMistakes();
+                    return r;
+                };
             }
         }
     }

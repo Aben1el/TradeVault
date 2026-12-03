@@ -261,7 +261,7 @@ body {
 /* ============ LANDING — CLEAN & AESTHETIC ============ */
 .landing-section {
     min-height: 100vh; background: #0a0a0a; color: white;
-    position: relative; opacity: 0; transition: opacity 0.6s ease; overflow-x: hidden;
+    position: relative; opacity: 1; transition: opacity 0.4s ease; overflow-x: hidden;
 }
 .landing-section.visible { opacity: 1; }
 
@@ -615,41 +615,43 @@ html[data-theme="light"] .user-info { background: rgba(255, 255, 255, 0.4); bord
 .stats-strip {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
     margin: 3.5rem 0; padding: 1.75rem 1rem;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
     border-radius: 20px; backdrop-filter: blur(12px);
 }
 .stats-strip > div { text-align: center; }
-.stats-strip strong { display: block; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #fff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.stats-strip span { font-size: .8125rem; color: var(--text-secondary); }
-html[data-theme="light"] .stats-strip { background: rgba(255,255,255,0.4); border-color: rgba(146,156,176,0.4); }
-html[data-theme="light"] .stats-strip strong { background: linear-gradient(90deg, #171a21, #6366f1); -webkit-background-clip: text; }
-html[data-theme="light"] .stats-strip span { color: #596070; }
+.stats-strip strong { display: block; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #ffffff 0%, #aeb6bf 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stats-strip span { font-size: .8125rem; color: #9a9aa2; }
 
 /* testimonials */
 .testimonials { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 3rem; }
 .t-card {
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 18px; padding: 1.75rem; font-size: .9375rem; line-height: 1.7; color: var(--text-secondary);
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px; padding: 1.75rem; font-size: .9375rem; line-height: 1.7; color: #b8b8c0;
     transition: transform .3s var(--ease-smooth), border-color .3s ease;
 }
-.t-card:hover { transform: translateY(-4px); border-color: rgba(139,92,246,0.35); }
-.t-card span { display: block; margin-top: 1rem; color: #a78bfa; font-size: .8125rem; font-weight: 600; }
-html[data-theme="light"] .t-card { background: rgba(255,255,255,0.45); border-color: rgba(146,156,176,0.4); color: #3d4350; }
-html[data-theme="light"] .t-card span { color: #6366f1; }
+.t-card:hover { transform: translateY(-4px); border-color: rgba(217,224,231,0.22); }
+.t-card span { display: block; margin-top: 1rem; color: #a6aeb6; font-size: .8125rem; font-weight: 600; }
 
 /* footer */
-.site-footer { border-top: 1px solid rgba(255,255,255,0.07); padding: 3.5rem 1.5rem 2rem; position: relative; z-index: 2; background: rgba(10,10,13,0.6); }
+.site-footer { border-top: 1px solid rgba(255,255,255,0.07); padding: 3.5rem 1.5rem 2rem; position: relative; z-index: 2; background: rgba(10,10,13,0.72); }
 .footer-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; }
-.footer-logo { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+.footer-logo { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: #ffffff; }
 .footer-logo img { width: 34px; height: 34px; border-radius: 50%; }
-.footer-brand p { margin-top: .8rem; color: var(--text-tertiary); font-size: .875rem; max-width: 280px; line-height: 1.6; }
-.footer-col h4 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin-bottom: .9rem; }
-.footer-col a { display: block; color: var(--text-tertiary); text-decoration: none; font-size: .875rem; padding: .28rem 0; transition: color .2s ease, transform .2s ease; }
-.footer-col a:hover { color: #fff; transform: translateX(3px); }
-.footer-bottom { max-width: 1100px; margin: 2.5rem auto 0; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--text-tertiary); font-size: .8125rem; }
-html[data-theme="light"] .site-footer { background: rgba(255,255,255,0.35); border-top-color: rgba(146,156,176,0.4); }
-html[data-theme="light"] .footer-col a:hover { color: #171a21; }
-html[data-theme="light"] .footer-brand p, html[data-theme="light"] .footer-bottom { color: #78808f; }
+.footer-brand p { margin-top: .8rem; color: #8c939d; font-size: .875rem; max-width: 280px; line-height: 1.6; }
+.footer-col h4 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: #d9e0e7; margin-bottom: .9rem; }
+.footer-col a { display: block; color: #8c939d; text-decoration: none; font-size: .875rem; padding: .28rem 0; transition: color .2s ease, transform .2s ease; }
+.footer-col a:hover { color: #ffffff; transform: translateX(3px); }
+.footer-bottom { max-width: 1100px; margin: 2.5rem auto 0; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: #6b737d; font-size: .8125rem; }
+html[data-theme="light"] .landing-section {
+    --bg-primary: #0a0a0a;
+    --bg-card: rgba(217, 224, 231, 0.035);
+    --text-primary: #F1F5F9;
+    --text-secondary: #A6AEB6;
+    --text-tertiary: #6B737D;
+    --border-color: rgba(255, 255, 255, 0.08);
+    background: #0a0a0a;
+    color: #ffffff;
+}
 
 /* broker card */
 .broker-status { margin-bottom: .8rem; }
@@ -1292,416 +1294,6 @@ html::after { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .tvBoot-word { animation: none; }
 }
-/* 2. Native sidebar top row — always visible, always has its buttons */
-.sidebar > div:first-child,
-.sidebar > .sidebar-header,
-.sidebar > .sidebar-top,
-.sidebar > [class*="header"],
-.sidebar > [class*="top"] {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: .75rem .75rem !important;
-    gap: .5rem !important;
-    min-height: 48px !important;
-}
-
-/* 3. Any button inside that top row — visible */
-.sidebar > div:first-child button,
-.sidebar > .sidebar-header button,
-.sidebar > .sidebar-top button,
-.sidebar > div:first-child [id*="collapse"],
-.sidebar > div:first-child [id*="theme"],
-.sidebar > div:first-child [class*="collapse"],
-.sidebar > div:first-child [class*="theme"] {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: auto !important;
-    height: auto !important;
-    min-height: 32px !important;
-    min-width: 32px !important;
-}
-
-/* 4. Brand text — visible */
-.sidebar > div:first-child span,
-.sidebar > div:first-child strong,
-.sidebar > div:first-child .brand-text,
-.sidebar > div:first-child #sidebarBrand {
-    display: inline !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* 5. Sidebar width — let the app control it, just ensure it's not stuck */
-.sidebar { width: auto !important; min-width: 220px !important; }
-body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
-body:not(.sidebar-collapsed):not(.tv-sb-min) .main-content,
-body:not(.sidebar-collapsed):not(.tv-sb-min) main {
-    margin-left: 240px !important;
-}
-
-/* ============ CLEAN RESET ============ */
-
-/* Kill the old spinner loader */
-#loadingScreen, #loader, #loadingOverlay, #splash, #loading,
-.loading-screen, .loader-overlay, .preloader, .splash-screen,
-#tvBoot, .tvBoot-word {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-}
-
-/* Force sidebar FULL width with all controls visible */
-.sidebar {
-    width: 260px !important;
-    min-width: 260px !important;
-    max-width: 260px !important;
-}
-
-/* Force top row visible with brand + buttons */
-.sidebar > div:first-child,
-.sidebar > .sidebar-header,
-.sidebar > [class*="header"] {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: .8rem !important;
-    min-height: 48px !important;
-}
-
-/* Force all buttons in top row visible */
-.sidebar > div:first-child button,
-.sidebar > .sidebar-header button,
-.sidebar button[title*="ollapse"],
-.sidebar button[title*="heme"],
-.sidebar [id*="collapse"],
-.sidebar [id*="theme"] {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Force brand text visible */
-.sidebar .brand-text,
-.sidebar #sidebarBrand,
-.sidebar > div:first-child span,
-.sidebar > div:first-child strong {
-    display: inline !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Force nav labels visible */
-.sidebar .nav-item span,
-.sidebar .nav-item p,
-.sidebar .nav-text {
-    display: inline !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Force main content margin */
-#mainContent, .main-content, main {
-    margin-left: 260px !important;
-}
-
-/* ============ FINAL SIDEBAR FIX ============ */
-
-/* 1. Hide ALL loaders permanently */
-#loadingScreen, #loader, #loadingOverlay, #splash, #tvBoot, 
-.loading-screen, .loader-overlay, .preloader {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
-
-/* 2. Force Sidebar Width & Layout */
-.sidebar {
-    width: 260px !important;
-    min-width: 260px !important;
-}
-
-/* 3. Force Top Row to show buttons */
-.sidebar > div:first-child, 
-.sidebar > div:first-of-type {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: 1rem !important;
-}
-
-/* 4. Force ANY button in the sidebar to be visible */
-.sidebar button, 
-.sidebar a.btn {
-    display: flex !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    background: transparent !important;
-    border: none !important;
-    color: inherit !important;
-    cursor: pointer !important;
-}
-
-/* 5. Fix Main Content Margin */
-#mainContent, .main-content, main {
-    margin-left: 260px !important;
-    width: calc(100% - 260px) !important;
-}
-
-/* ============ SIDEBAR COLLAPSE BUTTON FIX ============ */
-
-/* Keep top row visible in BOTH states */
-.sidebar > div:first-child,
-.sidebar > div:first-of-type {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: .8rem !important;
-    min-height: 48px !important;
-}
-
-/* Force the collapse/expand button to ALWAYS be visible */
-.sidebar button[title*="collapse"],
-.sidebar button[title*="expand"],
-.sidebar button[title*="Collapse"],
-.sidebar button[title*="Expand"],
-.sidebar #collapseBtn,
-.sidebar #sidebarToggle,
-.sidebar .collapse-btn,
-.sidebar > div:first-child button:last-child,
-.sidebar > div:first-child button {
-    display: flex !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    position: relative !important;
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    min-height: 32px !important;
-    border-radius: 50% !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 1rem !important;
-    cursor: pointer !important;
-    z-index: 10 !important;
-}
-
-/* When collapsed, ensure button stays at top-right */
-body.sidebar-collapsed .sidebar > div:first-child,
-body.tv-sb-min .sidebar > div:first-child {
-    justify-content: center !important;
-}
-
-/* Ensure nav labels hide when collapsed but icons stay */
-body.sidebar-collapsed .sidebar .nav-item span,
-body.tv-sb-min .sidebar .nav-item span,
-body.sidebar-collapsed .sidebar .nav-item p,
-body.tv-sb-min .sidebar .nav-item p {
-    display: none !important;
-}
-
-body.sidebar-collapsed .sidebar .nav-item,
-body.tv-sb-min .sidebar .nav-item {
-    justify-content: center !important;
-}
-
-/* Ensure brand text hides when collapsed */
-body.sidebar-collapsed .sidebar .brand-text,
-body.tv-sb-min .sidebar .brand-text,
-body.sidebar-collapsed .sidebar #sidebarBrand span,
-body.tv-sb-min .sidebar #sidebarBrand span {
-    display: none !important;
-}
-
-/* Footer: hide text when collapsed, keep avatar */
-body.sidebar-collapsed .sidebar-footer .btn,
-body.tv-sb-min .sidebar-footer .btn,
-body.sidebar-collapsed .sidebar-footer strong,
-body.tv-sb-min .sidebar-footer strong,
-body.sidebar-collapsed .sidebar-footer small,
-body.tv-sb-min .sidebar-footer small {
-    display: none !important;
-}
-
-body.sidebar-collapsed .sidebar-footer,
-body.tv-sb-min .sidebar-footer {
-    align-items: center !important;
-    justify-content: center !important;
-}
-/* ============ SIDEBAR COLLAPSE - CLEAN FIX ============ */
-
-/* Default state: expanded */
-.sidebar {
-    width: 260px !important;
-    transition: width 0.3s ease;
-}
-
-.sidebar > div:first-child {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: .8rem !important;
-}
-
-/* COLLAPSED STATE */
-body.sidebar-collapsed .sidebar,
-body.tv-sb-min .sidebar,
-.sidebar[data-collapsed="true"] {
-    width: 76px !important;
-}
-
-/* Hide brand text when collapsed */
-body.sidebar-collapsed .sidebar .brand-text,
-body.tv-sb-min .sidebar .brand-text,
-body.sidebar-collapsed .sidebar #sidebarBrand,
-body.tv-sb-min .sidebar #sidebarBrand,
-body.sidebar-collapsed .sidebar > div:first-child > span,
-body.tv-sb-min .sidebar > div:first-child > span,
-body.sidebar-collapsed .sidebar > div:first-child > strong,
-body.tv-sb-min .sidebar > div:first-child > strong {
-    display: none !important;
-}
-
-/* Hide nav labels when collapsed */
-body.sidebar-collapsed .sidebar .nav-item span,
-body.tv-sb-min .sidebar .nav-item span,
-body.sidebar-collapsed .sidebar .nav-item p,
-body.tv-sb-min .sidebar .nav-item p,
-body.sidebar-collapsed .sidebar .nav-text,
-body.tv-sb-min .sidebar .nav-text {
-    display: none !important;
-}
-
-/* Center icons when collapsed */
-body.sidebar-collapsed .sidebar .nav-item,
-body.tv-sb-min .sidebar .nav-item {
-    justify-content: center !important;
-    padding: .8rem 0 !important;
-}
-
-/* Center the top row when collapsed */
-body.sidebar-collapsed .sidebar > div:first-child,
-body.tv-sb-min .sidebar > div:first-child {
-    justify-content: center !important;
-}
-
-/* Hide footer text when collapsed */
-body.sidebar-collapsed .sidebar-footer strong,
-body.tv-sb-min .sidebar-footer strong,
-body.sidebar-collapsed .sidebar-footer small,
-body.tv-sb-min .sidebar-footer small,
-body.sidebar-collapsed .sidebar-footer .btn,
-body.tv-sb-min .sidebar-footer .btn {
-    display: none !important;
-}
-
-body.sidebar-collapsed .sidebar-footer,
-body.tv-sb-min .sidebar-footer {
-    justify-content: center !important;
-    padding: .8rem .4rem !important;
-}
-
-/* Adjust main content margin */
-body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
-body:not(.sidebar-collapsed):not(.tv-sb-min) .main-content,
-body:not(.sidebar-collapsed):not(.tv-sb-min) main {
-    margin-left: 260px !important;
-}
-
-body.sidebar-collapsed #mainContent,
-body.tv-sb-min #mainContent,
-body.sidebar-collapsed .main-content,
-body.tv-sb-min .main-content,
-body.sidebar-collapsed main,
-body.tv-sb-min main {
-    margin-left: 76px !important;
-}
-
-/* ============ UNIVERSAL SIDEBAR COLLAPSE FIX ============ */
-
-/* Force glass effect only (no width lock) */
-.sidebar {
-    background: rgba(10, 10, 12, 0.85) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
-    transition: width 0.3s ease !important;
-}
-
-/* Expanded: 260px */
-body:not(.sidebar-collapsed):not(.tv-sb-min) .sidebar {
-    width: 260px !important;
-}
-
-/* Collapsed: 76px — overrides ANY previous width rule */
-body.sidebar-collapsed .sidebar,
-body.tv-sb-min .sidebar,
-.sidebar.collapsed,
-.sidebar.mini {
-    width: 76px !important;
-}
-
-/* Hide text labels when collapsed */
-body.sidebar-collapsed .sidebar .nav-item span,
-body.tv-sb-min .sidebar .nav-item span,
-body.sidebar-collapsed .sidebar .nav-item p,
-body.tv-sb-min .sidebar .nav-item p,
-body.sidebar-collapsed .sidebar .brand-text,
-body.tv-sb-min .sidebar .brand-text,
-body.sidebar-collapsed .sidebar > div:first-child span,
-body.tv-sb-min .sidebar > div:first-child span,
-body.sidebar-collapsed .sidebar > div:first-child strong,
-body.tv-sb-min .sidebar > div:first-child strong {
-    display: none !important;
-}
-
-/* Center icons when collapsed */
-body.sidebar-collapsed .sidebar .nav-item,
-body.tv-sb-min .sidebar .nav-item {
-    justify-content: center !important;
-    padding: 0.8rem 0 !important;
-}
-
-/* Center top row when collapsed */
-body.sidebar-collapsed .sidebar > div:first-child,
-body.tv-sb-min .sidebar > div:first-child {
-    justify-content: center !important;
-}
-
-/* Hide footer text when collapsed */
-body.sidebar-collapsed .sidebar-footer strong,
-body.tv-sb-min .sidebar-footer strong,
-body.sidebar-collapsed .sidebar-footer small,
-body.tv-sb-min .sidebar-footer small,
-body.sidebar-collapsed .sidebar-footer .btn,
-body.tv-sb-min .sidebar-footer .btn {
-    display: none !important;
-}
-
-body.sidebar-collapsed .sidebar-footer,
-body.tv-sb-min .sidebar-footer {
-    justify-content: center !important;
-    padding: 0.8rem 0.4rem !important;
-}
-
-/* Main content margin — responsive to state */
-body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
-body:not(.sidebar-collapsed):not(.tv-sb-min) .main-content,
-body:not(.sidebar-collapsed):not(.tv-sb-min) main {
-    margin-left: 260px !important;
-}
-
-body.sidebar-collapsed #mainContent,
-body.tv-sb-min #mainContent,
-body.sidebar-collapsed .main-content,
-body.tv-sb-min .main-content,
-body.sidebar-collapsed main,
-body.tv-sb-min main {
-    margin-left: 76px !important;
-}
-
 /* ============ TRADEVAULT FLOATING TOP-MIDDLE GLASS NAVBAR ============ */
 
 /* Hide legacy sidebar completely */
@@ -1709,11 +1301,41 @@ body.tv-sb-min main {
     display: none !important;
 }
 
-/* Remove sidebar margin and give floating pill breathing room */
-#mainContent, .main-content, main {
+/* Full-width centered app content with floating pill breathing room */
+html body #mainContent,
+html body .main-content,
+html body main,
+body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
+body:not(.sidebar-collapsed):not(.tv-sb-min) .main-content,
+body:not(.sidebar-collapsed):not(.tv-sb-min) main,
+body.sidebar-collapsed #mainContent,
+body.tv-sb-min #mainContent,
+body.sidebar-collapsed .main-content,
+body.tv-sb-min .main-content,
+body.sidebar-collapsed main,
+body.tv-sb-min main,
+body.sb-collapsed #mainContent,
+body.sb-collapsed .main-content {
     margin-left: 0 !important;
+    margin-right: 0 !important;
     width: 100% !important;
-    padding-top: 5.5rem !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 5.5rem 2rem 3rem !important;
+}
+
+#mainContent > .section {
+    max-width: 1360px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+#mainContent .section > *,
+.today-card, .stat-card, .chart-container, .settings-card,
+.review-form-card, .calculator-card, .goal-card, .strategy-card, .trade-card {
+    min-width: 0;
 }
 
 /* Navbar base — HIDDEN on landing page, visible ONLY inside Journal app */
@@ -2136,64 +1758,99 @@ body.tv-app-active #tvNavbar {
     .tv-mobile-toggle {
         display: inline-flex;
     }
-    #mainContent, .main-content, main {
-        padding-top: 4.75rem !important;
+    html body #mainContent,
+    html body .main-content,
+    html body main,
+    body:not(.sidebar-collapsed):not(.tv-sb-min) #mainContent,
+    body.sidebar-collapsed #mainContent,
+    body.tv-sb-min #mainContent,
+    body.sb-collapsed #mainContent {
+        padding: 4.75rem 1rem 2.5rem !important;
     }
 }
 
 /* Light theme adjustments */
 html[data-theme="light"] #tvNavbar {
-    background: rgba(255, 255, 255, 0.48);
-    border-color: rgba(255, 255, 255, 0.75);
-    box-shadow: 0 8px 28px rgba(20, 22, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.24));
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border-color: rgba(255, 255, 255, 0.68);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 0 0 0.5px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 html[data-theme="light"] #tvNavbar:hover {
-    background: rgba(255, 255, 255, 0.62);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.32));
+    border-color: rgba(255, 255, 255, 0.84);
 }
 html[data-theme="light"] .tv-logo,
 html[data-theme="light"] .tv-profile-name,
 html[data-theme="light"] .tv-nav-link.active {
-    color: #171A21;
+    color: #0B111E;
 }
 html[data-theme="light"] .tv-nav-divider {
-    background: rgba(20, 22, 40, 0.12);
+    background: rgba(15, 23, 42, 0.14);
 }
 html[data-theme="light"] .tv-nav-link {
-    color: #4A5260;
+    color: #1E293B;
 }
 html[data-theme="light"] .tv-nav-link:hover {
-    background: rgba(20, 22, 40, 0.06);
-    color: #171A21;
+    background: rgba(255, 255, 255, 0.36);
+    color: #0B111E;
 }
 html[data-theme="light"] .tv-nav-link.active {
-    background: rgba(20, 22, 40, 0.09);
-    border-color: rgba(20, 22, 40, 0.12);
+    background: rgba(255, 255, 255, 0.48);
+    border-color: rgba(255, 255, 255, 0.74);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 html[data-theme="light"] .tv-icon-btn,
 html[data-theme="light"] .tv-profile-btn {
-    background: rgba(255, 255, 255, 0.55);
-    border-color: rgba(146, 156, 176, 0.45);
-    color: #171A21;
+    background: rgba(255, 255, 255, 0.36);
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    color: #0B111E;
+}
+html[data-theme="light"] .tv-icon-btn:hover,
+html[data-theme="light"] .tv-profile-btn:hover {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(255, 255, 255, 0.88);
+}
+html[data-theme="light"] .tv-avatar {
+    background: linear-gradient(135deg, #1E293B, #0F172A);
+    color: #FFFFFF;
+}
+html[data-theme="light"] .tv-profile-plan {
+    color: #334155;
 }
 html[data-theme="light"] .tv-dropdown-menu {
-    background: rgba(246, 248, 252, 0.92);
-    border-color: rgba(146, 156, 176, 0.4);
-    box-shadow: 0 16px 40px rgba(20, 22, 40, 0.16);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border-color: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), inset 0 1px 0 #FFFFFF;
+}
+html[data-theme="light"] .tv-menu-divider {
+    background: rgba(15, 23, 42, 0.09);
 }
 html[data-theme="light"] .tv-dropdown-item {
-    color: #4A5260;
+    color: #1E293B;
 }
 html[data-theme="light"] .tv-dropdown-item:hover,
 html[data-theme="light"] .tv-dropdown-item.active {
-    background: rgba(20, 22, 40, 0.07);
-    color: #171A21;
+    background: rgba(15, 23, 42, 0.07);
+    color: #0B111E;
 }
 html[data-theme="light"] #tvMobileMenu {
-    background: rgba(237, 240, 246, 0.96);
+    background: rgba(248, 250, 252, 0.90);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
 }
 html[data-theme="light"] .tv-mobile-link,
 html[data-theme="light"] .tv-mobile-theme-btn,
 html[data-theme="light"] .tv-mobile-close {
-    color: #171A21;
+    color: #0B111E;
+}
+html[data-theme="light"] .tv-mobile-close,
+html[data-theme="light"] .tv-mobile-theme-btn {
+    background: rgba(255, 255, 255, 0.48);
+    border-color: rgba(255, 255, 255, 0.72);
 }
 
