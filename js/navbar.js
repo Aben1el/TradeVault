@@ -249,11 +249,15 @@
         // Logout (shown only if signed in)
         document.getElementById('tvLogoutLink').addEventListener('click', (e) => {
             e.preventDefault();
+            closeAllDropdowns();
+            if (window.tvScope) window.tvScope.handleLogout();
+            window.tvProfile = null;
             if (window.tvClient && tvClient.auth) {
-                tvClient.auth.signOut().then(() => {
-                    localStorage.removeItem('tv_active_account_id');
-                    location.href = 'auth.html';
+                tvClient.auth.signOut().finally(() => {
+                    location.href = 'index.html';
                 });
+            } else {
+                location.href = 'index.html';
             }
         });
 
@@ -295,6 +299,11 @@
             });
         }
         window.addEventListener('tv-client-ready', () => setTimeout(syncProfileInfo, 300));
+        window.addEventListener('tv-scope-changed', () => {
+            syncProfileInfo();
+            updateThemeIcon();
+            if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+        });
     }
 
     function toggleDropdown(selector) {
@@ -344,7 +353,7 @@
 
     function syncProfileInfo() {
         const prof = window.tvProfile;
-        const name = (prof && (prof.username || prof.name)) || localStorage.getItem('tv_name') || 'Trader';
+        const name = (prof && (prof.username || prof.full_name || prof.name)) || localStorage.getItem('tv_name') || 'Trader';
         const initial = name.charAt(0).toUpperCase();
 
         ['tvNavName', 'tvProfileName'].forEach(id => {

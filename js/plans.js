@@ -90,8 +90,8 @@
             try {
                 const { data: s } = await tvClient.auth.getSession();
                 if (!s || !s.session) return;
-                const { data: p } = await tvClient.from('profiles').select('name').eq('id', s.session.user.id).single();
-                const live = p && p.name;
+                const { data: p } = await tvClient.from('profiles').select('full_name, username').eq('id', s.session.user.id).single();
+                const live = p && (p.username || p.full_name);
                 if (live) {
                     if (live !== localStorage.getItem('tv_name')) localStorage.setItem('tv_name', live);
                     this.paintName(live);
@@ -212,7 +212,9 @@
             if (btn) { btn.disabled = false; btn.textContent = 'Pay ' + PRICE_LABEL + ' with Chapa'; }
             if (error || !data || !data.checkout_url) return showToast('Chapa checkout failed: ' + ((error && error.message) || (data && data.error) || 'unknown'), 'error');
             localStorage.setItem('tv_chapa_tx', data.tx_ref);
-            window.open(data.checkout_url, '_blank');
+            const a = document.createElement('a');
+            a.href = data.checkout_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.click();
             showToast('Complete payment in the new tab, then press Verify');
             const vf = document.getElementById('proVerifyBtn');
             if (vf) vf.style.display = '';
@@ -260,7 +262,14 @@
               </div></div>`;
             ov.classList.add('active');
             const buy = document.getElementById('proBuyBtn');
-            if (PAY_LINK) { buy.textContent = 'Buy Pro online'; buy.onclick = () => window.open(PAY_LINK, '_blank'); }
+            if (PAY_LINK) {
+                buy.textContent = 'Buy Pro online';
+                buy.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = PAY_LINK; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                    a.click();
+                };
+            }
             else buy.onclick = () => this.chapaPay(buy);
             document.getElementById('proVerifyBtn').onclick = () => this.chapaVerify();
             document.getElementById('proRedeemBtn').onclick = async () => {

@@ -75,7 +75,7 @@
             const all = (await db.getAllTrades()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
             const hits = all.filter(t => !q || (t.symbol || '').toLowerCase().includes(q) || (t.strategy || '').toLowerCase().includes(q) || (t.tags || '').toLowerCase().includes(q) || String(t.entryDate).includes(q)).slice(0, 8);
             list.innerHTML = hits.map(t => `<div class="tv-find-item" data-id="${t.id}"><span><strong>${t.symbol}</strong> · ${t.direction} · ${formatDate(t.entryDate)}</span><span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span></div>`).join('') || '<div class="tv-find-item">No matches</div>';
-            list.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { const id = +el.dataset.id; closeFind(); showDetail(id); });
+            list.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { const id = el.dataset.id; closeFind(); showDetail(id); });
         };
         input.oninput();
         findBox.onclick = e => { if (e.target === findBox) closeFind(); };
@@ -99,13 +99,13 @@
     if (ovEl) new MutationObserver(async () => {
         const modal = ovEl.querySelector('.modal');
         if (!modal || !modal.querySelector('.trade-detail') || modal.__nav) return;
-        const editBtn = modal.querySelector('.modal-footer .btn-primary');
-        const m = (editBtn ? editBtn.getAttribute('onclick') : '').match(/editFromDetail\((\d+)\)/);
+        const editBtn = modal.querySelector('.modal-footer .btn-secondary');
+        const m = (editBtn ? editBtn.getAttribute('onclick') : '').match(/editFromDetail\(['"]?([^'")]+)['"]?\)/);
         if (!m) return;
         modal.__nav = true;
-        const id = +m[1];
+        const id = m[1];
         const all = (await db.getAllTrades()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
-        const idx = all.findIndex(t => t.id === id);
+        const idx = all.findIndex(t => String(t.id) === String(id));
         const header = modal.querySelector('.modal-header');
         const closeBtn = header.querySelector('.modal-close');
         const mk = (label, target) => {
@@ -127,7 +127,7 @@
             const id = (del && del.dataset.del) || (row.querySelector('.acc-item') && row.querySelector('.acc-item').dataset.id);
             if (!id) return;
             const b = document.createElement('button');
-            b.className = 'acc-edit'; b.title = 'Edit account'; b.textContent = '✏️';
+            b.className = 'acc-edit'; b.title = 'Edit account'; b.textContent = '✎';
             b.style.cssText = 'background:transparent;border:none;color:var(--text-tertiary);cursor:pointer;font-size:.8rem;padding:.5rem;border-radius:8px;transition:all .15s ease;';
             b.onclick = (e) => { e.stopPropagation(); openAccEdit(id); };
             row.insertBefore(b, del);
@@ -135,7 +135,11 @@
     }).observe(document.body, { childList: true, subtree: true });
 
     async function openAccEdit(id) {
+        if (typeof window.tvOpenEditAccountModal === 'function') {
+            return window.tvOpenEditAccountModal(id);
+        }
         await wait();
+        if (!window.tvClient) return;
         const { data: a } = await tvClient.from('trading_accounts').select('*').eq('id', id).single();
         if (!a) return;
         const ov = document.createElement('div');

@@ -28,8 +28,19 @@ class App {
 
     // ONE modal at a time — forever — for EVERY modal opener
     guardModals() {
+        const ov = document.getElementById('modalOverlay');
+        if (ov && !ov.__tvBoundClose) {
+            ov.__tvBoundClose = true;
+            ov.addEventListener('click', (e) => {
+                if (e.target === ov) this.closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && ov.classList.contains('active')) {
+                    this.closeModal();
+                }
+            });
+        }
         const busy = () => {
-            const ov = document.getElementById('modalOverlay');
             return ov && (ov.classList.contains('active') || ov.children.length > 0);
         };
         const wrap = (obj, fn) => {
@@ -208,28 +219,9 @@ class App {
     }
 
     setupTradeFilters() {
-        const search = document.getElementById('tradeSearch');
-        if (search) search.oninput = debounce(e => { trades.filters.search = e.target.value; trades.loadTrades(); }, 300);
-
-        const bind = (id, key) => {
-            const el = document.getElementById(id);
-            if (el) el.onchange = e => { trades.filters[key] = e.target.value; trades.loadTrades(); };
-        };
-        bind('filterAsset', 'asset');
-        bind('filterStrategy', 'strategy');
-        bind('filterResult', 'result');
-        bind('filterDirection', 'direction');
-
-        const clearBtn = document.getElementById('clearFiltersBtn');
-        if (clearBtn) clearBtn.onclick = () => {
-            trades.filters = { search: '', asset: '', strategy: '', result: '', direction: '' };
-            ['tradeSearch', 'filterAsset', 'filterStrategy', 'filterResult', 'filterDirection'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-            trades.loadTrades();
-        };
-
+        if (typeof trades !== 'undefined' && typeof trades.ensureFilters === 'function') {
+            trades.ensureFilters();
+        }
         const addTradeBtn = document.getElementById('addTradeBtn');
         if (addTradeBtn) addTradeBtn.onclick = () => trades.showTradeModal();
     }
@@ -239,15 +231,45 @@ class App {
         const balanceInput = document.getElementById('settingsBalance');
         const saveBtn = document.getElementById('saveSettingsBtn');
 
+        const activeBal = typeof window.tvGetStartingBalance === 'function' ? window.tvGetStartingBalance() : 0;
         if (nameInput) nameInput.value = localStorage.getItem('tv_name') || '';
-        if (balanceInput) balanceInput.value = localStorage.getItem('tv_starting_balance') || '';
+        if (balanceInput) {
+            const savedBal = localStorage.getItem('tv_starting_balance');
+            balanceInput.value = activeBal > 0 ? String(activeBal) : (savedBal || '');
+        }
 
-        if (saveBtn) saveBtn.onclick = () => {
-            const name = (nameInput.value || '').trim() || 'Trader';
-            const balance = parseFloat(balanceInput.value);
-            localStorage.setItem('tv_name', name);
-            if (!isNaN(balance) && balance > 0) localStorage.setItem('tv_starting_balance', String(balance));
+        if (saveBtn) saveBtn.onclick = async () => {
+            const rawName = (nameInput ? nameInput.value : '').trim();
+            const balance = balanceInput ? parseFloat(balanceInput.value) : NaN;
+            if (rawName) localStorage.setItem('tv_name', rawName);
+            else localStorage.removeItem('tv_name');
+
+            if (!isNaN(balance) && balance > 0) {
+                localStorage.setItem('tv_starting_balance', String(balance));
+                const accId = localStorage.getItem('tv_active_account_id');
+                if (accId) {
+                    const u = (typeof tvUid === 'function') ? await tvUid() : null;
+                    if (u && window.tvClient && !String(accId).startsWith('local_')) {
+                        await tvClient.from('trading_accounts').update({ starting_balance: balance }).eq('id', accId);
+                    } else {
+                        try {
+                            const accs = JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+                            const updated = accs.map(a => String(a.id) === String(accId) ? Object.assign({}, a, { starting_balance: balance }) : a);
+                            localStorage.setItem('tv_local_accounts', JSON.stringify(updated));
+                        } catch (e) {}
+                    }
+                }
+            }
+            if (rawName && window.tvClient && typeof tvUid === 'function') {
+                const u = await tvUid();
+                if (u) {
+                    try { await tvClient.from('profiles').update({ full_name: rawName }).eq('id', u); } catch (e) {}
+                }
+            }
+
             this.applyProfile();
+            if (typeof window.tvRenderAccountUI === 'function') await window.tvRenderAccountUI();
+            window.dispatchEvent(new Event('tv-scope-changed'));
             dashboard.loadDashboard();
             showToast('Settings saved!');
         };

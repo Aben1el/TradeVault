@@ -113,19 +113,59 @@
         veil.onchange = () => save({ bg_veil: state.veil });
     }
 
+    function resetToDefault() {
+        state.url = null;
+        state.veil = 70;
+        state.uid = null;
+        apply();
+        const prev = document.getElementById('tvBgPrev');
+        if (prev) prev.style.visibility = 'hidden';
+        const veil = document.getElementById('tvVeil');
+        const val = document.getElementById('tvVeilVal');
+        if (veil) veil.value = '70';
+        if (val) val.textContent = '70%';
+    }
+
     async function boot() {
-        const c = await client(); if (!c) return;
+        const c = await client();
+        if (!c) { resetToDefault(); return; }
         try {
             const { data: s } = await c.auth.getSession();
-            if (!s || !s.session) { apply(); return; }
+            if (!s || !s.session) {
+                resetToDefault();
+                return;
+            }
             state.uid = s.session.user.id;
             const { data: p } = await c.from('profiles').select('bg_url, bg_veil').eq('id', state.uid).single();
-            if (p) { state.url = p.bg_url || null; state.veil = p.bg_veil == null ? 70 : p.bg_veil; }
+            if (p) {
+                state.url = p.bg_url || null;
+                state.veil = p.bg_veil == null ? 70 : p.bg_veil;
+            } else {
+                state.url = null;
+                state.veil = 70;
+            }
         } catch (e) { /* keep defaults */ }
         apply();
         studioCard();
-        new MutationObserver(() => { if (document.getElementById('settings')) studioCard(); }).observe(document.body, { childList: true, subtree: true });
+        if (!window.__tvThemeObserved) {
+            window.__tvThemeObserved = 1;
+            new MutationObserver(() => { if (document.getElementById('settings')) studioCard(); }).observe(document.body, { childList: true, subtree: true });
+        }
     }
+
+    window.tvThemeSync = boot;
+    window.addEventListener('tv-scope-changed', () => boot());
+    window.addEventListener('tv-client-ready', () => {
+        boot();
+        if (window.tvClient && tvClient.auth && !window.__tvThemeAuthHooked) {
+            window.__tvThemeAuthHooked = 1;
+            tvClient.auth.onAuthStateChange((event) => {
+                if (event === 'SIGNED_OUT') resetToDefault();
+                else if (event === 'SIGNED_IN' || event === 'USER_UPDATED') boot();
+            });
+        }
+    });
+
     if (document.readyState === 'complete') boot();
     else window.addEventListener('load', () => setTimeout(boot, 300));
 })();

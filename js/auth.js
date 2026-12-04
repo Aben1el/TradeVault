@@ -41,8 +41,15 @@ function authPageInit() {
 
     if (tvClient) {
         tvClient.auth.getSession().then(({ data }) => {
-            if (data.session) location.href = 'index.html';
+            if (data.session) {
+                if (window.tvScope) window.tvScope.syncUser(data.session.user.id);
+                location.href = 'index.html';
+            } else if (window.tvScope) {
+                window.tvScope.syncUser(null);
+            }
         });
+    } else if (window.tvScope) {
+        window.tvScope.syncUser(null);
     }
 
     $('loginForm').onsubmit = async (e) => {
@@ -54,11 +61,13 @@ function authPageInit() {
         if (!emailOk(email)) return showError('Enter a valid email address.');
         if (!password) return showError('Enter your password.');
 
+        if (window.tvScope) window.tvScope.prepareFreshAuth();
         setLoading($('loginBtn'), true);
-        const { error } = await tvClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await tvClient.auth.signInWithPassword({ email, password });
         setLoading($('loginBtn'), false);
         if (error) return showError(error.message.includes('Invalid') ? 'Incorrect email or password.' : error.message);
 
+        if (window.tvScope && data && data.user) window.tvScope.syncUser(data.user.id);
         if (!$('rememberMe').checked) sessionStorage.setItem('tv_no_remember', '1');
         location.href = 'index.html';
     };
@@ -79,6 +88,7 @@ function authPageInit() {
         if (!pwOk(password)) return showError('Password must be 8+ characters and include a number.');
         if (password !== confirm) return showError('Passwords do not match.');
 
+        if (window.tvScope) window.tvScope.prepareFreshAuth();
         setLoading($('signupBtn'), true);
         const { data, error } = await tvClient.auth.signUp({
             email, password,
@@ -88,6 +98,7 @@ function authPageInit() {
         if (error) return showError(error.message);
 
         if (data.session) {
+            if (window.tvScope && data.user) window.tvScope.syncUser(data.user.id);
             location.href = 'index.html';
         } else {
             showSuccess('Account created! Check your email to confirm, then log in.');

@@ -2,7 +2,9 @@
 (function () {
     async function gradeChart() {
         const grid = document.querySelector('.analytics-full-grid') || (document.querySelector('#analytics .chart-container') || {}).parentElement;
-        if (!grid || document.getElementById('gradeChartCard') || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const existingGrade = document.getElementById('gradeChartCard');
+        if (existingGrade) existingGrade.remove();
         const trades = (await db.getAllTrades()).filter(t => t.tradeGrade);
         if (!trades.length) return;
         const grades = ['A', 'B', 'C', 'D', 'F'];
@@ -11,8 +13,6 @@
             const w = ts.filter(t => t.profitLoss > 0).length;
             return { g, n: ts.length, wr: ts.length ? Math.round(w / ts.length * 100) : 0 };
         });
-        const existingGrade = document.getElementById('gradeChartCard');
-        if (existingGrade) existingGrade.remove();
         grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><canvas id="gradeCanvas"></canvas></div>');
         const light = document.documentElement.getAttribute('data-theme') === 'light';
         new Chart(document.getElementById('gradeCanvas'), {
@@ -34,7 +34,14 @@
 
     function proCalc() {
         const sec = document.getElementById('calculators');
-        if (!sec || document.getElementById('proCalcCard')) return;
+        if (!sec) return;
+        const startBal = (typeof window.tvGetStartingBalance === 'function' && window.tvGetStartingBalance() > 0) ? window.tvGetStartingBalance() : '';
+        const existing = document.getElementById('proCalcCard');
+        if (existing) {
+            const b = existing.querySelector('#pcBal');
+            if (b && !b.dataset.edited) b.value = startBal;
+            return;
+        }
         const card = document.createElement('div');
         card.id = 'proCalcCard'; card.className = 'card calculator-card';
         card.innerHTML = `<h3>Pro Position Size Calculator</h3>
@@ -47,7 +54,7 @@
           </select></div>
           <div class="form-group" id="pcCustomWrap" style="display:none;"><label>Contract Size</label><input class="form-control" type="number" id="pcCustom" value="10"></div>
           <div class="form-grid">
-            <div class="form-group"><label>Balance ($)</label><input class="form-control" type="number" id="pcBal" value="10000"></div>
+            <div class="form-group"><label>Balance ($)</label><input class="form-control" type="number" id="pcBal" placeholder="10000" value="${startBal}"></div>
             <div class="form-group"><label>Risk %</label><input class="form-control" type="number" step="0.1" id="pcRisk" value="1"></div>
             <div class="form-group"><label>Entry Price</label><input class="form-control" type="number" step="any" id="pcEntry"></div>
             <div class="form-group"><label>Stop Loss</label><input class="form-control" type="number" step="any" id="pcStop"></div>
@@ -60,6 +67,7 @@
           </div>`;
         const hdr = sec.querySelector('.section-header, .dash-header');
         if (hdr) hdr.after(card); else sec.prepend(card);
+        card.querySelector('#pcBal').addEventListener('input', (e) => { e.target.dataset.edited = '1'; });
         const inst = card.querySelector('#pcInst');
         inst.onchange = () => { card.querySelector('#pcCustomWrap').style.display = (inst.value === 'custom') ? '' : 'none'; };
         const calc = () => {
@@ -104,6 +112,11 @@
             dashboard.loadAnalytics = async function () { const r = await oa(); gradeChart(); return r; };
         }
     }
+    window.addEventListener('tv-scope-changed', () => {
+        const b = document.getElementById('pcBal');
+        if (b) delete b.dataset.edited;
+        proCalc();
+    });
     const mo = new MutationObserver(() => {
         const a = document.getElementById('analytics');
         if (a && a.classList.contains('active')) gradeChart();

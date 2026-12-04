@@ -49,8 +49,7 @@
     ];
 
     async function achievements() {
-        await wait();
-        if (!window.tvClient || document.querySelector('.badge-grid')) return;
+        if (typeof db === 'undefined' || document.querySelector('.badge-grid')) return;
         const right = document.querySelector('.profile-right');
         if (!right) return;
 
@@ -85,11 +84,12 @@
 
     // ================= WEEK IN REVIEW =================
     async function weekReview() {
-        await wait();
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
-        if (!dash || document.getElementById('weekCard') || typeof db === 'undefined') return;
+        if (!dash || typeof db === 'undefined') return;
         if (!(main && main.style.display === 'block')) return;
+        const prevCard = document.getElementById('weekCard');
+        if (prevCard) prevCard.remove();
         const trades = await db.getAllTrades();
         if (!trades.length) return;
 
@@ -167,6 +167,11 @@
             dashboard.loadDashboard = async function () { const r = await orig(); weekReview(); return r; };
         }
     }
+    window.addEventListener('tv-scope-changed', () => {
+        const old = document.getElementById('weekCard');
+        if (old) old.remove();
+        weekReview();
+    });
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
 

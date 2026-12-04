@@ -41,20 +41,36 @@
     /* ================= 1. BALANCE SYNC ================= */
     async function syncBalance() {
         const main = document.getElementById('mainContent');
-        if (!(main && main.style.display === 'block') || !window.tvClient || typeof db === 'undefined') return;
+        if (!(main && main.style.display === 'block') || typeof db === 'undefined') return;
         const accId = localStorage.getItem('tv_active_account_id');
-        if (!accId) return;
-        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).single();
-        if (!a) return;
+        let start = null;
+        if (accId) {
+            const localAcc = (window.tvAccountsList || []).find(a => String(a.id) === String(accId));
+            if (localAcc && localAcc.starting_balance != null) {
+                start = parseFloat(localAcc.starting_balance) || 0;
+            } else if (window.tvClient) {
+                try {
+                    const { data: s } = await tvClient.auth.getSession();
+                    if (s && s.session) {
+                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).single();
+                        if (a) start = parseFloat(a.starting_balance) || 0;
+                    }
+                } catch (e) {}
+            }
+        }
+        if (start === null) {
+            const saved = parseFloat(localStorage.getItem('tv_starting_balance'));
+            if (!isNaN(saved) && saved > 0) start = saved;
+            else return;
+        }
         const trades = await db.getAllTrades();
-        const start = parseFloat(a.starting_balance) || 0;
         const bal = start + trades.reduce((s, t) => s + (t.profitLoss || 0), 0);
         document.querySelectorAll('.today-card, .stat-card').forEach(card => {
             const label = ((card.querySelector('.stat-label, .today-label') || {}).textContent || '').toUpperCase();
             if (!label.includes('CURRENT BALANCE')) return;
             const val = card.querySelector('.today-value, .stat-value');
             if (val) { val.textContent = formatCurrency(bal); val.className = (val.className.replace(/text-success|text-danger/g, '') + ' ' + (bal >= start ? 'text-success' : 'text-danger')).trim(); }
-            const sub = [...card.querySelectorAll('*')].find(el => el.children.length === 0 && /starting:/i.test(el.textContent || ''));
+            const sub = [...card.querySelectorAll('*')].find(el => el.children.length === 0 && (/starting:/i.test(el.textContent || '') || /no account yet/i.test(el.textContent || '')));
             if (sub) sub.textContent = 'Starting: ' + formatCurrency(start);
         });
     }

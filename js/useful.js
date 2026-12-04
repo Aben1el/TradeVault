@@ -182,15 +182,35 @@
         b.onclick = () => { if (typeof trades !== 'undefined') trades.showTradeModal(); };
         document.body.appendChild(b);
     }
+    function getPlanKey() {
+        const day = 'tv_plan_' + new Date().toISOString().split('T')[0];
+        return window.tvScope ? window.tvScope.getAccountKey(day) : day;
+    }
+
+    function getEqHighKey() {
+        return window.tvScope ? window.tvScope.getAccountKey('tv_eq_high') : 'tv_eq_high';
+    }
+
     function battlePlan() {
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
-        if (!dash || document.getElementById('planCard') || typeof db === 'undefined') return;
+        if (!dash || typeof db === 'undefined') return;
         if (!(main && main.style.display === 'block')) return;
-        const key = 'tv_plan_' + new Date().toISOString().split('T')[0];
+        const key = getPlanKey();
         const saved = localStorage.getItem(key) || '';
-        const card = document.createElement('div');
-        card.id = 'planCard'; card.className = 'plan-card';
+        let card = document.getElementById('planCard');
+        if (card) {
+            if (card.dataset.planKey !== key) {
+                card.dataset.planKey = key;
+                const ta = card.querySelector('#planText');
+                const sm = card.querySelector('.row small');
+                if (ta) ta.value = saved;
+                if (sm) sm.textContent = saved ? '✅ Plan written — trade only what\'s on this list.' : 'No plan yet today. Traders with written plans skip 60% of bad trades.';
+            }
+            return;
+        }
+        card = document.createElement('div');
+        card.id = 'planCard'; card.className = 'plan-card'; card.dataset.planKey = key;
         card.innerHTML = `
             <h4>🎯 Today's Battle Plan</h4>
             <textarea id="planText" placeholder="Write your rules BEFORE you trade: max 2 trades, London only, no revenge after a loss…">${saved}</textarea>
@@ -202,7 +222,8 @@
         const score = document.getElementById('scoreCard');
         if (coach) coach.after(card); else if (score) score.after(card); else dash.querySelector('.dash-header').after(card);
         card.querySelector('#planSave').onclick = () => {
-            localStorage.setItem(key, card.querySelector('#planText').value.trim());
+            const activeKey = getPlanKey();
+            localStorage.setItem(activeKey, card.querySelector('#planText').value.trim());
             showToast('Battle plan locked in 🎯');
             card.querySelector('.row small').textContent = '✅ Plan written — trade only what\'s on this list.';
         };
@@ -214,9 +235,10 @@
         const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
         let run = 0, peak = 0;
         sorted.forEach(t => { run += t.profitLoss || 0; peak = Math.max(peak, run); });
-        const seen = parseFloat(localStorage.getItem('tv_eq_high') || '0');
+        const eqKey = getEqHighKey();
+        const seen = parseFloat(localStorage.getItem(eqKey) || '0');
         if (peak > seen && peak > 0) {
-            localStorage.setItem('tv_eq_high', String(peak));
+            localStorage.setItem(eqKey, String(peak));
             if (seen > 0) showToast(`🚀 NEW EQUITY HIGH: ${formatCurrency(peak)}!`);
         }
     }
@@ -235,6 +257,12 @@
             dashboard.loadDashboard = async function () { const r = await od(); applyHints(); fab(); battlePlan(); newHigh(); return r; };
         }
     }
+    window.addEventListener('tv-scope-changed', () => {
+        window.tvTagFilter = null;
+        battlePlan();
+        tagBar();
+        paintTagState();
+    });
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
     const mc = document.getElementById('mainContent');

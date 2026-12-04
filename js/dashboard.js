@@ -152,19 +152,27 @@ class Dashboard {
 
     renderGreeting() {
         const el = document.getElementById('greetingTitle');
-        if (el) el.textContent = `${getGreeting()}, ${localStorage.getItem('tv_name') || 'Trader'}`;
+        const prof = window.tvProfile;
+        const name = localStorage.getItem('tv_name') || (prof && (prof.username || prof.full_name)) || 'Trader';
+        if (el) el.textContent = `${getGreeting()}, ${name}`;
     }
 
     renderToday(trades) {
         const el = document.getElementById('todayGrid');
         if (!el) return;
         const s = analytics.getTodayStats(trades);
-        const starting = parseFloat(localStorage.getItem('tv_starting_balance')) || 10000;
+        const actAcc = typeof window.tvGetActiveAccount === 'function' ? window.tvGetActiveAccount() : null;
+        const savedBal = parseFloat(localStorage.getItem('tv_starting_balance'));
+        const starting = (typeof window.tvGetStartingBalance === 'function')
+            ? window.tvGetStartingBalance()
+            : ((!isNaN(savedBal) && savedBal > 0) ? savedBal : 0);
+        const hasAccountOrBal = !!actAcc || (!isNaN(savedBal) && savedBal > 0);
+        const balSub = hasAccountOrBal ? `Starting: ${formatCurrency(starting)}` : 'No account yet';
         el.innerHTML = `
             <div class="today-card"><div class="today-label">Today's P&L</div><div class="today-value ${s.todayPL >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(s.todayPL)}</div><div class="today-sub">${s.todayTrades} ${s.todayTrades === 1 ? 'trade' : 'trades'} today</div></div>
-            <div class="today-card"><div class="today-label">Current Balance</div><div class="today-value">${formatCurrency(s.currentBalance)}</div><div class="today-sub">Starting: ${formatCurrency(starting)}</div></div>
+            <div class="today-card"><div class="today-label">Current Balance</div><div class="today-value">${formatCurrency(s.currentBalance)}</div><div class="today-sub">${balSub}</div></div>
             <div class="today-card"><div class="today-label">Total P&L</div><div class="today-value ${s.totalPL >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(s.totalPL)}</div><div class="today-sub">All time</div></div>
-            <div class="today-card"><div class="today-label">Trading Streak</div><div class="today-value ${s.streak.type === 'win' ? 'text-success' : s.streak.type === 'loss' ? 'text-danger' : ''}">${s.streak.count}${s.streak.type !== 'none' ? ' ' + s.streak.type + 's' : ''}</div><div class="today-sub">Current streak</div></div>`;
+            <div class="today-card"><div class="today-label">Trading Streak</div><div class="today-value ${s.streak.type === 'win' ? 'text-success' : s.streak.type === 'loss' ? 'text-danger' : ''}">${s.streak.count}${s.streak.type !== 'none' ? ' ' + (s.streak.type === 'win' ? (s.streak.count === 1 ? 'win' : 'wins') : (s.streak.count === 1 ? 'loss' : 'losses')) : ''}</div><div class="today-sub">Current streak</div></div>`;
     }
 
     renderStats(trades) {
@@ -232,7 +240,7 @@ class Dashboard {
         }
         const recent = [...trades].sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate)).slice(0, 5);
         el.innerHTML = recent.map(t => `
-            <div class="recent-row" onclick="trades.showTradeDetail(${t.id})">
+            <div class="recent-row" onclick="trades.showTradeDetail('${String(t.id).replace(/'/g, "\\'")}')">
                 <div class="recent-left">
                     <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction || 'N/A'}</span>
                     <div>

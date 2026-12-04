@@ -103,20 +103,29 @@
 
     /* ---------- onboarding checklist ---------- */
     async function buildOnboarding() {
-        await wait();
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
-        if (!dash || !window.tvClient || document.getElementById('onbCard')) return;
-        if (localStorage.getItem('tv_onb_dismissed') === '1') return;
+        if (!dash || typeof db === 'undefined') return;
+        const prev = document.getElementById('onbCard');
+        if (localStorage.getItem('tv_onb_dismissed') === '1') { if (prev) prev.remove(); return; }
         if (!(main && main.style.display === 'block')) return;
-        const [trades, reviews, accs] = await Promise.all([
-            db.getAllTrades(), db.getAllReviews(), tvClient.from('trading_accounts').select('id')
-        ]);
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        let accList = [];
+        if (uid && window.tvClient) {
+            const { data } = await tvClient.from('trading_accounts').select('id').eq('user_id', uid);
+            accList = data || [];
+        } else {
+            accList = (Array.isArray(window.tvAccountsList) && window.tvAccountsList.length)
+                ? window.tvAccountsList
+                : JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+        }
+        const [trades, reviews] = await Promise.all([db.getAllTrades(), db.getAllReviews()]);
         const steps = [
-            { t: 'Create your trading account', ok: (accs.data || []).length > 0 },
+            { t: 'Create your trading account', ok: accList.length > 0 },
             { t: 'Record your first trade', ok: trades.length > 0 },
             { t: 'Write your first review', ok: reviews.length > 0 }
         ];
+        if (prev) prev.remove();
         if (steps.every(s => s.ok)) return;
         const card = document.createElement('div');
         card.id = 'onbCard'; card.className = 'onb-card';
@@ -134,7 +143,9 @@
         psychology.loadPsychology = async function (...a) {
             const r = await orig(...a);
             const grid = document.querySelector('.psychology-grid');
-            if (grid && !document.getElementById('emoCard')) {
+            const prevEmo = document.getElementById('emoCard');
+            if (prevEmo) prevEmo.remove();
+            if (grid) {
                 const trades = await db.getAllTrades();
                 const by = {};
                 trades.forEach(t => {
@@ -186,7 +197,17 @@
         emotionReport();
         registerSW();
         setTimeout(showInstall, 1500);
+        if (typeof dashboard !== 'undefined' && !dashboard.__onbHooked) {
+            dashboard.__onbHooked = true;
+            const od = dashboard.loadDashboard.bind(dashboard);
+            dashboard.loadDashboard = async function () { const r = await od(); buildOnboarding(); return r; };
+        }
     }
+    window.addEventListener('tv-scope-changed', () => {
+        const old = document.getElementById('onbCard');
+        if (old) old.remove();
+        buildOnboarding();
+    });
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
 

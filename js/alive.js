@@ -28,7 +28,7 @@
         trades.forEach(t => byId[String(t.id)] = t.tags);
         document.querySelectorAll('.trade-card').forEach(card => {
             const oc = card.getAttribute('onclick') || '';
-            const m = oc.match(/showTradeDetail\((\d+)\)/);
+            const m = oc.match(/showTradeDetail\(['"]?([^'")]+)['"]?\)/);
             if (!m || card.querySelector('.tag-chip')) return;
             const tags = (byId[m[1]] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
             if (!tags.length) return;
@@ -39,8 +39,33 @@
 
     // ---------- 3. sample data explorer ----------
     async function seedDemo() {
-        if (!window.tvClient || !localStorage.getItem('tv_active_account_id')) {
-            return showToast('Create/select an account first', 'warning');
+        let accId = localStorage.getItem('tv_active_account_id');
+        if (!accId) {
+            const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+            if (uid && window.tvClient) {
+                const { data: created, error } = await tvClient.from('trading_accounts').insert({
+                    user_id: uid,
+                    name: 'Demo Account',
+                    type: 'demo',
+                    currency: 'USD',
+                    starting_balance: 10000
+                }).select().single();
+                if (!error && created) {
+                    accId = String(created.id);
+                    localStorage.setItem('tv_active_account_id', accId);
+                    if (typeof window.tvAccountsEnsure === 'function') await window.tvAccountsEnsure();
+                } else {
+                    return showToast('Create/select an account first', 'warning');
+                }
+            } else {
+                const localAccs = JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+                const demoAcc = { id: 'local_' + Date.now(), name: 'Demo Account', type: 'demo', currency: 'USD', starting_balance: 10000 };
+                localAccs.push(demoAcc);
+                localStorage.setItem('tv_local_accounts', JSON.stringify(localAccs));
+                localStorage.setItem('tv_active_account_id', demoAcc.id);
+                window.tvAccountsList = localAccs;
+                if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+            }
         }
         const symbols = [['XAUUSD', 4500, 'indices'], ['EURUSD', 1.085, 'forex'], ['BTCUSD', 64000, 'crypto'], ['US30', 39000, 'indices'], ['GBPJPY', 191.2, 'forex']];
         const strats = ['Breakout', 'Pullback', 'Liquidity Sweep'];

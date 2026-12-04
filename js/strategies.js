@@ -55,7 +55,7 @@ class Strategies {
             <div class="strategy-card">
                 <div class="strategy-header">
                     <div class="strategy-name">${s.name}</div>
-                    <button class="table-action-btn delete" onclick="strategies.deleteStrategy(${s.id})">🗑️</button>
+                    <button class="table-action-btn delete" onclick="strategies.deleteStrategy('${String(s.id).replace(/'/g, "\\'")}')">🗑️</button>
                 </div>
                 <div class="strategy-stats">
                     <div class="strategy-stat"><div class="strategy-stat-label">Trades</div><div class="strategy-stat-value">${st.trades}</div></div>

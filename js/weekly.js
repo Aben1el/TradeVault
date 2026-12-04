@@ -1,6 +1,8 @@
 // ============ TradeVault Weekly Auto-Review v2 ============
 (function () {
-    const KEY = 'tv_weekly_reviews';
+    function getKey() {
+        return window.tvScope ? window.tvScope.getAccountKey('tv_weekly_reviews') : 'tv_weekly_reviews';
+    }
 
     function generateReview() {
         if (typeof db === 'undefined') return;
@@ -64,9 +66,10 @@
         ov.classList.add('active');
         renderHistory();
         document.getElementById('wkSave').onclick = () => {
-            const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+            const key = getKey();
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
             arr.unshift({ ts: Date.now(), text });
-            localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 30)));
+            localStorage.setItem(key, JSON.stringify(arr.slice(0, 30)));
             showToast('Review saved to history 📝');
             renderHistory();
         };
@@ -76,11 +79,19 @@
     function renderHistory() {
         const el = document.getElementById('wkHistory');
         if (!el) return;
-        const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+        const arr = JSON.parse(localStorage.getItem(getKey()) || '[]');
         el.innerHTML = arr.length ? arr.map((r, i) =>
-            `<div style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:rgba(217,224,231,.04);" onclick="document.getElementById('reviewText').innerText=JSON.parse(localStorage.getItem('${KEY}'))[${i}].text">
+            `<div class="wk-hist-item" data-wk-idx="${i}" style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:rgba(217,224,231,.04);">
                 📝 ${new Date(r.ts).toLocaleDateString()} — ${r.text.split('\n')[2] || 'Weekly review'}
             </div>`).join('') : '<div style="color:var(--text-tertiary);">No saved reviews yet.</div>';
+        el.querySelectorAll('.wk-hist-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const idx = parseInt(item.dataset.wkIdx, 10);
+                const latest = JSON.parse(localStorage.getItem(getKey()) || '[]');
+                const rt = document.getElementById('reviewText');
+                if (rt && latest[idx]) rt.innerText = latest[idx].text;
+            });
+        });
     }
 
     function toPdf(text) {

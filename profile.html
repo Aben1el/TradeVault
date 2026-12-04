@@ -59,9 +59,20 @@
 
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script type="module">
+        if (!window.supabase) {
+            try {
+                const m = await import('https://esm.sh/@supabase/supabase-js@2');
+                window.supabase = { createClient: m.createClient };
+            } catch (e) { console.warn('Supabase CDN load failed', e); }
+        }
+        window.dispatchEvent(new Event('tv-supabase-ready'));
+    </script>
+    <script src="js/session-scope.js?v=1"></script>
+    <script src="js/config.js?v=2"></script>
     <script src="js/utils.js"></script>
-    <script src="js/db.js"></script>
-    <script src="js/profile.js"></script>
+    <script src="js/db.js?v=3"></script>
+    <script src="js/profile.js?v=2"></script>
 </body>
 </html>

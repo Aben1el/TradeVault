@@ -32,19 +32,37 @@ class Goals {
                 current = Math.round((progress / 100) * target);
             }
 
+            const qid = `'${String(g.id).replace(/'/g, "\\'")}'`;
+            const pct = Math.max(0, Math.min(100, Math.round(progress)));
             return `
             <div class="goal-card">
                 <div class="goal-header">
                     <div class="goal-title">${g.title}</div>
-                    <button class="table-action-btn delete" onclick="goals.deleteGoal(${g.id})">️</button>
+                    <button class="table-action-btn delete" title="Delete goal" onclick="goals.deleteGoal(${qid})">🗑️</button>
                 </div>
                 <div class="goal-progress">
-                    <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
-                    <div class="progress-text"><span>${current} / ${target}</span><span>${Math.round(progress)}%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
+                    <div class="progress-text"><span>${current} / ${target}</span><span>${pct}%</span></div>
                 </div>
                 <div class="goal-meta"><span>Type: ${g.type}</span><span>Deadline: ${g.deadline || 'None'}</span></div>
+                ${g.type === 'custom' ? `<div style="display:flex;gap:.5rem;margin-top:.75rem;">
+                    <button type="button" class="btn btn-secondary" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, 1)">+1</button>
+                    <button type="button" class="btn btn-text" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, -1)">-1</button>
+                </div>` : ''}
             </div>`;
         }).join('');
+    }
+
+    async stepGoal(id, delta) {
+        const all = await db.getAllGoals();
+        const g = all.find(x => String(x.id) === String(id));
+        if (!g || !g.target) return;
+        const target = Math.max(1, parseInt(g.target, 10) || 1);
+        const curCount = Math.round(((g.progress || 0) / 100) * target);
+        const nextCount = Math.max(0, Math.min(target, curCount + delta));
+        const nextProgress = Math.round((nextCount / target) * 100);
+        await db.updateGoal({ id: g.id, progress: nextProgress });
+        this.loadGoals();
     }
 
     showGoalModal() {
@@ -57,7 +75,7 @@ class Goals {
                 <form id="goalForm">
                     <div class="form-group"><label>Goal Title *</label><input type="text" class="form-control" name="title" required></div>
                     <div class="form-group"><label>Type</label><select class="form-control" name="type"><option value="trades">Number of Trades</option><option value="wins">Number of Wins</option><option value="custom">Custom Progress</option></select></div>
-                    <div class="form-group"><label>Target *</label><input type="number" class="form-control" name="target" required></div>
+                    <div class="form-group"><label>Target *</label><input type="number" class="form-control" name="target" min="1" required></div>
                     <div class="form-group"><label>Deadline</label><input type="date" class="form-control" name="deadline"></div>
                 </form>
             </div>
@@ -73,7 +91,7 @@ class Goals {
             const form = document.getElementById('goalForm');
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form).entries());
-            data.target = parseInt(data.target);
+            data.target = Math.max(1, parseInt(data.target, 10) || 1);
             data.progress = 0;
             await db.addGoal(data);
             showToast('Goal added!');

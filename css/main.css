@@ -144,47 +144,43 @@ body {
 .text-warning { color: var(--warning); }
 .text-secondary { color: var(--text-secondary); }
 
-/* ============ LOADING SCREEN — SPINNING ORBIT ============ */
+/* ============ LOADING SCREEN — SHORT TYPEWRITER ============ */
 #loading-screen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: #050505; z-index: 9999;
+    background: radial-gradient(120% 90% at 50% 15%, #12161C 0%, #090B0E 60%, #050608 100%);
+    z-index: 9999;
     display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#loading-screen.fade-out { opacity: 0; }
-.loader-content { display: flex; align-items: center; justify-content: center; }
-.loader-logo-wrapper {
-    position: relative; width: 130px; height: 130px;
-    display: flex; align-items: center; justify-content: center;
+#loading-screen.fade-out { opacity: 0; transform: scale(1.015); pointer-events: none; }
+.loader-content { display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.tv-typewriter {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 5vw, 2.75rem);
+    letter-spacing: 0.36em;
+    padding-left: 0.36em;
+    color: #D9E0E7;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
 }
-.loader-logo-img {
-    width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
-    position: relative; z-index: 2;
-    animation: logoOrbit 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-    filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.35));
+.tv-type-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 0.06em;
+    background: #D9E0E7;
+    animation: tvTypeCaret 0.55s step-end infinite;
 }
-.loader-orbit {
-    position: absolute; inset: -12px; border-radius: 50%; z-index: 3;
-    border: 2px solid transparent;
-    border-top-color: #8b5cf6;
-    border-right-color: rgba(139, 92, 246, 0.2);
-    animation: orbitSpin 1.1s linear infinite;
+@keyframes tvTypeCaret {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
 }
-.loader-glow {
-    position: absolute; inset: -46px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, transparent 70%);
-    filter: blur(12px);
-    animation: glowPulse 2.2s ease-in-out infinite;
-}
-@keyframes logoOrbit {
-    0%   { transform: rotate(0deg) translateY(0); }
-    50%  { transform: rotate(180deg) translateY(-10px); }
-    100% { transform: rotate(360deg) translateY(0); }
-}
-@keyframes orbitSpin { to { transform: rotate(-360deg); } }
-@keyframes glowPulse {
-    0%, 100% { opacity: 0.55; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) {
+    .tv-type-caret { animation: none; }
 }
 
 /* ============ BACK BUTTON ============ */
@@ -440,42 +436,8 @@ body {
 @media (max-width: 400px) {
     .landing-title { font-size: 2.25rem; }
     .landing-navbar { padding-left: 1rem; }
-    .nav-btn-primary { padding: 0.45rem 0.85rem; }
     .scroll-card { height: 220px; }
     .landing-visual { height: 480px; }
-}
-
-/* =========================================
-   LOADER v4 — BIG LOGO + 3D COIN-FLIP SPIN
-   ========================================= */
-#loading-screen .loader-logo-wrapper {
-    width: 210px !important;
-    height: 210px !important;
-    perspective: 900px;
-}
-
-#loading-screen .loader-logo-img {
-    width: 176px !important;
-    height: 176px !important;
-    animation: logoCoinFlip 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite !important;
-}
-
-#loading-screen .loader-orbit {
-    inset: -18px !important;
-    border-width: 2.5px !important;
-    animation: orbitSpin 1.4s linear infinite !important;
-}
-
-#loading-screen .loader-glow {
-    inset: -64px !important;
-}
-
-@keyframes logoCoinFlip {
-    0%   { transform: rotateY(0deg)   translateY(0); }
-    25%  { transform: rotateY(90deg)  translateY(-14px); }
-    50%  { transform: rotateY(180deg) translateY(0); }
-    75%  { transform: rotateY(270deg) translateY(-14px); }
-    100% { transform: rotateY(360deg) translateY(0); }
 }
 
 /* ============ DARK INPUTS (auth + profile + everywhere) ============ */
@@ -1143,156 +1105,18 @@ body.sb-collapsed .nav-item.active .nav-icon svg {
     border-top-color: #5FB4C4 !important;
     background: transparent !important;
 }
-/* during boot: ambient layers stay hidden so ONLY the word exists */
-body:not(.tv-booted)::before, body:not(.tv-booted)::after { opacity: 0 !important; }
-body.tv-booted::before, body.tv-booted::after { transition: opacity .8s ease .25s; }
-
-/* the word — paints on the very first frame, above everything */
-html::after {
-  content: 'TRADEVAULT';
-  position: fixed; inset: 0; margin: auto;
-  width: 10.8em; height: 1.4em;
-  display: block; overflow: hidden; white-space: nowrap;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 300; text-transform: uppercase;
-  font-size: clamp(1.4rem, 6vw, 3rem);
-  letter-spacing: .42em;
-  color: #D9E0E7;
-  border-right: 2px solid rgba(217,224,231,.8);
-  z-index: 2147483000;
-  pointer-events: none;
-  animation: tvType 1s steps(10, end) .1s both, tvBlink .65s step-end 5;
-  transition: opacity .4s ease, filter .4s ease, transform .4s ease, visibility 0s linear .45s;
+/* Typewriter boot screen finished -> smooth pop-in of website */
+body.tv-loaded #landing-page.visible,
+body.tv-loaded #mainContent {
+    animation: tvSitePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes tvType { from { width: 0; } to { width: 10.8em; } }
-@keyframes tvBlink { 0%,100% { border-color: rgba(217,224,231,.8); } 50% { border-color: transparent; } }
-html.tv-ready::after { opacity: 0; visibility: hidden; filter: blur(6px); transform: scale(1.05); }
-
-/* the pop when the site appears */
-body.tv-booted #mainContent, body.tv-booted .navbar, body.tv-booted .hero, body.tv-booted .landing {
-  animation: tvPop .55s cubic-bezier(.22,1,.36,1); }
-@keyframes tvPop { from { opacity: 0; transform: scale(.985) translateY(6px); } to { opacity: 1; transform: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  html::after { animation: none; width: 10.8em; border-color: transparent; }
-}
-@keyframes tvType {
-  0%   { content: ''; }
-  8%   { content: 'T|'; }
-  16%  { content: 'TR|'; }
-  24%  { content: 'TRA|'; }
-  32%  { content: 'TRAD|'; }
-  40%  { content: 'TRADE|'; }
-  48%  { content: 'TRADEV|'; }
-  56%  { content: 'TRADEVA|'; }
-  64%  { content: 'TRADEVAU|'; }
-  72%  { content: 'TRADEVAUL|'; }
-  80%  { content: 'TRADEVAULT|'; }
-  86%  { content: 'TRADEVAULT'; }
-  91%  { content: 'TRADEVAULT|'; }
-  96%  { content: 'TRADEVAULT'; }
-  100% { content: 'TRADEVAULT'; }
+@keyframes tvSitePop {
+    from { opacity: 0; transform: scale(0.985) translateY(8px); }
+    to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html::after { animation: none; content: 'TRADEVAULT'; }
-}
-
-/* ============ BOOT v5 — CSS backdrop only; JS types the letters ============ */
-html::after { content: '' !important; animation: none !important; border-right: none !important; }
-#tvBootWord {
-  position: fixed; inset: 0; margin: auto; width: 11.5em; height: 1.6em;
-  display: flex; align-items: center;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 300; text-transform: uppercase;
-  font-size: clamp(1.4rem, 6vw, 3rem);
-  letter-spacing: .42em; color: #D9E0E7;
-  z-index: 2147483001; pointer-events: none;
-  transition: opacity .4s ease, filter .4s ease, transform .4s ease;
-}
-#tvBootWord span { opacity: 0; }
-#tvBootWord span.on { opacity: 1; }
-#tvBootWord span.cur { border-right: 2px solid rgba(217,224,231,.85); animation: tvCaretBlink .6s step-end infinite; }
-@keyframes tvCaretBlink { 0%,100% { border-color: rgba(217,224,231,.85); } 50% { border-color: transparent; } }
-html.tv-ready #tvBootWord { opacity: 0; filter: blur(6px); transform: scale(1.05); }
-@media (prefers-reduced-motion: reduce) {
-  #tvBootWord span { opacity: 1 !important; }
-  #tvBootWord span.cur { animation: none; }
-}
-/* =========================================
-   TRADEVAULT LUXURY BOOT (The Breathe)
-   ========================================= */
-   
-/* 1. Kill old attempts */
-html::after { display: none !important; }
-#tvBootWord, #tvLoader { display: none !important; }
-
-/* 2. The Loader Overlay */
-#tv-lux-loader {
-  position: fixed; inset: 0; z-index: 99999;
-  background: #0B0D10; /* Deep charcoal */
-  display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.8s ease;
-}
-
-/* 3. The Word */
-.tv-lux-word {
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-weight: 200; /* Ultra-thin for elegance */
-  font-size: clamp(1.6rem, 5vw, 2.8rem);
-  color: #D9E0E7;
-  text-transform: uppercase;
-  letter-spacing: 0.05em; /* Start tight */
-  opacity: 0;
-  animation: tv-lux-breathe 2.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-/* 4. The Animation: Blur -> Sharp & Wide -> Dissolve */
-@keyframes tv-lux-breathe {
-  0%   { opacity: 0; letter-spacing: -0.1em; filter: blur(12px); transform: scale(0.95); }
-  35%  { opacity: 1; letter-spacing: 0.4em;  filter: blur(0);    transform: scale(1); } /* Crisp & Wide */
-  75%  { opacity: 1; letter-spacing: 0.4em;  filter: blur(0);    transform: scale(1); } /* Hold */
-  100% { opacity: 0; letter-spacing: 0.6em;  filter: blur(14px); transform: scale(1.05); } /* Dissolve */
-}
-
-/* 5. Hide site content until ready */
-body.tv-loading > *:not(#tv-lux-loader) { opacity: 0 !important; visibility: hidden !important; }
-body.tv-ready > *:not(#tv-lux-loader) { opacity: 1 !important; visibility: visible !important; transition: opacity 1s ease; }
-
-/* 6. Exit */
-#tv-lux-loader.done { opacity: 0; pointer-events: none; }
-
-/* neutralize every old hide/dim rule from previous attempts */
-body.tv-loading > *, body.tv-ready > * { opacity: 1 !important; visibility: visible !important; }
-html::after { display: none !important; }
-#tvBootWord, #tvLoader, #tv-lux-loader { display: none !important; }
-
-/* the overlay: sits on top, never touches content */
-#tvBoot {
-  position: fixed; inset: 0; z-index: 2147483000;
-  display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(120% 90% at 50% 10%, #10161c 0%, #0B0D10 55%, #07090c 100%);
-  opacity: 1; transition: opacity .7s ease;
-  pointer-events: none;
-}
-#tvBoot.done { opacity: 0; }
-
-/* the word: breathes in, holds, dissolves (static fallback if animation fails) */
-.tvBoot-word {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 200; text-transform: uppercase;
-  font-size: clamp(1.6rem, 5vw, 2.8rem);
-  color: #D9E0E7; letter-spacing: .4em; padding-left: .4em;
-  opacity: 1;
-  animation: tvBreathe 2.2s cubic-bezier(.25, 1, .5, 1) both;
-}
-@keyframes tvBreathe {
-  0%   { opacity: 0; letter-spacing: -.05em; filter: blur(12px); transform: scale(.96); }
-  35%  { opacity: 1; letter-spacing: .4em;  filter: blur(0);    transform: scale(1); }
-  75%  { opacity: 1; letter-spacing: .4em;  filter: blur(0);    transform: scale(1); }
-  100% { opacity: 0; letter-spacing: .55em; filter: blur(10px); transform: scale(1.04); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tvBoot-word { animation: none; }
+    body.tv-loaded #landing-page.visible,
+    body.tv-loaded #mainContent { animation: none; }
 }
 /* ============ TRADEVAULT FLOATING TOP-MIDDLE GLASS NAVBAR ============ */
 
@@ -1797,9 +1621,11 @@ html[data-theme="light"] .tv-nav-link:hover {
     color: #0B111E;
 }
 html[data-theme="light"] .tv-nav-link.active {
-    background: rgba(255, 255, 255, 0.48);
-    border-color: rgba(255, 255, 255, 0.74);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 2px 8px rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #0B111E;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.09);
 }
 html[data-theme="light"] .tv-icon-btn,
 html[data-theme="light"] .tv-profile-btn {

@@ -14,6 +14,7 @@
     const { data: sess } = await client.auth.getSession();
     if (!sess.session) { location.href = 'auth.html'; return; }
     const user = sess.session.user;
+    if (window.tvScope) window.tvScope.syncUser(user.id);
 
     let profile = null;
 
@@ -136,6 +137,7 @@
 
     // ---- logout ----
     $('logoutBtn').onclick = async () => {
+        if (window.tvScope) window.tvScope.handleLogout();
         await client.auth.signOut();
         location.href = 'index.html';
     };

@@ -10,24 +10,46 @@
     document.head.appendChild(st);
     const wait = () => new Promise(r => { if (window.tvClient) return r(); window.addEventListener('tv-client-ready', () => r(), { once: true }); setTimeout(() => r(), 2500); });
 
-        /* ---- All Accounts overview in switcher ---- */
-    let accSumAdded = false;
-    new MutationObserver(async () => {
-        const menu = document.querySelector('.acc-menu');
-        if (!menu || accSumAdded || !window.tvClient) return;
-        accSumAdded = true;
-        // Remove any duplicates first
+    /* ---- All Accounts overview in switcher ---- */
+    async function refreshAccSummary(menu) {
+        if (!menu || typeof db === 'undefined') return;
+        let accs = [];
+        let all = [];
+        try {
+            const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+            if (uid && window.tvClient) {
+                const [accRes, trRes] = await Promise.all([
+                    tvClient.from('trading_accounts').select('id,starting_balance').eq('user_id', uid),
+                    tvClient.from('trades').select('account_id,profit_loss').eq('user_id', uid)
+                ]);
+                accs = accRes.data || [];
+                all = trRes.data || [];
+            } else {
+                accs = Array.isArray(window.tvAccountsList) ? window.tvAccountsList : JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+                const store = JSON.parse(localStorage.getItem('tv_local_store') || '{}');
+                all = Array.isArray(store.trades) ? store.trades.map(t => ({ account_id: t.account_id, profit_loss: t.profitLoss })) : [];
+            }
+        } catch (e) { return; }
         menu.querySelectorAll('.acc-sum').forEach(el => el.remove());
-        const { data: accs } = await tvClient.from('trading_accounts').select('id,starting_balance');
-        const { data: all } = await tvClient.from('trades').select('account_id,profit_loss');
         let bal = 0, pl = 0;
-        (all || []).forEach(t => pl += t.profit_loss || 0);
-        (accs || []).forEach(a => bal += parseFloat(a.starting_balance) || 0);
+        all.forEach(t => pl += parseFloat(t.profit_loss) || 0);
+        accs.forEach(a => bal += parseFloat(a.starting_balance) || 0);
         const div = document.createElement('div');
         div.className = 'acc-sum';
-        div.innerHTML = `<span>All accounts: <b>${(accs || []).length}</b> · <b>${(all || []).length}</b> trades</span><span>Combined: <b>${formatCurrency(bal + pl)}</b></span>`;
+        div.innerHTML = `<span>All accounts: <b>${accs.length}</b> · <b>${all.length}</b> trades</span><span>Combined: <b>${formatCurrency(bal + pl)}</b></span>`;
         menu.prepend(div);
-    }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('#tvAccBtn')) {
+            setTimeout(() => refreshAccSummary(document.querySelector('.acc-menu')), 20);
+        }
+    });
+    window.addEventListener('tv-scope-changed', () => {
+        window.__tvPlan = null;
+        const menu = document.querySelector('.acc-menu');
+        if (menu) refreshAccSummary(menu);
+    });
 
     /* ---- extra achievements (appended to existing grid) ---- */
     new MutationObserver(async () => {
@@ -45,19 +67,32 @@
         [['💯', '100 Trades', 'Record 100 trades', trades.length >= 100],
          ['🥇', '10 Wins', 'Book 10 winning trades', wins >= 10],
          ['🔥', '7 Streak', '7 winning trades in a row', maxW >= 7],
-         ['', 'Green Month', 'Finish any month profitable', profMonth],
+         ['📅', 'Green Month', 'Finish any month profitable', profMonth],
          ['🧼', 'Clean Week', '7 days trading, zero rule breaks', cleanWeek]
         ].forEach(([i, t, d, ok]) => grid.insertAdjacentHTML('beforeend', `<div class="ach ${ok ? 'unlocked' : ''}" title="${d}"><div class="ico">${i}</div><span>${t}</span></div>`));
     }).observe(document.body, { childList: true, subtree: true });
 
     /* ---- Trading Plan ---- */
+    async function loadTradingPlan() {
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (uid && window.tvClient) {
+            const { data: row } = await tvClient.from('trading_plans').select('*').eq('user_id', uid).maybeSingle();
+            return { uid, row, plan: (row && row.plan) || {} };
+        }
+        try {
+            const saved = JSON.parse(localStorage.getItem('tv_trading_plan') || '{}');
+            return { uid: null, row: null, plan: saved || {} };
+        } catch (e) {
+            return { uid: null, row: null, plan: {} };
+        }
+    }
+
     async function openPlan() {
         await wait();
-        const { data: s } = await tvClient.auth.getSession(); if (!s.session) return;
-        const { data: row } = await tvClient.from('trading_plans').select('*').eq('user_id', s.session.user.id).maybeSingle();
-        const p = (row && row.plan) || {};
+        const { uid, row, plan: p } = await loadTradingPlan();
         const ov = document.createElement('div'); ov.className = 'acc-overlay';
-        const f = (l, k, ph) => `<div class="form-group"><label>${l}</label><input class="form-control" id="pl_${k}" value="${p[k] || ''}" placeholder="${ph || ''}"></div>`;
+        const escAttr = (v) => String(v || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const f = (l, k, ph) => `<div class="form-group"><label>${l}</label><input class="form-control" id="pl_${k}" value="${escAttr(p[k])}" placeholder="${ph || ''}"></div>`;
         ov.innerHTML = `<div class="acc-modal"><h2>📋 My Trading Plan</h2><form id="plForm"><div class="acc-grid">
           ${f('Markets I trade', 'markets', 'XAUUSD, EURUSD…')}${f('Strategies', 'strategies', 'Breakout, Pullback…')}
           ${f('Entry rules', 'entryRules', 'Liquidity sweep + confirmation')}${f('Exit rules', 'exitRules', 'TP at structure, stop to BE')}
@@ -71,10 +106,14 @@
             e.preventDefault();
             const plan = {};
             ['markets', 'strategies', 'entryRules', 'exitRules', 'riskPerTrade', 'maxDailyLoss', 'sessions', 'neverBreak'].forEach(k => plan[k] = ov.querySelector('#pl_' + k).value.trim());
-            const { error } = row
-                ? await tvClient.from('trading_plans').update({ plan, updated_at: new Date().toISOString() }).eq('id', row.id)
-                : await tvClient.from('trading_plans').insert({ user_id: s.session.user.id, plan });
-            if (error) return showToast('Error: ' + error.message, 'error');
+            if (uid && window.tvClient) {
+                const { error } = row
+                    ? await tvClient.from('trading_plans').update({ plan, updated_at: new Date().toISOString() }).eq('id', row.id)
+                    : await tvClient.from('trading_plans').insert({ user_id: uid, plan });
+                if (error) return showToast('Error: ' + error.message, 'error');
+            } else {
+                localStorage.setItem('tv_trading_plan', JSON.stringify(plan));
+            }
             window.__tvPlan = plan; ov.remove(); showToast('Trading plan saved 📋');
         };
         window.__tvPlan = p;
@@ -83,7 +122,12 @@
         const hdr = document.querySelector('#journal .section-header');
         if (!hdr || document.getElementById('planBtn')) return;
         const b = document.createElement('button'); b.id = 'planBtn'; b.className = 'btn btn-secondary';
-        b.textContent = '📋 Trading Plan'; b.onclick = openPlan; hdr.appendChild(b);
+        b.textContent = '📋 Trading Plan'; b.onclick = openPlan;
+        const actions = hdr.querySelector('.header-actions');
+        const addBtn = hdr.querySelector('#addTradeBtn');
+        if (actions && addBtn) actions.insertBefore(b, addBtn);
+        else if (actions) actions.prepend(b);
+        else hdr.appendChild(b);
     }
     new MutationObserver(() => {
         const form = document.getElementById('tradeForm');
@@ -96,9 +140,8 @@
             if (v.style.display === 'block') { v.style.display = 'none'; return; }
             if (!window.__tvPlan) {
                 await wait();
-                const { data: s } = await tvClient.auth.getSession();
-                const { data: r2 } = await tvClient.from('trading_plans').select('plan').eq('user_id', s.session.user.id).maybeSingle();
-                window.__tvPlan = (r2 && r2.plan) || {};
+                const res = await loadTradingPlan();
+                window.__tvPlan = res.plan || {};
             }
             const p = window.__tvPlan || {};
             v.textContent = Object.entries(p).filter(([, val]) => val).map(([k, val]) => `${k}: ${val}`).join('\n') || 'No plan yet — create one from the Journal page.';
@@ -124,10 +167,16 @@
                 const all = await db.getAllTrades(); const by = {};
                 all.forEach(t => { by[t.strategy || '—'] = (by[t.strategy || '—'] || 0) + (t.profitLoss || 0); });
                 const top = Object.entries(by).sort((a, b2) => b2[1] - a[1])[0];
+                if (!top) return showToast('No trades recorded yet', 'warning');
                 window.tvTradeFilterFn = t => t.strategy === top[0];
                 showToast('Filtering by ' + top[0]);
             }
-            document.querySelector('.nav-item[data-section="trades"]').click();
+            if (typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+                app.navigateTo('trades');
+            } else {
+                const nav = document.querySelector('.nav-item[data-section="trades"]');
+                if (nav) nav.click();
+            }
             setTimeout(() => { if (typeof trades !== 'undefined') trades.loadTrades(); }, 80);
         };
     }
@@ -150,15 +199,20 @@
 
     /* ---- quiet once-daily notifications ---- */
     async function quietNotifs() {
-        const key = 'tv_notif_' + new Date().toISOString().split('T')[0];
+        const dayKey = 'tv_notif_' + new Date().toISOString().split('T')[0];
+        const key = window.tvScope ? window.tvScope.getAccountKey(dayKey) : dayKey;
         if (localStorage.getItem(key) || typeof db === 'undefined') return;
         localStorage.setItem(key, '1');
         const trades = await db.getAllTrades();
         const today = new Date().toISOString().split('T')[0];
         const tPnl = trades.filter(t => String(t.entryDate).split('T')[0] === today).reduce((s, t) => s + (t.profitLoss || 0), 0);
         const accId = localStorage.getItem('tv_active_account_id');
-        if (accId && window.tvClient) {
-            const { data: a } = await tvClient.from('trading_accounts').select('max_daily_loss,type').eq('id', accId).single();
+        if (accId) {
+            let a = (window.tvAccountsList || []).find(item => String(item.id) === String(accId)) || null;
+            if (!a && window.tvClient && typeof tvUid === 'function' && await tvUid()) {
+                const res = await tvClient.from('trading_accounts').select('max_daily_loss,type').eq('id', accId).maybeSingle();
+                a = res.data || null;
+            }
             if (a && a.type === 'funded' && a.max_daily_loss && tPnl <= -parseFloat(a.max_daily_loss)) return showToast('🛑 Daily loss limit reached — stop trading today.', 'error');
         }
         const goals = (typeof db.getAllGoals === 'function') ? await db.getAllGoals().catch(() => []) : [];
@@ -171,21 +225,54 @@
         }
     }
 
-    /* ---- delete my account ---- */
+    /* ---- delete my account (custom modal, no native confirm/prompt) ---- */
     function deleteAccountBtn() {
         const card = [...document.querySelectorAll('#settings .settings-card')].find(c => c.querySelector('h3') && c.querySelector('h3').textContent.includes('Data Management'));
         if (!card || document.getElementById('delAccBtn')) return;
         const b = document.createElement('button'); b.id = 'delAccBtn'; b.className = 'btn btn-danger';
         b.style.marginTop = '.6rem'; b.textContent = 'Delete My Account';
         card.appendChild(b);
-        b.onclick = async () => {
-            if (!confirm('Delete YOUR ENTIRE ACCOUNT and all data? This cannot be undone.')) return;
-            const ok = prompt('Type DELETE to confirm');
-            if (ok !== 'DELETE') return showToast('Cancelled');
-            await wait();
-            await tvClient.rpc('delete_own_account');
-            localStorage.clear();
-            location.href = 'index.html';
+        b.onclick = () => {
+            const ov = document.getElementById('modalOverlay');
+            if (!ov) return;
+            ov.innerHTML = '';
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.maxWidth = '420px';
+            modal.innerHTML = `
+                <div class="modal-header"><h2>Delete Account</h2><button class="modal-close" id="delAccX">✕</button></div>
+                <div class="modal-body">
+                    <p style="margin-bottom:.85rem;color:var(--text-secondary);">Delete your account and all trading data? This cannot be undone.</p>
+                    <div class="form-group">
+                        <label>Type <strong>DELETE</strong> to confirm</label>
+                        <input type="text" class="form-control" id="delAccInput" placeholder="DELETE" autocomplete="off">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="delAccCancel">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="delAccConfirm">Delete Forever</button>
+                </div>`;
+            ov.appendChild(modal);
+            ov.classList.add('active');
+            const close = () => { ov.classList.remove('active'); ov.innerHTML = ''; };
+            modal.querySelector('#delAccX').onclick = close;
+            modal.querySelector('#delAccCancel').onclick = close;
+            modal.querySelector('#delAccConfirm').onclick = async () => {
+                const val = (modal.querySelector('#delAccInput').value || '').trim();
+                if (val !== 'DELETE') {
+                    showToast('Type DELETE to confirm', 'warning');
+                    return;
+                }
+                const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+                if (uid && window.tvClient) {
+                    try { await tvClient.rpc('delete_own_account'); } catch (e) {}
+                    try { await tvClient.auth.signOut(); } catch (e) {}
+                }
+                window.tvProfile = null;
+                if (window.tvScope) window.tvScope.handleLogout();
+                close();
+                location.href = 'index.html';
+            };
         };
     }
 
@@ -197,7 +284,11 @@
             dashboard.loadDashboard = async function () { const r = await od(); quietNotifs(); return r; };
             if (dashboard.loadAnalytics) {
                 const oa = dashboard.loadAnalytics.bind(dashboard);
-                dashboard.loadAnalytics = async function () { const r = await oa(); dowChart(); return r; };
+                dashboard.loadAnalytics = async function () {
+                    const old = document.getElementById('dowCard');
+                    if (old) old.remove();
+                    const r = await oa(); dowChart(); return r;
+                };
             }
         }
     }

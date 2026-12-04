@@ -59,7 +59,10 @@ class Analytics {
         const todayKey = new Date().toDateString();
         const today = t.filter(x => new Date(x.entryDate).toDateString() === todayKey);
         const totalPL = calculateSum(t, 'profitLoss');
-        const starting = parseFloat(localStorage.getItem('tv_starting_balance')) || 10000;
+        const savedBal = parseFloat(localStorage.getItem('tv_starting_balance'));
+        const starting = (typeof window.tvGetStartingBalance === 'function')
+            ? window.tvGetStartingBalance()
+            : ((!isNaN(savedBal) && savedBal > 0) ? savedBal : 0);
         return {
             todayPL: calculateSum(today, 'profitLoss'),
             todayTrades: today.length,

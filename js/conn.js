@@ -66,6 +66,13 @@ void Sync() {
         await wait();
         const grid = document.querySelector('#settings .settings-grid');
         if (!grid || !window.tvClient) return;
+        let hasSession = false;
+        try {
+            const { data: sess } = await tvClient.auth.getSession();
+            hasSession = !!(sess && sess.session);
+        } catch (e) { hasSession = false; }
+        if (!hasSession) return;
+
         const old = document.getElementById('connCard');
         if (old) old.remove();
         document.querySelectorAll('.broker-status').forEach(el => {

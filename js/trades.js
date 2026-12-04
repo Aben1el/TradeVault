@@ -14,7 +14,7 @@
     document.head.appendChild(st);
 
     const trades = {
-        filters: { search: '', strategy: 'all', result: 'all', session: 'all', dir: 'all', grade: 'all', from: '', to: '' },
+        filters: { search: '', asset: 'all', strategy: 'all', result: 'all', session: 'all', dir: 'all', grade: 'all', from: '', to: '' },
         page: 1, perPage: 10,
 
         async all() { let t = await db.getAllTrades(); if (window.tvTradeFilterFn) t = t.filter(window.tvTradeFilterFn); return t; },
@@ -22,13 +22,14 @@
         applyFilters(list) {
             const f = this.filters;
             return list.filter(t => {
-                if (f.search && !((t.symbol || '') + (t.strategy || '') + (t.tags || '')).toLowerCase().includes(f.search.toLowerCase())) return false;
-                if (f.strategy !== 'all' && t.strategy !== f.strategy) return false;
+                if (f.search && !((t.symbol || '') + ' ' + (t.strategy || '') + ' ' + (t.tags || '')).toLowerCase().includes(f.search.toLowerCase())) return false;
+                if (f.asset && f.asset !== 'all' && t.symbol !== f.asset) return false;
+                if (f.strategy && f.strategy !== 'all' && t.strategy !== f.strategy) return false;
                 if (f.result === 'win' && !(t.profitLoss > 0)) return false;
                 if (f.result === 'loss' && !(t.profitLoss < 0)) return false;
-                if (f.session !== 'all' && t.session !== f.session) return false;
-                if (f.dir !== 'all' && t.direction !== f.dir) return false;
-                if (f.grade !== 'all' && (t.tradeGrade || '') !== f.grade) return false;
+                if (f.session && f.session !== 'all' && t.session !== f.session) return false;
+                if (f.dir && f.dir !== 'all' && t.direction !== f.dir) return false;
+                if (f.grade && f.grade !== 'all' && (t.tradeGrade || '') !== f.grade) return false;
                 if (f.from && new Date(t.entryDate) < new Date(f.from)) return false;
                 if (f.to && new Date(t.entryDate) > new Date(f.to + 'T23:59:59')) return false;
                 return true;
@@ -38,21 +39,23 @@
         async loadTrades() {
             this.ensureFilters();
             this.ensureHeader();
-            const list = this.applyFilters(await this.all()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+            const rawAll = await this.all();
+            await this.populateFilterOptions(rawAll);
+            const list = this.applyFilters(rawAll).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
             const jg = document.getElementById('journalGrid');
             if (jg) jg.innerHTML = list.length ? list.slice(0, 12).map(t => this.cardHTML(t)).join('') : '<div class="empty-state"><h3>No trades yet</h3><p>Start building your trading history and your performance insights will appear here.</p></div>';
-            const tb = document.querySelector('#tradesTable tbody');
+            const tb = document.querySelector('#tradesTableBody') || document.querySelector('.trades-table tbody');
             const pages = Math.max(1, Math.ceil(list.length / this.perPage));
             if (this.page > pages) this.page = pages;
             const slice = list.slice((this.page - 1) * this.perPage, this.page * this.perPage);
             if (tb) tb.innerHTML = slice.length ? slice.map(t => this.rowHTML(t)).join('') : '<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No trades match your filters.</td></tr>';
-            const pg = document.getElementById('tradesPagination');
+            const pg = document.getElementById('pagination') || document.getElementById('tradesPagination');
             if (pg) pg.innerHTML = pages > 1 ? `<button class="btn btn-text" ${this.page === 1 ? 'disabled' : ''} onclick="trades.goto(${this.page - 1})">←</button><span style="font-size:.8rem;color:var(--text-secondary);">Page ${this.page} / ${pages}</span><button class="btn btn-text" ${this.page === pages ? 'disabled' : ''} onclick="trades.goto(${this.page + 1})">→</button>` : '';
         },
         goto(p) { this.page = p; this.loadTrades(); },
 
         ensureHeader() {
-            const thr = document.querySelector('#tradesTable thead tr');
+            const thr = document.querySelector('.trades-table thead tr');
             if (!thr || thr.querySelector('th[data-grade]')) return;
             const res = [...thr.children].find(th => /result/i.test(th.textContent));
             const th = document.createElement('th'); th.textContent = 'Grade'; th.dataset.grade = '1';
@@ -61,14 +64,16 @@
 
         cardHTML(t) {
             const g = t.tradeGrade ? `<span class="grade-badge grade-${t.tradeGrade}">${t.tradeGrade}</span>` : '';
-            return `<div class="trade-card ${t.profitLoss >= 0 ? 'win' : 'loss'}" onclick="trades.showTradeDetail(${t.id})">
+            const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
+            return `<div class="trade-card ${t.profitLoss >= 0 ? 'win' : 'loss'}" onclick="trades.showTradeDetail(${qid})">
                 <div class="trade-card-header"><span class="trade-symbol">${t.symbol} ${g}</span><span class="trade-pl ${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span></div>
                 <div class="trade-card-body"><div class="trade-meta"><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction}</span><span>${t.strategy || 'No strategy'}</span><span>${t.session || ''}</span></div></div>
                 <div class="trade-card-footer"><span>${formatDate(t.entryDate)}</span><span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${t.profitLoss >= 0 ? 'WIN' : 'LOSS'}</span></div></div>`;
         },
         rowHTML(t) {
             const g = t.tradeGrade || '';
-            return `<tr style="cursor:pointer" onclick="trades.showTradeDetail(${t.id})">
+            const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
+            return `<tr style="cursor:pointer" onclick="trades.showTradeDetail(${qid})">
                 <td>${formatDate(t.entryDate)}</td><td><strong>${t.symbol}</strong></td>
                 <td><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction}</span></td>
                 <td>${t.entryPrice ?? '—'}</td><td>${t.exitPrice ?? '—'}</td>
@@ -76,41 +81,93 @@
                 <td>${t.rMultiple ?? '—'}R</td><td>${t.strategy || '—'}</td>
                 <td>${g ? `<span class="grade-badge grade-${g}">${g}</span>` : '—'}</td>
                 <td><span class="badge ${t.profitLoss >= 0 ? 'badge-long' : 'badge-short'}">${t.profitLoss >= 0 ? 'WIN' : 'LOSS'}</span></td>
-                <td><button class="table-action-btn" title="Edit" onclick="event.stopPropagation();trades.showTradeModal(${t.id})">✎</button> <button class="table-action-btn" title="Delete" onclick="event.stopPropagation();trades.deleteTrade(${t.id})">🗑</button></td></tr>`;
+                <td><button class="table-action-btn" title="Edit" onclick="event.stopPropagation();trades.showTradeModal(${qid})">✎</button> <button class="table-action-btn" title="Delete" onclick="event.stopPropagation();trades.deleteTrade(${qid})">🗑</button></td></tr>`;
+        },
+
+        async populateFilterOptions(all) {
+            const assetSel = document.getElementById('filterAsset');
+            if (assetSel) {
+                const cur = this.filters.asset || 'all';
+                const syms = [...new Set((all || []).map(t => t.symbol).filter(Boolean))].sort();
+                assetSel.innerHTML = `<option value="all">All Assets</option>` + syms.map(s => `<option value="${s}">${s}</option>`).join('');
+                assetSel.value = syms.includes(cur) ? cur : 'all';
+                this.filters.asset = assetSel.value;
+            }
+            const stratSel = document.getElementById('filterStrategy');
+            if (stratSel) {
+                const cur = this.filters.strategy || 'all';
+                const savedStrats = (typeof db !== 'undefined' && db.getAllStrategies) ? await db.getAllStrategies() : [];
+                const strs = [...new Set([
+                    ...(all || []).map(t => t.strategy).filter(Boolean),
+                    ...(savedStrats || []).map(s => s.name).filter(Boolean)
+                ])].sort();
+                stratSel.innerHTML = `<option value="all">All Strategies</option>` + strs.map(s => `<option value="${s}">${s}</option>`).join('');
+                stratSel.value = strs.includes(cur) ? cur : 'all';
+                this.filters.strategy = stratSel.value;
+            }
         },
 
         ensureFilters() {
             const bar = document.querySelector('#trades .filters-bar');
-            if (!bar || bar.dataset.v2) return;
-            bar.dataset.v2 = '1';
-            const tagBar = document.getElementById('tvTagBar');
-            bar.innerHTML = '';
-            if (tagBar) bar.appendChild(tagBar);
-            bar.insertAdjacentHTML('beforeend', `
-                <input type="text" id="tradeSearch" placeholder="Search symbol, strategy, tag…">
-                <select id="filterStrategy"><option value="all">All Strategies</option></select>
-                <select id="filterResult"><option value="all">Win & Loss</option><option value="win">Wins only</option><option value="loss">Losses only</option></select>
-                <select id="filterGrade"><option value="all">All Grades</option><option>A</option><option>B</option><option>C</option><option>D</option><option>F</option></select>
-                <select id="filterSession"><option value="all">All Sessions</option><option>London</option><option>New York</option><option>Asian</option></select>
-                <select id="filterDir"><option value="all">Long & Short</option><option value="long">Long</option><option value="short">Short</option></select>
-                <input type="date" id="filterFrom" title="From date">
-                <input type="date" id="filterTo" title="To date">`);
-            const bind = (id, key) => { const el = document.getElementById(id); if (el) el.oninput = () => { this.filters[key] = el.value; this.page = 1; this.loadTrades(); }; };
-            bind('tradeSearch', 'search'); bind('filterStrategy', 'strategy'); bind('filterResult', 'result');
-            bind('filterGrade', 'grade'); bind('filterSession', 'session'); bind('filterDir', 'dir'); bind('filterFrom', 'from'); bind('filterTo', 'to');
-            (async () => {
-                const all = await this.all();
-                const strs = [...new Set(all.map(t => t.strategy).filter(Boolean))];
-                const sel = document.getElementById('filterStrategy');
-                if (sel) strs.forEach(s => sel.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
-            })();
+            if (!bar) return;
+            if (!bar.dataset.v2) {
+                bar.dataset.v2 = '1';
+                const tagBar = document.getElementById('tvTagBar');
+                bar.innerHTML = '';
+                if (tagBar) bar.appendChild(tagBar);
+                bar.insertAdjacentHTML('beforeend', `
+                    <select class="filter-select" id="filterAsset"><option value="all">All Assets</option></select>
+                    <select class="filter-select" id="filterStrategy"><option value="all">All Strategies</option></select>
+                    <select class="filter-select" id="filterResult"><option value="all">Win & Loss</option><option value="win">Wins only</option><option value="loss">Losses only</option></select>
+                    <select class="filter-select" id="filterGrade"><option value="all">All Grades</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="F">F</option></select>
+                    <select class="filter-select" id="filterSession"><option value="all">All Sessions</option><option value="London">London</option><option value="New York">New York</option><option value="Asian">Asian</option></select>
+                    <select class="filter-select" id="filterDirection"><option value="all">Long & Short</option><option value="long">Long</option><option value="short">Short</option></select>
+                    <input type="date" id="filterFrom" title="From date">
+                    <input type="date" id="filterTo" title="To date">
+                    <button type="button" class="btn btn-text" id="clearFiltersBtn">Clear Filters</button>`);
+                const bind = (id, key) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const ev = el.tagName === 'INPUT' && el.type === 'text' ? 'oninput' : 'onchange';
+                    el[ev] = () => { this.filters[key] = el.value || 'all'; this.page = 1; this.loadTrades(); };
+                };
+                const searchEl = document.getElementById('tradeSearch');
+                if (searchEl) searchEl.oninput = () => { this.filters.search = searchEl.value; this.page = 1; this.loadTrades(); };
+                bind('filterAsset', 'asset');
+                bind('filterStrategy', 'strategy');
+                bind('filterResult', 'result');
+                bind('filterGrade', 'grade');
+                bind('filterSession', 'session');
+                bind('filterDirection', 'dir');
+                const fromEl = document.getElementById('filterFrom');
+                if (fromEl) fromEl.onchange = () => { this.filters.from = fromEl.value; this.page = 1; this.loadTrades(); };
+                const toEl = document.getElementById('filterTo');
+                if (toEl) toEl.onchange = () => { this.filters.to = toEl.value; this.page = 1; this.loadTrades(); };
+
+                const clearBtn = document.getElementById('clearFiltersBtn');
+                if (clearBtn) clearBtn.onclick = () => {
+                    this.filters = { search: '', asset: 'all', strategy: 'all', result: 'all', session: 'all', dir: 'all', grade: 'all', from: '', to: '' };
+                    window.tvTagFilter = null;
+                    window.tvTradeFilterFn = null;
+                    if (searchEl) searchEl.value = '';
+                    ['filterAsset', 'filterStrategy', 'filterResult', 'filterGrade', 'filterSession', 'filterDirection'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = 'all';
+                    });
+                    if (fromEl) fromEl.value = '';
+                    if (toEl) toEl.value = '';
+                    this.page = 1;
+                    if (typeof app !== 'undefined' && typeof app.init === 'function') app.init();
+                    else this.loadTrades();
+                };
+            }
         },
 
         async showTradeModal(id) {
             const ov = document.getElementById('modalOverlay');
             if (!ov || ov.classList.contains('active')) return;
             let t = null;
-            if (id) t = (await db.getAllTrades()).find(x => x.id === id) || null;
+            if (id) t = (await db.getAllTrades()).find(x => String(x.id) === String(id)) || null;
             const em = ['Confident', 'Calm', 'Patient', 'FOMO', 'Fear', 'Greedy', 'Anxious', 'Disciplined'];
             const opt = (arr, cur) => `<option value=""></option>` + arr.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('');
             const v = k => t ? (t[k] ?? '') : '';
@@ -172,15 +229,20 @@
         bindForm(t) {
             const form = document.getElementById('tradeForm');
             const calc = async () => {
-                const g = n => parseFloat(form.querySelector(`[name="${n}"]`)?.value);
+                const g = n => { const val = parseFloat(form.querySelector(`[name="${n}"]`)?.value); return isNaN(val) ? null : val; };
                 const entry = g('entryPrice'), stop = g('stopLoss'), tp = g('takeProfit'), size = g('positionSize'), pl = g('profitLoss');
-                let bal = 10000;
+                let bal = typeof window.tvGetStartingBalance === 'function' ? window.tvGetStartingBalance() : (parseFloat(localStorage.getItem('tv_starting_balance')) || 0);
                 const accId = localStorage.getItem('tv_active_account_id');
-                if (accId && window.tvClient) { const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).single(); if (a) bal = parseFloat(a.starting_balance) || bal; }
+                if (accId && window.tvClient && typeof tvUid === 'function' && await tvUid()) {
+                    try {
+                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).single();
+                        if (a) bal = parseFloat(a.starting_balance) || bal;
+                    } catch (e) {}
+                }
                 const risk = (entry != null && stop != null && size != null) ? Math.abs(entry - stop) * size : null;
                 const rew = (entry != null && tp != null && size != null) ? Math.abs(tp - entry) * size : null;
                 const rr = (risk && rew) ? (rew / risk).toFixed(2) : null;
-                const rp = risk ? (risk / bal * 100).toFixed(2) : null;
+                const rp = (risk && bal > 0) ? (risk / bal * 100).toFixed(2) : null;
                 const el = document.getElementById('tfCalc');
                 if (el) el.innerHTML = `Risk: <strong>${risk != null ? formatCurrency(risk) : '—'}</strong> · Reward: <strong>${rew != null ? formatCurrency(rew) : '—'}</strong> · R:R: <strong>${rr ?? '—'}</strong> · Risk: <strong>${rp != null ? rp + '%' : '—'}</strong>`;
                 form.dataset.risk = risk ?? ''; form.dataset.reward = rew ?? ''; form.dataset.riskPct = rp ?? '';
@@ -208,6 +270,15 @@
             };
         },
 
+        readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        },
+
         async save(form, t, existingShots) {
             if (!form.reportValidity()) return;
             const fd = new FormData(form);
@@ -220,11 +291,19 @@
             d.potentialProfit = parseFloat(form.dataset.reward) || null;
             const files = [...document.getElementById('tfShots').files];
             let shots = [...existingShots];
+            const uid = typeof tvUid === 'function' ? await tvUid() : null;
             for (const f of files) {
                 try {
-                    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${f.name}`;
-                    const { error } = await tvClient.storage.from('screenshots').upload(path, f);
-                    if (!error) shots.push(tvClient.storage.from('screenshots').getPublicUrl(path).data.publicUrl);
+                    if (uid && window.tvClient) {
+                        const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${f.name}`;
+                        const { error } = await tvClient.storage.from('screenshots').upload(path, f);
+                        if (!error) {
+                            shots.push(tvClient.storage.from('screenshots').getPublicUrl(path).data.publicUrl);
+                            continue;
+                        }
+                    }
+                    const dataUrl = await this.readFileAsDataURL(f);
+                    if (dataUrl) shots.push(dataUrl);
                 } catch (e) { console.warn(e); }
             }
             d.screenshots = shots;
@@ -238,8 +317,9 @@
         async showTradeDetail(id) {
             const ov = document.getElementById('modalOverlay');
             if (!ov || ov.classList.contains('active')) return;
-            const t = (await db.getAllTrades()).find(x => x.id === id);
+            const t = (await db.getAllTrades()).find(x => String(x.id) === String(id));
             if (!t) return;
+            const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
             const row = (k, val) => `<div><strong>${k}:</strong> ${val ?? '—'}</div>`;
             ov.innerHTML = `<div class="modal"><div class="modal-header"><h2>${t.symbol} · ${t.direction}</h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
             <div class="modal-body"><div class="trade-detail">
@@ -250,13 +330,19 @@
                 ${row('Strategy', t.strategy)}${row('Setup', t.setupType)}${row('Condition', t.marketCondition)}${row('Entry reason', t.entryReason)}${row('Exit reason', t.exitReason)}${row('Before', t.emotionBefore)}${row('During', t.emotionDuring)}${row('After', t.emotionAfter)}${row('Confidence', t.confidence)}${row('Discipline', t.discipline)}${row('Mistakes', t.mistakes || 'None')}${row('Rules broken', t.ruleBroken ? '⚠️ YES' : '✅ No')}${row('Grade', t.tradeGrade || '—')}
               </div></div>
               ${t.notes ? `<div class="trade-detail-section"><h4>Journal</h4><p style="white-space:pre-wrap;font-size:.85rem;color:var(--text-secondary);">${t.notes}</p></div>` : ''}
-              ${t.screenshots && t.screenshots.length ? `<div class="trade-detail-section"><h4>Screenshots</h4><div style="display:flex;gap:.6rem;flex-wrap:wrap;">${t.screenshots.map(u => `<img src="${u}" style="width:110px;height:80px;object-fit:cover;border-radius:10px;cursor:pointer;" onclick="window.open('${u}')">`).join('')}</div></div>` : ''}
+              ${t.screenshots && t.screenshots.length ? `<div class="trade-detail-section"><h4>Screenshots</h4><div style="display:flex;gap:.6rem;flex-wrap:wrap;">${t.screenshots.map(u => `<img src="${u}" class="trade-screenshot" style="width:110px;height:80px;object-fit:cover;border-radius:10px;cursor:zoom-in;">`).join('')}</div></div>` : ''}
             </div></div>
-            <div class="modal-footer"><button class="btn btn-danger" onclick="trades.deleteTrade(${t.id})">Delete</button><button class="btn btn-secondary" onclick="trades.editFromDetail(${t.id})">Edit</button><button class="btn btn-primary" onclick="app.closeModal()">Close</button></div></div>`;
+            <div class="modal-footer"><button class="btn btn-danger" onclick="trades.deleteTrade(${qid})">Delete</button><button class="btn btn-secondary" onclick="trades.editFromDetail(${qid})">Edit</button><button class="btn btn-primary" onclick="app.closeModal()">Close</button></div></div>`;
             ov.classList.add('active');
         },
         editFromDetail(id) { app.closeModal(); setTimeout(() => this.showTradeModal(id), 60); },
-        async deleteTrade(id) { if (!confirm('Delete this trade?')) return; await db.deleteTrade(id); app.closeModal(); showToast('Trade deleted'); if (typeof app !== 'undefined') app.init(); },
+        async deleteTrade(id) {
+            if (!(await confirmDialog('Delete this trade?'))) return;
+            await db.deleteTrade(id);
+            app.closeModal();
+            showToast('Trade deleted');
+            if (typeof app !== 'undefined') app.init();
+        },
 
         async exportCSV() {
             const list = await this.all();
@@ -270,12 +356,24 @@
             const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv';
             i.onchange = async () => {
                 const text = await i.files[0].text();
-                const lines = text.trim().split('\n');
-                const head = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+                const lines = text.replace(/\r\n?/g, '\n').trim().split('\n').filter(l => l.trim());
+                if (lines.length < 2) return showToast('No trade rows found in CSV', 'warning');
+                const parseRow = (line) => {
+                    const out = []; let cur = '', q = false;
+                    for (let idx = 0; idx < line.length; idx++) {
+                        const ch = line[idx];
+                        if (ch === '"') { if (q && line[idx + 1] === '"') { cur += '"'; idx++; } else q = !q; }
+                        else if (ch === ',' && !q) { out.push(cur); cur = ''; }
+                        else cur += ch;
+                    }
+                    out.push(cur);
+                    return out;
+                };
+                const head = parseRow(lines[0]).map(h => h.trim());
                 let n = 0;
                 for (let r = 1; r < lines.length; r++) {
-                    const vals = lines[r].match(/("([^"]|"")*"|[^,]*)(,|$)/g).slice(0, -1).map(x => x.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
-                    const o = {}; head.forEach((h, k) => o[h] = vals[k]);
+                    const vals = parseRow(lines[r]);
+                    const o = {}; head.forEach((h, k) => o[h] = (vals[k] || '').trim());
                     if (!o.symbol || !o.entryDate) continue;
                     await db.addTrade({ symbol: o.symbol, direction: o.direction || 'long', entryDate: o.entryDate, entryPrice: parseFloat(o.entryPrice) || 0, exitPrice: parseFloat(o.exitPrice) || 0, positionSize: parseFloat(o.positionSize) || 1, profitLoss: parseFloat(o.profitLoss) || 0, strategy: o.strategy || '', session: o.session || '', notes: 'CSV import' });
                     n++;

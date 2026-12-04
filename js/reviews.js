@@ -91,7 +91,7 @@ class Reviews {
         if (!list) return;
         const all = await db.getAllReviews();
         const items = all.filter(r => r.type === this.currentType)
-            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            .sort((a, b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0));
 
         if (items.length === 0) {
             list.innerHTML = `<div class="empty-state"><h3>No reviews yet</h3><p>Write your first review using the form.</p></div>`;
@@ -99,14 +99,17 @@ class Reviews {
         }
 
         const fields = REVIEW_FIELDS[this.currentType];
-        list.innerHTML = items.map(r => `
+        list.innerHTML = items.map(r => {
+            const qid = `'${String(r.id).replace(/'/g, "\\'")}'`;
+            return `
             <div class="review-item">
                 <div class="review-item-header">
                     <h4>${formatDate(r.date)}</h4>
-                    <button class="table-action-btn delete" onclick="reviews.deleteReview(${r.id})">🗑️</button>
+                    <button class="table-action-btn delete" onclick="reviews.deleteReview(${qid})">🗑️</button>
                 </div>
                 ${fields.filter(f => f.name !== 'date' && r[f.name]).map(f => `<p><strong>${f.label}:</strong> ${r[f.name]}</p>`).join('')}
-            </div>`).join('');
+            </div>`;
+        }).join('');
     }
 
     async deleteReview(id) {

@@ -8,12 +8,18 @@ const tvConfigured =
 let tvClient = null;
 window.tvClient = null;
 
-// ---- THEME: apply saved theme instantly (no flash) ----
+// ---- THEME: apply saved theme instantly (no flash, defaults to dark without forcing storage) ----
 (function () {
-    const t = localStorage.getItem('tv_theme') || 'dark';
-    document.documentElement.dataset.theme = t;
+    if (window.tvScope && typeof window.tvScope.applyThemeFromStorage === 'function') {
+        window.tvScope.applyThemeFromStorage();
+    } else {
+        const t = localStorage.getItem('tv_theme') || 'dark';
+        document.documentElement.dataset.theme = t === 'auto'
+            ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+            : t;
+    }
     const s = document.createElement('script');
-    s.src = 'js/theme.js?v=2';
+    s.src = 'js/theme.js?v=3';
     document.body.appendChild(s);
 })();
 
