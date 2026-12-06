@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 — TradeVault</title>
-    <link rel="icon" type="image/svg+xml" href="Images/favicon.svg?v=4">
+    <link rel="icon" type="image/svg+xml" href="Images/favicon.svg?v=9">
+    <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
+    <link rel="shortcut icon" href="favicon.ico?v=9">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Syne:wght@800&display=swap" rel="stylesheet">
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0a0a0a; color: #fff; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
         .glow { position: fixed; top: -20%; left: -10%; width: 60%; height: 60%; background: radial-gradient(ellipse at center, rgba(99,102,241,.15), transparent 60%); filter: blur(60px); }
         .card { text-align: center; padding: 3rem 2rem; position: relative; }
-        .card img { width: 96px; height: 96px; border-radius: 50%; animation: spin 7s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        h1 { font-size: 4.5rem; margin: 1.5rem 0 .5rem; font-weight: 800; background: linear-gradient(90deg, #fff, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-trv { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 3rem; letter-spacing: -0.06em; line-height: 1; display: inline-block; background: linear-gradient(135deg, #ffffff 0%, #d4dde6 55%, #8b96a3 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        h1 { font-size: 4.5rem; margin: 1.25rem 0 .5rem; font-weight: 800; background: linear-gradient(90deg, #fff, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         p { color: #a0a0a0; margin: 0 0 2rem; }
         a { display: inline-block; padding: .8rem 2rem; border-radius: 100px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; text-decoration: none; font-weight: 600; transition: transform .2s ease, box-shadow .2s ease; }
         a:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,.4); }
@@ -20,7 +22,7 @@
 <body>
     <div class="glow"></div>
     <div class="card">
-        <img src="Images/logo.png" alt="TradeVault">
+        <span class="brand-trv" aria-label="TradeVault">TrV</span>
         <h1>404</h1>
         <p>This page got stopped out. Let's get you back to profit.</p>
         <a href="index.html">← Back to TradeVault</a>

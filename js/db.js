@@ -18,7 +18,39 @@ function _toSnake(obj, map) {
 function _toCamel(row, map) {
     const o = Object.assign({}, row);
     for (const c in map) { if (row[map[c]] !== undefined) o[c] = row[map[c]]; }
+    if (!Array.isArray(o.screenshots) || !o.screenshots.length) {
+        if (o.screenshot) o.screenshots = [o.screenshot];
+        else if (row.screenshot_url) o.screenshots = [row.screenshot_url];
+        else o.screenshots = [];
+    }
     return o;
+}
+
+function _extractUnsupportedColumn(err) {
+    if (window.tvTradesLogic && typeof window.tvTradesLogic.extractUnsupportedColumn === 'function') {
+        return window.tvTradesLogic.extractUnsupportedColumn(err);
+    }
+    if (!err) return null;
+    const text = [err.message, err.details, err.hint].filter(Boolean).join(' ');
+    const m1 = text.match(/Could not find the ['"]([a-zA-Z0-9_]+)['"] column/i);
+    if (m1) return m1[1];
+    const m2 = text.match(/column ["']?([a-zA-Z0-9_]+)["']?(?: of relation ["']?[a-zA-Z0-9_]+["']?)? does not exist/i);
+    return m2 ? m2[1] : null;
+}
+
+async function _safeWrite(execFn, row) {
+    const payload = Object.assign({}, row);
+    for (let attempt = 0; attempt < 15; attempt++) {
+        const res = await execFn(payload);
+        if (!res || !res.error) return res;
+        const badCol = _extractUnsupportedColumn(res.error);
+        if (badCol && Object.prototype.hasOwnProperty.call(payload, badCol)) {
+            delete payload[badCol];
+            continue;
+        }
+        return res;
+    }
+    return { error: new Error('Unable to save after schema reconciliation') };
 }
 
 async function tvUid() {
@@ -76,6 +108,67 @@ async function _resizeDataUrl(dataUrl, max) {
 class Database {
     async init() { await tvUid(); return true; }
 
+    async ensureActiveAccount() {
+        const uid = await tvUid();
+        const cur = tvActiveId();
+        const balSaved = parseFloat(localStorage.getItem('tv_starting_balance'));
+        const startBal = (!isNaN(balSaved) && balSaved > 0) ? balSaved : 10000;
+
+        if (uid && window.tvClient) {
+            if (cur && !String(cur).startsWith('local_')) return cur;
+            const { data: accs } = await tvClient.from('trading_accounts')
+                .select('*').eq('user_id', uid).order('created_at');
+            if (accs && accs.length) {
+                localStorage.setItem('tv_active_account_id', String(accs[0].id));
+                window.tvAccountsList = accs;
+                if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+                return String(accs[0].id);
+            }
+            const { data: created, error } = await tvClient.from('trading_accounts').insert({
+                user_id: uid,
+                type: 'live',
+                name: 'Main Account',
+                currency: 'USD',
+                starting_balance: startBal,
+                current_balance: startBal
+            }).select().single();
+            if (error) throw error;
+            localStorage.setItem('tv_active_account_id', String(created.id));
+            window.tvAccountsList = [created];
+            if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+            return String(created.id);
+        }
+
+        let localAccs = [];
+        try {
+            const parsed = JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+            if (Array.isArray(parsed)) localAccs = parsed;
+        } catch (e) {}
+        if (cur && localAccs.some(a => String(a.id) === String(cur))) return cur;
+        if (localAccs.length) {
+            localStorage.setItem('tv_active_account_id', String(localAccs[0].id));
+            window.tvAccountsList = localAccs;
+            if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+            return String(localAccs[0].id);
+        }
+        const createdLocal = {
+            id: (cur && String(cur).startsWith('local_')) ? cur : ('local_' + Date.now()),
+            user_id: 'local',
+            type: 'live',
+            name: 'Main Account',
+            currency: 'USD',
+            starting_balance: startBal,
+            current_balance: startBal,
+            created_at: new Date().toISOString()
+        };
+        localAccs.push(createdLocal);
+        try { localStorage.setItem('tv_local_accounts', JSON.stringify(localAccs)); } catch (e) {}
+        localStorage.setItem('tv_active_account_id', String(createdLocal.id));
+        window.tvAccountsList = localAccs;
+        if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
+        return String(createdLocal.id);
+    }
+
     // ---------- TRADES ----------
     async getAllTrades() {
         const uid = await tvUid(); const acc = tvActiveId();
@@ -101,25 +194,36 @@ class Database {
         const store = _getLocalStore();
         return store.trades.find(t => String(t.id) === String(id)) || null;
     }
-    async addTrade(trade) {
-        const uid = await tvUid(); const acc = tvActiveId();
-        if (uid && window.tvClient) {
-            if (!acc) throw new Error('No account selected');
-            const row = _toSnake(trade, T_MAP);
-            if (row.screenshot_url && row.screenshot_url.startsWith('data:')) {
-                row.screenshot_url = await _resizeDataUrl(row.screenshot_url, 1280);
+    async _prepareScreenshots(trade) {
+        const out = Object.assign({}, trade);
+        if (Array.isArray(out.screenshots)) {
+            const resized = [];
+            for (const s of out.screenshots.slice(0, 6)) {
+                if (typeof s === 'string' && s.startsWith('data:')) resized.push(await _resizeDataUrl(s, 1280));
+                else if (typeof s === 'string' && s) resized.push(s);
             }
+            out.screenshots = resized;
+            out.screenshot = resized[0] || null;
+        } else if (typeof out.screenshot === 'string' && out.screenshot.startsWith('data:')) {
+            out.screenshot = await _resizeDataUrl(out.screenshot, 1280);
+            out.screenshots = [out.screenshot];
+        }
+        return out;
+    }
+    async addTrade(trade) {
+        const uid = await tvUid();
+        const acc = await this.ensureActiveAccount();
+        const prepared = await this._prepareScreenshots(trade);
+        if (uid && window.tvClient) {
+            const row = _toSnake(prepared, T_MAP);
             delete row.id;
             row.user_id = uid; row.account_id = acc;
-            const { error } = await tvClient.from('trades').insert(row);
+            const { error } = await _safeWrite(p => tvClient.from('trades').insert(p), row);
             if (error) throw error;
             return true;
         }
         const store = _getLocalStore();
-        const item = Object.assign({}, trade);
-        if (item.screenshot && item.screenshot.startsWith('data:')) {
-            item.screenshot = await _resizeDataUrl(item.screenshot, 1280);
-        }
+        const item = Object.assign({}, prepared);
         item.id = _nextId();
         item.account_id = acc || 'default';
         item.created_at = new Date().toISOString();
@@ -129,24 +233,18 @@ class Database {
     }
     async updateTrade(trade) {
         const uid = await tvUid();
+        const prepared = await this._prepareScreenshots(trade);
         if (uid && window.tvClient) {
-            const row = _toSnake(trade, T_MAP);
-            if (row.screenshot_url && row.screenshot_url.startsWith('data:')) {
-                row.screenshot_url = await _resizeDataUrl(row.screenshot_url, 1280);
-            }
+            const row = _toSnake(prepared, T_MAP);
             const id = row.id; delete row.id; delete row.user_id; delete row.account_id;
-            const { error } = await tvClient.from('trades').update(row).eq('id', id).eq('user_id', uid);
+            const { error } = await _safeWrite(p => tvClient.from('trades').update(p).eq('id', id).eq('user_id', uid), row);
             if (error) throw error;
             return true;
         }
         const store = _getLocalStore();
         const idx = store.trades.findIndex(x => String(x.id) === String(trade.id));
         if (idx >= 0) {
-            const next = Object.assign({}, store.trades[idx], trade);
-            if (next.screenshot && next.screenshot.startsWith('data:')) {
-                next.screenshot = await _resizeDataUrl(next.screenshot, 1280);
-            }
-            store.trades[idx] = next;
+            store.trades[idx] = Object.assign({}, store.trades[idx], prepared);
             _saveLocalStore(store);
         }
         return true;
@@ -177,9 +275,8 @@ class Database {
         return store.strategies.filter(s => String(s.account_id || 'default') === String(scopeAcc));
     }
     async addStrategy(s) {
-        const uid = await tvUid(); const acc = tvActiveId();
+        const uid = await tvUid(); const acc = await this.ensureActiveAccount();
         if (uid && window.tvClient) {
-            if (!acc) throw new Error('No account selected');
             const { error } = await tvClient.from('strategies').insert({ user_id: uid, account_id: acc, name: s.name, description: s.description || '' });
             if (error) throw error;
             return;
@@ -236,9 +333,8 @@ class Database {
             .sort((a, b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0));
     }
     async addReview(review) {
-        const uid = await tvUid(); const acc = tvActiveId();
+        const uid = await tvUid(); const acc = await this.ensureActiveAccount();
         if (uid && window.tvClient) {
-            if (!acc) throw new Error('No account selected');
             const { type, date } = review;
             const content = Object.assign({}, review);
             delete content.id; delete content.type; delete content.date; delete content.createdAt;
@@ -282,9 +378,8 @@ class Database {
         return store.goals.filter(g => String(g.account_id || 'default') === String(scopeAcc)).reverse();
     }
     async addGoal(g) {
-        const uid = await tvUid(); const acc = tvActiveId();
+        const uid = await tvUid(); const acc = await this.ensureActiveAccount();
         if (uid && window.tvClient) {
-            if (!acc) throw new Error('No account selected');
             const row = Object.assign({}, g); delete row.id;
             row.user_id = uid; row.account_id = acc;
             const { error } = await tvClient.from('goals').insert(row);
@@ -388,11 +483,11 @@ class Database {
 
     async importAllData(data) {
         await this.clear('trades'); await this.clear('strategies'); await this.clear('goals'); await this.clear('journal');
-        const uid = await tvUid(); const acc = tvActiveId();
+        const uid = await tvUid(); const acc = await this.ensureActiveAccount();
         if (uid && window.tvClient) {
             for (const t of data.trades || []) {
                 const row = _toSnake(t, T_MAP); delete row.id; row.user_id = uid; row.account_id = acc;
-                await tvClient.from('trades').insert(row);
+                await _safeWrite(p => tvClient.from('trades').insert(p), row);
             }
             for (const s of data.strategies || []) {
                 await tvClient.from('strategies').insert({ user_id: uid, account_id: acc, name: s.name, description: s.description || '' });
@@ -419,7 +514,7 @@ const db = new Database();
 
 // auto-load the Accounts UI module
 (function () {
-    ['js/accounts.js?v=2', 'js/funded.js?v=2', 'js/calendar.js', 'js/polish.js', 'js/share.js', 'js/palette.js?v=6', 'js/extra.js', 'js/momentum.js', 'js/report.js', 'js/level.js', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js', 'js/sync.js', 'js/conn.js', 'js/score.js'].forEach(src => {
+    ['js/accounts.js?v=2', 'js/funded.js?v=2', 'js/calendar.js', 'js/polish.js', 'js/share.js', 'js/palette.js?v=9', 'js/extra.js', 'js/momentum.js', 'js/report.js', 'js/level.js', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=2', 'js/sync.js', 'js/conn.js', 'js/score.js'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
         document.body.appendChild(s);

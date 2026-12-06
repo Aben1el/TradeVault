@@ -52,7 +52,7 @@
                 try {
                     const { data: s } = await tvClient.auth.getSession();
                     if (s && s.session) {
-                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).single();
+                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).eq('user_id', s.session.user.id).maybeSingle();
                         if (a) start = parseFloat(a.starting_balance) || 0;
                     }
                 } catch (e) {}
@@ -159,6 +159,7 @@
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
 
+    window.addEventListener('tv-scope-changed', () => syncBalance());
     const mc = document.getElementById('mainContent');
     if (mc) new MutationObserver(() => { if (mc.style.display === 'block') syncBalance(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

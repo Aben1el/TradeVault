@@ -153,7 +153,11 @@ class Dashboard {
     renderGreeting() {
         const el = document.getElementById('greetingTitle');
         const prof = window.tvProfile;
-        const name = localStorage.getItem('tv_name') || (prof && (prof.username || prof.full_name)) || 'Trader';
+        const user = window.tvUser;
+        const name = (prof && (prof.full_name || prof.username))
+            || (user && user.email ? user.email.split('@')[0] : '')
+            || localStorage.getItem('tv_name')
+            || 'Trader';
         if (el) el.textContent = `${getGreeting()}, ${name}`;
     }
 

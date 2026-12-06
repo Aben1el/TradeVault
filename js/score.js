@@ -25,12 +25,15 @@
     `;
     document.head.appendChild(st);
 
+    let scoreSeq = 0;
     async function scorecard() {
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
         if (!dash || document.getElementById('scoreCard') || typeof db === 'undefined') return;
         if (!(main && main.style.display === 'block')) return;
+        const seq = ++scoreSeq;
         const trades = await db.getAllTrades();
+        if (seq !== scoreSeq || document.getElementById('scoreCard')) return;
         if (trades.length < 3) return;
 
         const wins = trades.filter(t => t.profitLoss > 0).length;
@@ -70,6 +73,7 @@
                     <div class="sbar"><small><span>Risk Control</span><span>${control}</span></small><div class="track"><div class="fill" style="width:${control}%"></div></div></div>
                 </div>
             </div>`;
+        document.querySelectorAll('#scoreCard').forEach(el => el.remove());
         const today = document.getElementById('todayGrid');
         if (today) today.before(card); else dash.querySelector('.dash-header').after(card);
     }

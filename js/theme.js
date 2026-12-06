@@ -53,8 +53,30 @@
         await c.from('profiles').update(patch).eq('id', state.uid);
     }
 
+    function syncStudioControls() {
+        const prev = document.getElementById('tvBgPrev');
+        const has = !!state.url && state.url !== 'none';
+        if (prev) {
+            const nextVis = has ? 'visible' : 'hidden';
+            if (prev.style.visibility !== nextVis) prev.style.visibility = nextVis;
+            if (has) {
+                if (prev.getAttribute('src') !== state.url) prev.src = state.url;
+            } else if (prev.hasAttribute('src')) {
+                prev.removeAttribute('src');
+            }
+        }
+        const veil = document.getElementById('tvVeil');
+        const val = document.getElementById('tvVeilVal');
+        const v = String(state.veil == null ? 70 : state.veil);
+        if (veil && veil.value !== v) veil.value = v;
+        if (val && val.textContent !== v + '%') val.textContent = v + '%';
+    }
+
     function studioCard() {
-        if (document.getElementById('tvStudioCard')) return;
+        if (document.getElementById('tvStudioCard')) {
+            syncStudioControls();
+            return;
+        }
         const settings = document.getElementById('settings');
         if (!settings) return;
         const about = [...settings.querySelectorAll('h3')].find(h => /about/i.test(h.textContent));
@@ -76,34 +98,29 @@
           </div>`;
         if (about) about.parentElement.before(card); else settings.appendChild(card);
 
-        const prev = card.querySelector('#tvBgPrev');
-        const syncPrev = () => {
-            const has = !!state.url && state.url !== 'none';
-            prev.style.visibility = has ? 'visible' : 'hidden';
-            if (has) prev.src = state.url;
-        };
-        syncPrev();
+        syncStudioControls();
 
         card.querySelector('#tvBgUploadBtn').onclick = () => {
+            if (!state.uid) { if (typeof showToast === 'function') showToast('Please sign in first', 'warning'); return; }
             const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
             i.onchange = async () => {
                 const f = i.files[0]; if (!f) return;
                 if (f.size > 4 * 1024 * 1024) return showToast('Image too large (max 4MB)', 'warning');
                 showToast('Uploading…');
-                const c = await client(); if (!c) return;
+                const c = await client(); if (!c || !state.uid) return;
                 const ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
                 const path = `bg/${state.uid}/${Date.now()}.${ext}`;
                 const { error } = await c.storage.from('backgrounds').upload(path, f, { cacheControl: '3600' });
                 if (error) return showToast('Upload failed: ' + error.message, 'error');
                 const url = c.storage.from('backgrounds').getPublicUrl(path).data.publicUrl;
-                state.url = url; apply(); syncPrev();
+                state.url = url; apply(); syncStudioControls();
                 await save({ bg_url: url });
                 showToast('Your background is live 🎨');
             };
             i.click();
         };
         card.querySelector('#tvBgResetBtn').onclick = async () => {
-            state.url = null; apply(); syncPrev();
+            state.url = null; apply(); syncStudioControls();
             await save({ bg_url: null });
             showToast('Liquid Black restored 🌑');
         };
@@ -118,12 +135,7 @@
         state.veil = 70;
         state.uid = null;
         apply();
-        const prev = document.getElementById('tvBgPrev');
-        if (prev) prev.style.visibility = 'hidden';
-        const veil = document.getElementById('tvVeil');
-        const val = document.getElementById('tvVeilVal');
-        if (veil) veil.value = '70';
-        if (val) val.textContent = '70%';
+        syncStudioControls();
     }
 
     async function boot() {
@@ -136,7 +148,7 @@
                 return;
             }
             state.uid = s.session.user.id;
-            const { data: p } = await c.from('profiles').select('bg_url, bg_veil').eq('id', state.uid).single();
+            const { data: p } = await c.from('profiles').select('bg_url, bg_veil').eq('id', state.uid).maybeSingle();
             if (p) {
                 state.url = p.bg_url || null;
                 state.veil = p.bg_veil == null ? 70 : p.bg_veil;
@@ -144,12 +156,19 @@
                 state.url = null;
                 state.veil = 70;
             }
-        } catch (e) { /* keep defaults */ }
+        } catch (e) {
+            resetToDefault();
+            return;
+        }
         apply();
         studioCard();
         if (!window.__tvThemeObserved) {
             window.__tvThemeObserved = 1;
-            new MutationObserver(() => { if (document.getElementById('settings')) studioCard(); }).observe(document.body, { childList: true, subtree: true });
+            new MutationObserver(() => {
+                if (document.getElementById('settings') && !document.getElementById('tvStudioCard')) {
+                    studioCard();
+                }
+            }).observe(document.body, { childList: true, subtree: true });
         }
     }
 

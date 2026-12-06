@@ -73,22 +73,31 @@ class Reviews {
                 <button type="button" class="btn btn-primary" id="saveReviewBtn">Save Review</button>
             </form>`;
 
-        document.getElementById('saveReviewBtn').onclick = async () => {
+        const saveBtn = document.getElementById('saveReviewBtn');
+        saveBtn.onclick = async () => {
+            if (saveBtn.disabled) return;
             const form = document.getElementById('reviewForm');
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form).entries());
             data.type = this.currentType;
             if (data.discipline) data.discipline = parseInt(data.discipline);
-            await db.addReview(data);
-            showToast('Review saved!');
-            this.renderForm();
-            this.loadReviews();
+            saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+            try {
+                await db.addReview(data);
+                showToast('Review saved!');
+                this.renderForm();
+                this.loadReviews();
+            } catch (err) {
+                showToast('Could not save review: ' + (err.message || err), 'error');
+                saveBtn.disabled = false; saveBtn.textContent = 'Save Review';
+            }
         };
     }
 
     async loadReviews() {
         const list = document.getElementById('reviewList');
         if (!list) return;
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         const all = await db.getAllReviews();
         const items = all.filter(r => r.type === this.currentType)
             .sort((a, b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0));
@@ -104,19 +113,23 @@ class Reviews {
             return `
             <div class="review-item">
                 <div class="review-item-header">
-                    <h4>${formatDate(r.date)}</h4>
+                    <h4>${esc(formatDate(r.date))}</h4>
                     <button class="table-action-btn delete" onclick="reviews.deleteReview(${qid})">🗑️</button>
                 </div>
-                ${fields.filter(f => f.name !== 'date' && r[f.name]).map(f => `<p><strong>${f.label}:</strong> ${r[f.name]}</p>`).join('')}
+                ${fields.filter(f => f.name !== 'date' && r[f.name]).map(f => `<p><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</p>`).join('')}
             </div>`;
         }).join('');
     }
 
     async deleteReview(id) {
         if (await confirmDialog('Delete this review?')) {
-            await db.deleteReview(id);
-            showToast('Review deleted');
-            this.loadReviews();
+            try {
+                await db.deleteReview(id);
+                showToast('Review deleted');
+                this.loadReviews();
+            } catch (err) {
+                showToast('Could not delete review: ' + (err.message || err), 'error');
+            }
         }
     }
 }

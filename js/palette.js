@@ -8,16 +8,17 @@
         var s = document.createElement('script'); s.src = src; document.head.appendChild(s);
     });
 
-    // ---- 1. Favicon fix (relative path) ----
+    // ---- 1. Favicon sync (relative path) ----
     (function fixFavicon() {
-        var link = document.querySelector('link[rel~="icon"]');
+        var link = document.querySelector('link[rel="icon"][type="image/svg+xml"]') || document.querySelector('link[rel~="icon"]');
         if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
-        link.type = 'image/png';
-        link.href = 'Images/favicon.png?v=6';
+        link.type = 'image/svg+xml';
+        link.href = 'Images/favicon.svg?v=9';
     })();
 
     // ---- 2. LIQUID GLASS + CLOUD BACKDROP LAYER ----
     var gl = document.createElement('style');
+    gl.dataset.tvPalette = '1';
     gl.textContent = `
         /* cloud artwork as fixed backdrop (smooth on iOS — no background-attachment) */
         body { background: #0B0D10 !important; }
@@ -543,6 +544,7 @@
 
     // ---- 3. Overrides + Daylight base ----
     var ov = document.createElement('style');
+    ov.dataset.tvPalette = '1';
     ov.textContent = [
         '.btn-primary, .btn-primary:hover { color: #0B0D10 !important; }',
         '::selection { background: rgba(217,224,231,.25); color: #0B0D10; }',
@@ -573,7 +575,11 @@
         [/#5A6E7E/gi, '#6B737D'], [/#6B7A84/gi, '#6B737D'],
         [/#9BA8AB/gi, '#A6AEB6'], [/#CCD0CF/gi, '#D9E0E7']
     ];
-    function fix(s) { return PAIRS.reduce(function (out, p) { return out.replace(p[0], p[1]); }, s); }
+    var QUICK_RE = /rgba\s*\(\s*(?:99|139|95|74|124|17|37)\s*,|#(?:7c7ff2|6366f1|8b5cf6|9aa0f5|6f74e8|a78bfa|5f64d6|5fb4c4|4a9fb0|7fc8d4|3a8a9a|6ba4c4|8bb8c8|06141b|11212d|253745|4a5c6a|5a6e7e|6b7a84|9ba8ab|ccd0cf)/i;
+    function fix(s) {
+        if (!s || !QUICK_RE.test(s)) return s;
+        return PAIRS.reduce(function (out, p) { return out.replace(p[0], p[1]); }, s);
+    }
     function walk(rules) {
         for (var i = 0; i < rules.length; i++) {
             var r = rules[i];
@@ -584,7 +590,11 @@
             if (r.cssRules && r.cssRules.length) { try { walk(r.cssRules); } catch (e) {} }
         }
     }
-    function patchSheet(sh) { try { walk(sh.cssRules); } catch (e) {} }
+    function patchSheet(sh) {
+        if (!sh || sh.__tvPatched) return;
+        if (sh.ownerNode && sh.ownerNode.dataset && sh.ownerNode.dataset.tvPalette) { sh.__tvPatched = true; return; }
+        try { walk(sh.cssRules); sh.__tvPatched = true; } catch (e) {}
+    }
     function patchAll() { for (var i = 0; i < document.styleSheets.length; i++) patchSheet(document.styleSheets[i]); }
     function patchInline() {
         document.querySelectorAll('[style]').forEach(function (el) {
@@ -597,12 +607,25 @@
         });
     }
     function run() { patchAll(); patchInline(); }
-    if (document.readyState === 'complete') { setTimeout(run, 200); setTimeout(run, 1200); }
-    else window.addEventListener('load', function () { setTimeout(run, 200); setTimeout(run, 1200); });
+    var ranAfterLoader = false;
+    function scheduleAfterLoader() {
+        if (ranAfterLoader) return;
+        ranAfterLoader = true;
+        setTimeout(run, 60);
+    }
+    if (document.body && document.body.classList.contains('tv-loaded')) {
+        setTimeout(scheduleAfterLoader, 100);
+    } else {
+        window.addEventListener('tv-loader-done', scheduleAfterLoader, { once: true });
+        setTimeout(function () {
+            var ls = document.getElementById('loading-screen');
+            if (!ls || ls.style.display === 'none' || document.body.classList.contains('tv-loaded')) scheduleAfterLoader();
+        }, 2500);
+    }
     new MutationObserver(function (muts) {
         muts.forEach(function (m) {
             m.addedNodes.forEach(function (n) {
-                if (n.tagName === 'STYLE') setTimeout(function () {
+                if (n.tagName === 'STYLE' && !(n.dataset && n.dataset.tvPalette)) setTimeout(function () {
                     for (var i = 0; i < document.styleSheets.length; i++)
                         if (document.styleSheets[i].ownerNode === n) patchSheet(document.styleSheets[i]);
                 }, 50);

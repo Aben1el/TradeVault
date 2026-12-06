@@ -67,11 +67,18 @@
             x.strokeStyle = 'rgba(146,156,176,.55)'; x.lineWidth = 3;
             if (x.roundRect) { x.beginPath(); x.roundRect(28, 28, 1024, 1024, 40); x.stroke(); }
 
-            try {
-                const logo = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'Images/logo.png'; });
-                x.save(); x.beginPath(); x.arc(116, 128, 54, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 62, 74, 108, 108); x.restore();
-            } catch (e) {}
-            x.fillStyle = '#fff'; x.font = '700 46px Inter, Arial'; x.fillText('TradeVault', 196, 146);
+            x.save();
+            x.fillStyle = '#11141a';
+            if (x.roundRect) { x.beginPath(); x.roundRect(66, 74, 108, 108, 28); x.fill(); }
+            x.strokeStyle = 'rgba(255,255,255,0.2)'; x.lineWidth = 2.5;
+            if (x.roundRect) { x.beginPath(); x.roundRect(66, 74, 108, 108, 28); x.stroke(); }
+            const tg = x.createLinearGradient(66, 74, 174, 182);
+            tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#94a3b8');
+            x.fillStyle = tg; x.font = '800 44px Syne, Inter, Arial';
+            x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.fillText('TrV', 120, 130);
+            x.restore();
+            x.fillStyle = '#fff'; x.font = '700 44px Inter, Arial'; x.fillText('TradeVault', 196, 144);
 
             x.fillStyle = '#a78bfa'; x.font = '800 92px Inter, Arial'; x.fillText('@' + user, 80, 330);
             x.fillStyle = '#8a8a93'; x.font = '500 34px Inter, Arial';

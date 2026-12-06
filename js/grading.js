@@ -15,23 +15,25 @@
     const BAD_EMOTIONS = ['FOMO', 'Fear', 'Greedy', 'Anxious'];
 
     function calculateGrade(form) {
-        let score = 100;
-        // Checklist (5 items)
-        const checks = form.querySelectorAll('.tf-mk input[type="checkbox"]:not([name="ruleBroken"])');
-        let checkedCount = 0;
-        checks.forEach(c => { if (c.checked) checkedCount++; });
-        // If checklist exists, deduct for missing. If no checklist, neutral.
-        if (checks.length > 0) {
-            const missing = checks.length - checkedCount;
-            score -= missing * 10;
+        const checkedMistakes = [...form.querySelectorAll('.tf-mk input[type="checkbox"]:checked:not([name="ruleBroken"])')].map(i => i.value);
+        const ruleBroken = !!(form.querySelector('[name="ruleBroken"]') || {}).checked;
+        const emotionBefore = (form.querySelector('[name="emotionBefore"]') || {}).value || '';
+        const discipline = (form.querySelector('[name="discipline"]') || {}).value || '';
+
+        if (window.tvTradesLogic && typeof window.tvTradesLogic.computeTradeGrade === 'function') {
+            return window.tvTradesLogic.computeTradeGrade({
+                mistakes: checkedMistakes,
+                ruleBroken,
+                emotionBefore,
+                discipline
+            });
         }
-        // Rule broken
-        const ruleBroken = form.querySelector('[name="ruleBroken"]');
-        if (ruleBroken && ruleBroken.checked) score -= 30;
-        // Bad emotions
-        const emo = form.querySelector('[name="emotionBefore"]');
-        if (emo && BAD_EMOTIONS.includes(emo.value)) score -= 20;
-        
+
+        let score = 100 - checkedMistakes.length * 15;
+        if (ruleBroken) score -= 30;
+        if (BAD_EMOTIONS.includes(emotionBefore)) score -= 15;
+        const discNum = parseFloat(discipline);
+        if (!isNaN(discNum) && discNum < 5) score -= 10;
         score = Math.max(0, Math.min(100, score));
         let grade = 'F';
         if (score >= 90) grade = 'A';
@@ -50,53 +52,56 @@
         modal.dataset.graded = '1';
 
         const header = modal.querySelector('.modal-header h2');
+        if (!header) return;
         const badge = document.createElement('span');
         badge.className = 'grade-badge grade-A';
-        badge.textContent = 'Grade: A';
+        badge.textContent = 'Grade: A (100)';
         header.appendChild(badge);
 
         const updateGrade = () => {
             const { grade, score } = calculateGrade(form);
             badge.textContent = `Grade: ${grade} (${score})`;
             badge.className = `grade-badge grade-${grade}`;
+            form.dataset.tradeGrade = grade;
+            form.dataset.tradeScore = String(score);
         };
 
         form.addEventListener('input', updateGrade);
         form.addEventListener('change', updateGrade);
         updateGrade();
 
-        // Hook save to attach grade
         const saveBtn = document.getElementById('tfSave');
         if (saveBtn) {
             const origClick = saveBtn.onclick;
             saveBtn.onclick = async (e) => {
-                const { grade, score } = calculateGrade(form);
-                // Store grade in form dataset for trades.js to pick up
-                form.dataset.tradeGrade = grade;
-                form.dataset.tradeScore = score;
+                updateGrade();
                 if (origClick) await origClick(e);
             };
         }
     }).observe(document.body, { childList: true, subtree: true });
 
-    // 2. Hook db.save to include grade (Wrapping trades.js save)
+    // 2. Hook db.save to include grade when tradeForm is active
     if (typeof db !== 'undefined' && !db.__gradeHook) {
         db.__gradeHook = true;
         const origAdd = db.addTrade.bind(db);
         db.addTrade = async (data) => {
             const form = document.getElementById('tradeForm');
-            if (form && form.dataset.tradeGrade) {
-                data.tradeGrade = form.dataset.tradeGrade;
-                data.tradeScore = parseInt(form.dataset.tradeScore);
+            const ov = document.getElementById('modalOverlay');
+            if (form && ov && ov.classList.contains('active') && !data.tradeGrade) {
+                const { grade, score } = calculateGrade(form);
+                data.tradeGrade = grade;
+                data.tradeScore = score;
             }
             return origAdd(data);
         };
         const origUpd = db.updateTrade.bind(db);
         db.updateTrade = async (data) => {
             const form = document.getElementById('tradeForm');
-            if (form && form.dataset.tradeGrade) {
-                data.tradeGrade = form.dataset.tradeGrade;
-                data.tradeScore = parseInt(form.dataset.tradeScore);
+            const ov = document.getElementById('modalOverlay');
+            if (form && ov && ov.classList.contains('active') && !data.tradeGrade) {
+                const { grade, score } = calculateGrade(form);
+                data.tradeGrade = grade;
+                data.tradeScore = score;
             }
             return origUpd(data);
         };

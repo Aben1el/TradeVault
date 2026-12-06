@@ -52,13 +52,17 @@
                 s = parseFloat(document.getElementById('ppSize').value), d = document.getElementById('ppDir').value;
             if (isNaN(e) || isNaN(x) || isNaN(s)) return showToast('Fill all fields', 'warning');
             const pl = (x - e) * s * (d === 'long' ? 1 : -1);
-            document.getElementById('ppResult').innerHTML = `<div class="result-item"><span class="result-label">Potential P&L</span><span class="result-value ${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</span></div>`;
+            const resEl = document.getElementById('ppResult');
+            resEl.innerHTML = `<div class="result-item"><span class="result-label">Potential P&L</span><span class="result-value ${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</span></div>`;
+            resEl.classList.add('active');
         };
         document.getElementById('ddBtn').onclick = () => {
             const p = parseFloat(document.getElementById('ddPeak').value), c = parseFloat(document.getElementById('ddCur').value);
             if (isNaN(p) || isNaN(c) || p <= 0) return showToast('Fill all fields', 'warning');
             const dd = Math.max(0, p - c), pct = (dd / p) * 100;
-            document.getElementById('ddResult').innerHTML = `<div class="result-item"><span class="result-label">Drawdown</span><span class="result-value text-danger">${formatCurrency(dd)}</span></div><div class="result-item"><span class="result-label">Drawdown %</span><span class="result-value text-danger">${formatPercentage(pct)}</span></div>`;
+            const resEl = document.getElementById('ddResult');
+            resEl.innerHTML = `<div class="result-item"><span class="result-label">Drawdown</span><span class="result-value text-danger">${formatCurrency(dd)}</span></div><div class="result-item"><span class="result-label">Drawdown %</span><span class="result-value text-danger">${formatPercentage(pct)}</span></div>`;
+            resEl.classList.add('active');
         };
     }
 
@@ -102,14 +106,19 @@
     }
 
     /* ---------- onboarding checklist ---------- */
+    let onbSeq = 0;
     async function buildOnboarding() {
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
         if (!dash || typeof db === 'undefined') return;
-        const prev = document.getElementById('onbCard');
-        if (localStorage.getItem('tv_onb_dismissed') === '1') { if (prev) prev.remove(); return; }
+        const seq = ++onbSeq;
+        if (localStorage.getItem('tv_onb_dismissed') === '1') {
+            document.querySelectorAll('#onbCard').forEach(el => el.remove());
+            return;
+        }
         if (!(main && main.style.display === 'block')) return;
         const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (seq !== onbSeq) return;
         let accList = [];
         if (uid && window.tvClient) {
             const { data } = await tvClient.from('trading_accounts').select('id').eq('user_id', uid);
@@ -119,34 +128,41 @@
                 ? window.tvAccountsList
                 : JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
         }
+        if (seq !== onbSeq) return;
         const [trades, reviews] = await Promise.all([db.getAllTrades(), db.getAllReviews()]);
+        if (seq !== onbSeq) return;
         const steps = [
             { t: 'Create your trading account', ok: accList.length > 0 },
             { t: 'Record your first trade', ok: trades.length > 0 },
             { t: 'Write your first review', ok: reviews.length > 0 }
         ];
-        if (prev) prev.remove();
+        document.querySelectorAll('#onbCard').forEach(el => el.remove());
+        if (localStorage.getItem('tv_onb_dismissed') === '1') return;
         if (steps.every(s => s.ok)) return;
         const card = document.createElement('div');
         card.id = 'onbCard'; card.className = 'onb-card';
         card.innerHTML = `<div class="onb-head"><strong>🚀 Get started with TradeVault</strong><button id="onbX" title="Dismiss">✕</button></div>` +
             steps.map(s => `<div class="onb-step ${s.ok ? 'done' : ''}">${s.ok ? '✅' : '○'} ${s.t}</div>`).join('');
-        dash.querySelector('.dash-header').after(card);
+        const hdr = dash.querySelector('.dash-header');
+        if (hdr) hdr.after(card);
         card.querySelector('#onbX').onclick = () => { localStorage.setItem('tv_onb_dismissed', '1'); card.remove(); };
     }
 
     /* ---------- emotion P&L report ---------- */
+    let emoSeq = 0;
     function emotionReport() {
         if (typeof psychology === 'undefined' || psychology.__emo) return;
         psychology.__emo = true;
         const orig = psychology.loadPsychology.bind(psychology);
         psychology.loadPsychology = async function (...a) {
+            const seq = ++emoSeq;
             const r = await orig(...a);
+            if (seq !== emoSeq) return r;
             const grid = document.querySelector('.psychology-grid');
-            const prevEmo = document.getElementById('emoCard');
-            if (prevEmo) prevEmo.remove();
             if (grid) {
                 const trades = await db.getAllTrades();
+                if (seq !== emoSeq) return r;
+                document.querySelectorAll('#emoCard').forEach(el => el.remove());
                 const by = {};
                 trades.forEach(t => {
                     if (t.emotionBefore) {

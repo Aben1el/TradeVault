@@ -17,7 +17,7 @@
         'tv_trading_plan',
         'tv_chapa_tx'
     ];
-    const SCOPED_PREFIXES = ['tv_plan_', 'tv_notif_'];
+    const SCOPED_PREFIXES = ['tv_plan_', 'tv_notif_', 'tv_eq_high_'];
     const ARCHIVE_PREFIX = 'tv_u:';
     const SCOPE_UID_KEY = 'tv_scope_uid';
     const MIGRATION_KEY = 'tv_scope_v2';
@@ -113,6 +113,20 @@
             } catch (e) {}
         }
 
+        function resetRuntimeState() {
+            try {
+                if (typeof window !== 'undefined') {
+                    window.tvProfile = null;
+                    window.tvAccountsList = [];
+                    window.__tvPlan = null;
+                    window.tvTradeFilterFn = null;
+                }
+                if (doc && doc.body && doc.body.classList) {
+                    doc.body.classList.toggle('sb-collapsed', storage.getItem('tv_sb_collapsed') === '1');
+                }
+            } catch (e) {}
+        }
+
         function syncUser(uid) {
             ensureCleanBoot();
             const target = uid ? String(uid) : 'anon';
@@ -123,6 +137,7 @@
                     archiveUserState(storage, current);
                     clearActiveState(storage);
                     storage.setItem(SCOPE_UID_KEY, 'anon');
+                    resetRuntimeState();
                     resetVisualTheme();
                     const res = { changed: true, from: current, to: 'anon' };
                     emitScopeChanged(res);
@@ -137,6 +152,7 @@
                 clearActiveState(storage);
                 restoreUserState(storage, target);
                 storage.setItem(SCOPE_UID_KEY, target);
+                resetRuntimeState();
                 applyThemeFromStorage();
                 const res = { changed: true, from: current, to: target };
                 emitScopeChanged(res);
@@ -147,12 +163,21 @@
             return { changed: false, from: current, to: target };
         }
 
+        function clearSessionOnlyMarkers() {
+            storage.removeItem('tv_session_only');
+            try {
+                if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('tv_session_alive');
+            } catch (e) {}
+        }
+
         function handleLogout() {
             const current = getScopeUid();
             if (current !== 'anon') archiveUserState(storage, current);
             clearActiveState(storage);
+            clearSessionOnlyMarkers();
             storage.setItem(SCOPE_UID_KEY, 'anon');
             storage.setItem(MIGRATION_KEY, '1');
+            resetRuntimeState();
             resetVisualTheme();
             emitScopeChanged({ changed: true, from: current, to: 'anon' });
         }
@@ -161,8 +186,10 @@
             const current = getScopeUid();
             if (current !== 'anon') archiveUserState(storage, current);
             clearActiveState(storage);
+            clearSessionOnlyMarkers();
             storage.setItem(SCOPE_UID_KEY, 'anon');
             storage.setItem(MIGRATION_KEY, '1');
+            resetRuntimeState();
             resetVisualTheme();
             emitScopeChanged({ changed: true, from: current, to: 'anon' });
         }

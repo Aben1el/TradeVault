@@ -1,10 +1,35 @@
 // Utility Functions
 
+function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function tvSafeAvatarUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) return trimmed;
+    if (/^Images\/[A-Za-z0-9_./-]+$/i.test(trimmed)) return trimmed;
+    return '';
+}
+
 function formatCurrency(amount, currency = 'USD') {
-    if (amount === null || amount === undefined || isNaN(amount)) return '$0.00';
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2
-    }).format(amount);
+    if (amount === null || amount === undefined || isNaN(amount)) amount = 0;
+    const code = (typeof currency === 'string' && /^[A-Z]{3}$/.test(currency.trim().toUpperCase()))
+        ? currency.trim().toUpperCase()
+        : 'USD';
+    try {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(amount);
+    } catch (e) {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(amount);
+    }
 }
 
 function formatNumber(num, decimals = 2) {
@@ -150,7 +175,7 @@ function showToast(message, type = 'success') {
         error: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
         warning: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
     };
-    toast.innerHTML = `<div class="toast-icon">${icons[type]}</div><div class="toast-message">${message}</div>`;
+    toast.innerHTML = `<div class="toast-icon">${icons[type] || icons.success}</div><div class="toast-message">${escapeHtml(message)}</div>`;
     container.appendChild(toast);
     setTimeout(() => {
         toast.style.opacity = '0';
@@ -174,7 +199,7 @@ function confirmDialog(message) {
                     </svg>
                 </button>
             </div>
-            <div class="modal-body"><p>${message}</p></div>
+            <div class="modal-body"><p>${escapeHtml(message)}</p></div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="confirmCancel">Cancel</button>
                 <button class="btn btn-danger" id="confirmOk">Confirm</button>

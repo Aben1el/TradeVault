@@ -55,11 +55,36 @@ class App {
     }
 
     applyProfile() {
-        const name = localStorage.getItem('tv_name') || 'Trader';
+        const prof = window.tvProfile;
+        const user = window.tvUser;
+        const hasAuth = !!(window.tvClient && (user || prof));
+        const name = hasAuth
+            ? ((prof && (prof.full_name || prof.username))
+                || (user && user.email ? user.email.split('@')[0] : '')
+                || localStorage.getItem('tv_name')
+                || 'Trader')
+            : 'Trader';
         const nameEl = document.getElementById('sidebarUserName');
         const avatarEl = document.getElementById('userAvatarLetter');
         if (nameEl) nameEl.textContent = name;
-        if (avatarEl) avatarEl.textContent = (name.charAt(0) || 'T').toUpperCase();
+        if (avatarEl) {
+            const safeUrl = (hasAuth && prof && typeof tvSafeAvatarUrl === 'function') ? tvSafeAvatarUrl(prof.avatar_url) : '';
+            if (safeUrl) {
+                const existing = avatarEl.querySelector('img');
+                if (!existing || existing.getAttribute('src') !== safeUrl) {
+                    avatarEl.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = safeUrl;
+                    img.className = 'user-avatar-img';
+                    img.alt = 'avatar';
+                    img.onerror = () => { avatarEl.textContent = (name.charAt(0) || 'T').toUpperCase(); };
+                    avatarEl.appendChild(img);
+                }
+            } else {
+                avatarEl.textContent = (name.charAt(0) || 'T').toUpperCase();
+            }
+        }
+        if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
     }
 
     setupNavigation() {
@@ -226,16 +251,36 @@ class App {
         if (addTradeBtn) addTradeBtn.onclick = () => trades.showTradeModal();
     }
 
+    syncSettingsInputs() {
+        const nameInput = document.getElementById('settingsName');
+        const balanceInput = document.getElementById('settingsBalance');
+        const activeBal = typeof window.tvGetStartingBalance === 'function' ? window.tvGetStartingBalance() : 0;
+        const prof = window.tvProfile;
+        const user = window.tvUser;
+        const hasAuth = !!(window.tvClient && (user || prof));
+        if (nameInput) {
+            nameInput.value = hasAuth
+                ? ((prof && (prof.full_name || prof.username))
+                    || (user && user.email ? user.email.split('@')[0] : '')
+                    || localStorage.getItem('tv_name')
+                    || '')
+                : '';
+        }
+        if (balanceInput) {
+            const savedBal = localStorage.getItem('tv_starting_balance');
+            balanceInput.value = activeBal > 0 ? String(activeBal) : (savedBal || '');
+        }
+    }
+
     setupSettings() {
         const nameInput = document.getElementById('settingsName');
         const balanceInput = document.getElementById('settingsBalance');
         const saveBtn = document.getElementById('saveSettingsBtn');
 
-        const activeBal = typeof window.tvGetStartingBalance === 'function' ? window.tvGetStartingBalance() : 0;
-        if (nameInput) nameInput.value = localStorage.getItem('tv_name') || '';
-        if (balanceInput) {
-            const savedBal = localStorage.getItem('tv_starting_balance');
-            balanceInput.value = activeBal > 0 ? String(activeBal) : (savedBal || '');
+        this.syncSettingsInputs();
+        if (!this._settingsScopeHooked) {
+            this._settingsScopeHooked = true;
+            window.addEventListener('tv-scope-changed', () => this.syncSettingsInputs());
         }
 
         if (saveBtn) saveBtn.onclick = async () => {
@@ -250,7 +295,7 @@ class App {
                 if (accId) {
                     const u = (typeof tvUid === 'function') ? await tvUid() : null;
                     if (u && window.tvClient && !String(accId).startsWith('local_')) {
-                        await tvClient.from('trading_accounts').update({ starting_balance: balance }).eq('id', accId);
+                        await tvClient.from('trading_accounts').update({ starting_balance: balance }).eq('id', accId).eq('user_id', u);
                     } else {
                         try {
                             const accs = JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
@@ -263,7 +308,15 @@ class App {
             if (rawName && window.tvClient && typeof tvUid === 'function') {
                 const u = await tvUid();
                 if (u) {
-                    try { await tvClient.from('profiles').update({ full_name: rawName }).eq('id', u); } catch (e) {}
+                    if (window.tvProfile) window.tvProfile.full_name = rawName;
+                    try {
+                        await tvClient.from('profiles').upsert({
+                            id: u,
+                            email: (window.tvUser && window.tvUser.email) || (window.tvProfile && window.tvProfile.email) || '',
+                            username: (window.tvProfile && window.tvProfile.username) || 'trader',
+                            full_name: rawName
+                        }, { onConflict: 'id' });
+                    } catch (e) {}
                 }
             }
 

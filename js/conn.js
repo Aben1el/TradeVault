@@ -66,15 +66,15 @@ void Sync() {
         await wait();
         const grid = document.querySelector('#settings .settings-grid');
         if (!grid || !window.tvClient) return;
-        let hasSession = false;
-        try {
-            const { data: sess } = await tvClient.auth.getSession();
-            hasSession = !!(sess && sess.session);
-        } catch (e) { hasSession = false; }
-        if (!hasSession) return;
-
         const old = document.getElementById('connCard');
         if (old) old.remove();
+        let uid = null;
+        try {
+            const { data: sess } = await tvClient.auth.getSession();
+            uid = (sess && sess.session && sess.session.user) ? sess.session.user.id : null;
+        } catch (e) { uid = null; }
+        if (!uid) return;
+
         document.querySelectorAll('.broker-status').forEach(el => {
             const c = el.closest('.settings-card');
             if (c && c.id !== 'connCard') c.remove();
@@ -144,8 +144,11 @@ void Sync() {
             showToast('EA downloaded ✅');
         };
         card.querySelector('#connRegen').onclick = async () => {
+            const { data: s } = await tvClient.auth.getSession();
+            const curUid = (s && s.session && s.session.user) ? s.session.user.id : null;
+            if (!curUid) return;
             const newToken = crypto.randomUUID();
-            const { error } = await tvClient.from('sync_keys').update({ token: newToken }).eq('id', key.id);
+            const { error } = await tvClient.from('sync_keys').update({ token: newToken }).eq('id', key.id).eq('user_id', curUid);
             if (error) return showToast('Error: ' + error.message, 'error');
             key.token = newToken; revealed = true;
             card.querySelector('#connToken').textContent = newToken;
@@ -153,7 +156,10 @@ void Sync() {
             showToast('Token regenerated — re-download the EA');
         };
         card.querySelector('#connImport').onclick = async () => {
-            const { data } = await tvClient.from('broker_trades').select('*').eq('imported', false);
+            const { data: s } = await tvClient.auth.getSession();
+            const curUid = (s && s.session && s.session.user) ? s.session.user.id : null;
+            if (!curUid) return;
+            const { data } = await tvClient.from('broker_trades').select('*').eq('user_id', curUid).eq('imported', false);
             if (!data || data.length === 0) return showToast('No pending syncs');
             let n = 0;
             for (const r of data) {
@@ -162,7 +168,7 @@ void Sync() {
                     entryDate: r.closed_at ? new Date(r.closed_at * 1000).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                     entryPrice: 0, exitPrice: 0, strategy: 'Broker Sync', notes: 'Auto-synced from broker', tags: 'SYNC'
                 });
-                await tvClient.from('broker_trades').update({ imported: true }).eq('id', r.id);
+                await tvClient.from('broker_trades').update({ imported: true }).eq('id', r.id).eq('user_id', curUid);
                 n++;
             }
             showToast(`Imported ${n} synced trades!`);
@@ -170,6 +176,7 @@ void Sync() {
         };
     }
 
+    window.addEventListener('tv-scope-changed', () => build());
     if (document.readyState === 'complete') setTimeout(build, 400);
     else window.addEventListener('load', () => setTimeout(build, 400));
 })();

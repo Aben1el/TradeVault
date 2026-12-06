@@ -99,15 +99,17 @@
     if (ovEl) new MutationObserver(async () => {
         const modal = ovEl.querySelector('.modal');
         if (!modal || !modal.querySelector('.trade-detail') || modal.__nav) return;
-        const editBtn = modal.querySelector('.modal-footer .btn-secondary');
-        const m = (editBtn ? editBtn.getAttribute('onclick') : '').match(/editFromDetail\(['"]?([^'")]+)['"]?\)/);
+        const editBtn = modal.querySelector('.modal-footer [onclick*="editFromDetail"], .modal-footer .btn-secondary');
+        const oc = editBtn ? editBtn.getAttribute('onclick') : '';
+        const m = oc ? oc.match(/editFromDetail\(['"]?([^'")]+)['"]?\)/) : null;
         if (!m) return;
         modal.__nav = true;
         const id = m[1];
         const all = (await db.getAllTrades()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
         const idx = all.findIndex(t => String(t.id) === String(id));
         const header = modal.querySelector('.modal-header');
-        const closeBtn = header.querySelector('.modal-close');
+        const closeBtn = header ? header.querySelector('.modal-close') : null;
+        if (!header || !closeBtn) return;
         const mk = (label, target) => {
             const b = document.createElement('button');
             b.className = 'tv-nav-btn'; b.textContent = label;
@@ -140,7 +142,9 @@
         }
         await wait();
         if (!window.tvClient) return;
-        const { data: a } = await tvClient.from('trading_accounts').select('*').eq('id', id).single();
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (!uid) return;
+        const { data: a } = await tvClient.from('trading_accounts').select('*').eq('id', id).eq('user_id', uid).maybeSingle();
         if (!a) return;
         const ov = document.createElement('div');
         ov.className = 'acc-overlay';
@@ -169,7 +173,7 @@
                 max_daily_loss: num('max_daily_loss'), max_overall_drawdown: num('max_overall_drawdown'),
                 min_trading_days: num('min_trading_days')
             });
-            const { error } = await tvClient.from('trading_accounts').update(row).eq('id', id);
+            const { error } = await tvClient.from('trading_accounts').update(row).eq('id', id).eq('user_id', uid);
             if (error) return showToast('Error: ' + error.message, 'error');
             ov.remove();
             showToast('Account updated ✅');

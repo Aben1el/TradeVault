@@ -91,7 +91,7 @@
         }
         const u = await uid();
         if (u && window.tvClient) {
-            const { error } = await tvClient.from('trading_accounts').delete().eq('id', id);
+            const { error } = await tvClient.from('trading_accounts').delete().eq('id', id).eq('user_id', u);
             if (error) { showToast('Delete failed: ' + error.message, 'error'); return; }
         } else {
             setLocalAccounts(getLocalAccounts().filter(a => String(a.id) !== String(id)));
@@ -369,7 +369,7 @@
         let a = accs.find(x => String(x.id) === String(id)) || null;
         const u = await uid();
         if (!a && u && window.tvClient) {
-            const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).maybeSingle();
+            const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).eq('user_id', u).maybeSingle();
             a = data || null;
         }
         if (!a) return;
@@ -424,7 +424,7 @@
                 });
             }
             if (u && window.tvClient && !String(a.id).startsWith('local_')) {
-                const { error } = await tvClient.from('trading_accounts').update(row).eq('id', a.id);
+                const { error } = await tvClient.from('trading_accounts').update(row).eq('id', a.id).eq('user_id', u);
                 if (error) return showToast('Error: ' + error.message, 'error');
             } else {
                 const localAccs = getLocalAccounts().map(x => String(x.id) === String(a.id) ? Object.assign({}, x, row) : x);
@@ -467,7 +467,10 @@
         }
     });
 
-    window.addEventListener('tv-scope-changed', () => renderSwitcher());
+    window.addEventListener('tv-scope-changed', () => {
+        window.tvAccountsList = [];
+        renderSwitcher();
+    });
     window.addEventListener('tv-client-ready', () => setTimeout(ensureAccounts, 300));
     window.addEventListener('tv-navbar-ready', () => renderSwitcher());
     const mc = document.getElementById('mainContent');

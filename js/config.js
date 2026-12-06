@@ -23,8 +23,33 @@ window.tvClient = null;
     document.body.appendChild(s);
 })();
 
+function tvClearSupabaseTokens() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^sb-.*-auth-token/.test(k)) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+window.tvClearSupabaseTokens = tvClearSupabaseTokens;
+
+function tvEnforceSessionOnlyGuard() {
+  try {
+    if (localStorage.getItem('tv_session_only') === '1' && sessionStorage.getItem('tv_session_alive') !== '1') {
+      tvClearSupabaseTokens();
+      localStorage.removeItem('tv_session_only');
+      if (window.tvScope && typeof window.tvScope.handleLogout === 'function') {
+        window.tvScope.handleLogout();
+      }
+    }
+  } catch (e) {}
+}
+
 function tvBootClient() {
   if (tvClient || !window.supabase || !tvConfigured) return;
+  tvEnforceSessionOnlyGuard();
   try {
     tvClient = window.supabase.createClient(TV_SUPABASE_URL, TV_SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
@@ -36,6 +61,10 @@ function tvBootClient() {
 
 (async () => {
   if (!tvConfigured) return;
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    tvBootClient();
+    return;
+  }
   const sources = [
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
     'https://esm.sh/@supabase/supabase-js@2',

@@ -1,14 +1,43 @@
 /* ============ TRADEVAULT PROFILE ============ */
 .profile-body { min-height: 100vh; background: #0a0a0a; overflow-x: hidden; }
 
-.profile-top { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 1.5rem; position: relative; z-index: 2; }
+.profile-top { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 1.5rem; position: relative; z-index: 2; flex-wrap: wrap; }
 .profile-top .spacer { flex: 1; }
+.profile-top-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.profile-top-actions .btn { border-radius: 100px; }
+.profile-theme-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s ease;
+}
+.profile-theme-btn:hover { border-color: var(--border-hover); transform: scale(1.06); }
 .profile-back {
     color: var(--text-secondary); text-decoration: none; font-size: 0.875rem;
     padding: 0.5rem 1.1rem; border: 1px solid var(--border-color); border-radius: 100px;
     transition: all 0.2s ease;
 }
 .profile-back:hover { color: #fff; border-color: var(--border-hover); transform: translateY(-1px); }
+
+.profile-fallback-wrap {
+    max-width: 480px; margin: 4rem auto; padding: 0 1.25rem; position: relative; z-index: 2;
+}
+.profile-fallback-card {
+    background: rgba(22, 22, 24, 0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px;
+    padding: 2rem; text-align: center;
+}
+.profile-fallback-card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.profile-fallback-card p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem; }
+.profile-fallback-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.profile-fallback-actions .btn { border-radius: 100px; }
+
+html[data-theme="light"] .profile-theme-btn {
+    background: rgba(255, 255, 255, 0.5); border-color: rgba(146, 156, 176, 0.55); color: #171a21;
+}
+html[data-theme="light"] .profile-fallback-card {
+    background: rgba(255, 255, 255, 0.66); border-color: rgba(146, 156, 176, 0.5); color: #171a21;
+}
 
 .profile-wrap {
     max-width: 1000px; margin: 1rem auto 4rem; padding: 0 1.25rem;
@@ -37,7 +66,7 @@
 .btn-small { padding: 0.45rem 0.9rem; font-size: 0.75rem; border-radius: 100px; }
 .profile-card h2 { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
 .prof-name { color: var(--text-secondary); font-size: 0.9375rem; margin-top: 0.25rem; }
-.prof-email { color: var(--text-tertiary); font-size: 0.8125rem; margin-top: 0.25rem; }
+.prof-email { color: var(--text-tertiary); font-size: 0.8125rem; margin-top: 0.25rem; word-break: break-word; }
 .prof-since {
     display: inline-block; margin-top: 0.875rem; padding: 0.375rem 0.875rem;
     background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25);

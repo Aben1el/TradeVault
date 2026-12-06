@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile — TradeVault</title>
-    <link rel="icon" type="image/svg+xml" href="Images/favicon.svg?v=4">
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/profile.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="Images/favicon.svg?v=9">
+    <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
+    <link rel="shortcut icon" href="favicon.ico?v=9">
+    <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
+    <link rel="stylesheet" href="css/main.css?v=6">
+    <link rel="stylesheet" href="css/profile.css?v=2">
+    <link rel="stylesheet" href="css/theme-light.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="profile-body">
     <div class="ambient-rays"><i class="ray ray-1"></i><i class="ray ray-2"></i><i class="ray ray-3"></i></div>
@@ -16,10 +20,25 @@
         <a href="index.html" class="profile-back">← Home</a>
         <a href="index.html#journal" class="profile-back">Open Journal</a>
         <div class="spacer"></div>
-        <button id="logoutBtn" class="btn btn-secondary">Log Out</button>
+        <div class="profile-top-actions">
+            <button type="button" id="profileThemeBtn" class="profile-theme-btn" title="Toggle theme" aria-label="Toggle theme"></button>
+            <button type="button" id="switchAccountBtn" class="btn btn-secondary">Switch Account</button>
+            <button type="button" id="logoutBtn" class="btn btn-secondary">Log Out</button>
+        </div>
     </div>
 
-    <div class="profile-wrap">
+    <div id="profileFallbackWrap" class="profile-fallback-wrap" style="display:none;">
+        <div class="profile-fallback-card">
+            <h2 id="profileFallbackTitle">Sign in to view your profile</h2>
+            <p id="profileFallbackDesc">Unable to reach your account session right now. Please sign in or retry.</p>
+            <div class="profile-fallback-actions">
+                <a href="auth.html?next=profile.html" class="btn btn-primary">Sign In / Switch</a>
+                <a href="index.html" class="btn btn-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-wrap" id="profileWrap">
         <!-- Left: identity card -->
         <div class="profile-card">
             <div class="avatar-ring">
@@ -29,7 +48,7 @@
             <div class="avatar-actions">
                 <label class="btn btn-secondary btn-small" for="avatarInput">Change Photo</label>
                 <input type="file" id="avatarInput" accept="image/*" style="display:none">
-                <button id="avatarRemoveBtn" class="btn btn-text btn-small">Remove</button>
+                <button type="button" id="avatarRemoveBtn" class="btn btn-text btn-small">Remove</button>
             </div>
             <h2 id="profUsername">@trader</h2>
             <p id="profName" class="prof-name"></p>
@@ -45,11 +64,11 @@
                 <h3>Edit Profile</h3>
                 <form id="profileForm">
                     <div class="edit-grid">
-                        <div class="form-group"><label>Display Name</label><input class="form-control" id="editName" type="text"></div>
-                        <div class="form-group"><label>Username</label><input class="form-control" id="editUsername" type="text"></div>
-                        <div class="form-group"><label>Timezone</label><input class="form-control" id="editTimezone" type="text" placeholder="UTC"></div>
-                        <div class="form-group"><label>Currency</label><input class="form-control" id="editCurrency" type="text" placeholder="USD"></div>
-                        <div class="form-group" style="grid-column:1/-1;"><label>New Password (leave empty to keep current)</label><input class="form-control" id="editPassword" type="password" placeholder="••••••••"></div>
+                        <div class="form-group"><label for="editName">Display Name</label><input class="form-control" id="editName" type="text" placeholder="Your display name" autocomplete="name"></div>
+                        <div class="form-group"><label for="editUsername">Username</label><input class="form-control" id="editUsername" type="text" placeholder="Trader01" autocomplete="username"></div>
+                        <div class="form-group"><label for="editTimezone">Timezone</label><input class="form-control" id="editTimezone" type="text" placeholder="UTC"></div>
+                        <div class="form-group"><label for="editCurrency">Currency</label><input class="form-control" id="editCurrency" type="text" placeholder="USD" maxlength="3"></div>
+                        <div class="form-group" style="grid-column:1/-1;"><label for="editPassword">New Password (leave empty to keep current)</label><input class="form-control" id="editPassword" type="password" placeholder="••••••••" autocomplete="new-password"></div>
                     </div>
                     <button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Changes</button>
                 </form>
@@ -69,10 +88,10 @@
         }
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
-    <script src="js/session-scope.js?v=1"></script>
-    <script src="js/config.js?v=2"></script>
-    <script src="js/utils.js"></script>
+    <script src="js/session-scope.js?v=2"></script>
+    <script src="js/config.js?v=3"></script>
+    <script src="js/utils.js?v=2"></script>
     <script src="js/db.js?v=3"></script>
-    <script src="js/profile.js?v=2"></script>
+    <script src="js/profile.js?v=3"></script>
 </body>
 </html>

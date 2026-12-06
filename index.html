@@ -7,19 +7,21 @@
     <meta name="description" content="Professional Trading Journal">
     <meta property="og:title" content="TradeVault">
     <meta property="og:description" content="Professional Trading Journal">
-    <link rel="icon" type="image/png" href="Images/favicon.png">
+    <link rel="icon" type="image/svg+xml" href="Images/favicon.svg?v=9">
+    <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
+    <link rel="shortcut icon" href="favicon.ico?v=9">
+    <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=5">
+    <link rel="stylesheet" href="css/main.css?v=6">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/dashboard.css?v=2">
     <link rel="stylesheet" href="css/trades.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
     <style>
         * { -webkit-tap-highlight-color: transparent; }
-        .navbar-logo .logo-img { width: 38px !important; height: 38px !important; background: transparent !important; border: none !important; border-radius: 50% !important; object-fit: cover !important; }
         .sidebar .logo-img { display: none !important; }
         #sidebarBrand { cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
         #sidebarBrand:hover { opacity: 0.85; transform: translateX(3px); }
@@ -67,8 +69,9 @@
     <!-- Loading Screen: Short Typewriter Boot -->
     <div id="loading-screen" aria-label="Loading TradeVault">
         <div class="loader-content">
-            <div class="tv-typewriter" id="tvTypewriter" aria-label="TRADEVAULT">
-                <span id="tvTypeText"></span><span class="tv-type-caret" aria-hidden="true"></span>
+            <div class="tv-typewriter is-typing" id="tvTypewriter" aria-label="TRADEVAULT">
+                <span class="tv-tw-ghost" aria-hidden="true">TRADEVAULT</span>
+                <span class="tv-tw-live"><span id="tvTypeText"></span><span class="tv-type-caret" aria-hidden="true"></span></span>
             </div>
         </div>
     </div>
@@ -82,11 +85,11 @@
         </div>
 
         <nav class="landing-navbar">
-            <div class="navbar-logo">
-                <img src="Images/logo.png" alt="TradeVault" class="logo-img logo-sm">
-                <span>TradeVault</span>
+            <div class="navbar-logo" aria-label="TradeVault">
+                <span class="tv-brand-mark">TrV</span>
             </div>
             <div class="navbar-actions">
+                <a href="auth.html" class="nav-btn-ghost" id="landingSignInBtn">Sign In</a>
                 <button class="nav-btn-primary" id="enter-app-btn">Open Journal</button>
                 <button class="nav-btn-menu" aria-label="Menu">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -99,15 +102,19 @@
         </nav>
 
         <div class="navbar-menu-dropdown" id="navbarDropdown">
+            <div class="dropdown-user-meta" id="dropUserMeta" style="display:none;"><span id="dropUserLabel"></span></div>
             <button class="dropdown-item" id="dropHome">Home</button>
             <button class="dropdown-item" id="dropFeatures">Features</button>
             <button class="dropdown-item" id="dropJournal">Journal</button>
-            <button class="dropdown-item" id="dropProfile">Profile</button>
+            <button class="dropdown-item" id="dropAuth">Sign In / Create Account</button>
+            <button class="dropdown-item" id="dropProfile" style="display:none;">Profile</button>
+            <button class="dropdown-item" id="dropSwitchAccount" style="display:none;">Switch Account</button>
+            <button class="dropdown-item danger" id="dropLogout" style="display:none;">Log Out</button>
         </div>
 
         <div class="hero-container">
             <div class="hero-content reveal">
-                <div class="landing-badge">Professional Trading Tool</div>
+                <div class="landing-badge"><span class="landing-badge-dot" aria-hidden="true"></span>Professional Trading Tool</div>
                 <h1 class="landing-title">Master Your<br>Trading Edge</h1>
                 <p class="landing-desc">Trade smarter. Understand your performance. Improve consistently. A professional journal built for serious traders.</p>
                 <div class="landing-buttons">
@@ -183,10 +190,10 @@
         <footer class="site-footer">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <div class="footer-logo"><img src="Images/logo.png" alt="TradeVault"><span>TradeVault</span></div>
+                    <div class="footer-logo" aria-label="TradeVault"><span class="tv-brand-mark">TrV</span></div>
                     <p>The professional trading journal for traders who take improvement seriously.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html">Create Account</a></div>
+                <div class="footer-col"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a></div>
                 <div class="footer-col"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#journal">Calculators</a><a href="index.html#journal">Funded Dashboard</a></div>
                 <div class="footer-col"><h4>Account</h4><a href="profile.html">Profile</a><a href="profile.html">Settings</a><a href="index.html#journal">Dashboard</a></div>
             </div>
@@ -198,9 +205,8 @@
 
     <aside class="sidebar" id="sidebar" style="display: none;">
         <div class="sidebar-header">
-            <div class="logo" id="sidebarBrand" title="Back to Home">
-                <img src="Images/logo.png" alt="TradeVault" class="logo-img logo-md">
-                <span class="logo-text">TradeVault</span>
+            <div class="logo" id="sidebarBrand" title="Back to Home" aria-label="TradeVault">
+                <span class="tv-brand-mark">TrV</span>
             </div>
         </div>
         
@@ -311,7 +317,12 @@
         <section class="section" id="trades">
             <div class="section-header">
                 <h1>Trade History</h1>
-                <div class="header-actions"><input type="text" class="search-input" id="tradeSearch" placeholder="Search trades..."></div>
+                <div class="header-actions">
+                    <input type="text" class="search-input" id="tradeSearch" placeholder="Search trades...">
+                    <button type="button" class="btn btn-secondary" id="importTradesBtn">Import CSV</button>
+                    <button type="button" class="btn btn-secondary" id="exportTradesBtn">Export CSV</button>
+                    <button type="button" class="btn btn-primary" id="addTradeBtn2">+ Add Trade</button>
+                </div>
             </div>
             <div class="filters-bar">
                 <select class="filter-select" id="filterAsset"><option value="">All Assets</option></select>
@@ -464,7 +475,8 @@
     </script>
     <script src="js/session-scope.js?v=1"></script>
     <script src="js/config.js?v=2"></script>
-    <script src="js/db.js?v=3"></script>
+    <script src="js/trades-logic.js?v=1"></script>
+    <script src="js/db.js?v=5"></script>
     <script src="js/utils.js"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js"></script>
@@ -475,7 +487,7 @@ if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js"></script>
+    <script src="js/trades.js?v=6"></script>
     <script src="js/strategies.js"></script>
     <script src="js/psychology.js"></script>
     <script src="js/goals.js"></script>
@@ -501,6 +513,7 @@ if (typeof dashboard === 'undefined') {
             const sidebarProfile = document.getElementById('sidebarProfile');
 
             let tvAuthChecked = false;
+            let tvAuthHooked = false;
             let tvUser = null;
             let currentView = 'landing';
 
@@ -510,49 +523,188 @@ if (typeof dashboard === 'undefined') {
                 setTimeout(() => resolve(), 2500);
             });
 
-            async function tvCheckAuth() {
-                if (tvAuthChecked) return tvUser;
-                await tvWaitClient();
-                if (window.tvClient) {
-                    try {
-                        const { data } = await tvClient.auth.getSession();
-                        tvUser = (data.session && data.session.user) ? data.session.user : null;
-                        if (window.tvScope) {
-                            const res = window.tvScope.syncUser(tvUser ? tvUser.id : null);
-                            if (res.changed && typeof app !== 'undefined' && app.applyProfile) app.applyProfile();
-                        }
-                        if (tvUser) {
-                            const { data: prof } = await tvClient.from('profiles').select('*').eq('id', tvUser.id).single();
-                            if (prof) {
-                                window.tvProfile = prof;
-                                const displayName = prof.username || prof.full_name || 'Trader';
-                                const nameEl = document.getElementById('sidebarUserName');
-                                if (nameEl) nameEl.textContent = displayName;
-                                const statusEl = sidebarProfile ? sidebarProfile.querySelector('.user-status') : null;
-                                if (statusEl) statusEl.textContent = 'Pro Trader';
-                                const av = document.getElementById('userAvatarLetter');
-                                if (prof.avatar_url && av) {
-                                    const img = document.createElement('img');
-                                    img.src = prof.avatar_url; img.className = 'user-avatar-img'; img.alt = 'avatar';
-                                    av.replaceWith(img);
-                                } else if (av) {
-                                    av.textContent = displayName.charAt(0).toUpperCase();
-                                }
-                                const greet = document.getElementById('greetingTitle');
-                                if (greet) greet.textContent = `${getGreeting()}, ${localStorage.getItem('tv_name') || displayName}`;
-                            }
-                            if (typeof window.tvAccountsEnsure === 'function') window.tvAccountsEnsure();
-                        } else {
-                            window.tvProfile = null;
-                        }
-                    } catch (e) { console.warn('session check failed', e); }
-                }
-                tvAuthChecked = true;
-                return tvUser;
+            function buildFallbackProfile(user) {
+                if (!user) return null;
+                const meta = user.user_metadata || {};
+                const prefix = user.email ? user.email.split('@')[0] : 'trader';
+                return {
+                    id: user.id,
+                    email: user.email || '',
+                    username: meta.username || prefix || 'trader',
+                    full_name: meta.full_name || meta.name || '',
+                    avatar_url: meta.avatar_url || null,
+                    preferred_currency: 'USD',
+                    timezone: 'UTC'
+                };
             }
 
+            function renderLandingAuthUI() {
+                const signInBtn = document.getElementById('landingSignInBtn');
+                const dropUserMeta = document.getElementById('dropUserMeta');
+                const dropUserLabel = document.getElementById('dropUserLabel');
+                const dropAuth = document.getElementById('dropAuth');
+                const dropProfile = document.getElementById('dropProfile');
+                const dropSwitch = document.getElementById('dropSwitchAccount');
+                const dropLogout = document.getElementById('dropLogout');
+
+                const loggedIn = !!tvUser;
+                const prof = window.tvProfile;
+                const displayName = (prof && (prof.full_name || prof.username))
+                    || localStorage.getItem('tv_name')
+                    || (tvUser && tvUser.email ? tvUser.email.split('@')[0] : 'Trader');
+
+                if (signInBtn) signInBtn.style.display = loggedIn ? 'none' : '';
+                if (dropUserMeta) dropUserMeta.style.display = loggedIn ? 'block' : 'none';
+                if (dropUserLabel) dropUserLabel.textContent = loggedIn ? `Signed in as ${displayName}` : '';
+                if (dropAuth) dropAuth.style.display = loggedIn ? 'none' : '';
+                if (dropProfile) dropProfile.style.display = loggedIn ? '' : 'none';
+                if (dropSwitch) dropSwitch.style.display = loggedIn ? '' : 'none';
+                if (dropLogout) dropLogout.style.display = loggedIn ? '' : 'none';
+            }
+
+            async function applyAuthUser(user) {
+                tvUser = user || null;
+                window.tvUser = tvUser;
+                if (window.tvScope) {
+                    const res = window.tvScope.syncUser(tvUser ? tvUser.id : null);
+                    if (res.changed && typeof app !== 'undefined' && app.applyProfile) app.applyProfile();
+                }
+
+                if (tvUser && window.tvClient) {
+                    let prof = null;
+                    try {
+                        const { data } = await tvClient.from('profiles').select('*').eq('id', tvUser.id).maybeSingle();
+                        prof = data;
+                    } catch (e) {}
+
+                    if (!prof) {
+                        prof = buildFallbackProfile(tvUser);
+                        try {
+                            await tvClient.from('profiles').upsert({
+                                id: prof.id,
+                                email: prof.email,
+                                username: prof.username,
+                                full_name: prof.full_name,
+                                preferred_currency: prof.preferred_currency,
+                                timezone: prof.timezone
+                            }, { onConflict: 'id' });
+                        } catch (seedErr) {}
+                    }
+
+                    window.tvProfile = prof;
+                    const liveName = (prof.full_name || prof.username || '').trim();
+                    const emailPrefix = tvUser.email ? tvUser.email.split('@')[0] : '';
+                    const displayName = liveName || emailPrefix || localStorage.getItem('tv_name') || 'Trader';
+                    if (liveName) {
+                        localStorage.setItem('tv_name', liveName);
+                    } else if (!localStorage.getItem('tv_name') && emailPrefix) {
+                        localStorage.setItem('tv_name', emailPrefix);
+                    }
+                    const nameEl = document.getElementById('sidebarUserName');
+                    if (nameEl) nameEl.textContent = displayName;
+                    const statusEl = sidebarProfile ? sidebarProfile.querySelector('.user-status') : null;
+                    if (statusEl) statusEl.textContent = prof.username ? '@' + prof.username : 'Pro Trader';
+
+                    const av = document.getElementById('userAvatarLetter');
+                    const safeUrl = typeof tvSafeAvatarUrl === 'function' ? tvSafeAvatarUrl(prof.avatar_url) : '';
+                    if (av) {
+                        if (safeUrl) {
+                            av.innerHTML = '';
+                            const img = document.createElement('img');
+                            img.src = safeUrl;
+                            img.className = 'user-avatar-img';
+                            img.alt = 'avatar';
+                            img.onerror = () => { av.textContent = displayName.charAt(0).toUpperCase(); };
+                            av.appendChild(img);
+                        } else {
+                            av.textContent = displayName.charAt(0).toUpperCase();
+                        }
+                    }
+                    const greet = document.getElementById('greetingTitle');
+                    if (greet && typeof getGreeting === 'function') greet.textContent = `${getGreeting()}, ${displayName}`;
+                    if (typeof window.tvAccountsEnsure === 'function') window.tvAccountsEnsure();
+                } else {
+                    window.tvProfile = null;
+                    window.tvAccountsList = [];
+                    const nameEl = document.getElementById('sidebarUserName');
+                    if (nameEl) nameEl.textContent = 'Trader';
+                    const statusEl = sidebarProfile ? sidebarProfile.querySelector('.user-status') : null;
+                    if (statusEl) statusEl.textContent = 'Sign in';
+                    const av = document.getElementById('userAvatarLetter');
+                    if (av) av.textContent = 'T';
+                    const greet = document.getElementById('greetingTitle');
+                    if (greet) greet.textContent = `${typeof getGreeting === 'function' ? getGreeting() : 'Welcome back'}, Trader`;
+                }
+
+                renderLandingAuthUI();
+                if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
+            }
+
+            let tvCheckPromise = null;
+            async function tvCheckAuth() {
+                if (tvAuthChecked) return tvUser;
+                if (tvCheckPromise) return tvCheckPromise;
+                tvCheckPromise = (async () => {
+                    await tvWaitClient();
+                    if (window.tvClient) {
+                        if (!tvAuthHooked && tvClient.auth && typeof tvClient.auth.onAuthStateChange === 'function') {
+                            tvAuthHooked = true;
+                            tvClient.auth.onAuthStateChange((event, session) => {
+                                const nextUser = session && session.user ? session.user : null;
+                                const prevId = tvUser ? tvUser.id : null;
+                                const nextId = nextUser ? nextUser.id : null;
+                                if (event === 'SIGNED_OUT' || !nextUser) {
+                                    if (tvUser || window.tvProfile) {
+                                        applyAuthUser(null).then(() => {
+                                            if (currentView === 'journal') location.href = 'auth.html';
+                                        });
+                                    }
+                                } else if (prevId !== nextId || event === 'USER_UPDATED') {
+                                    applyAuthUser(nextUser);
+                                }
+                            });
+                        }
+                        try {
+                            const { data } = await tvClient.auth.getSession();
+                            const sessUser = (data && data.session && data.session.user) ? data.session.user : null;
+                            await applyAuthUser(sessUser);
+                        } catch (e) { console.warn('session check failed', e); }
+                    } else {
+                        renderLandingAuthUI();
+                    }
+                    tvAuthChecked = true;
+                    tvCheckPromise = null;
+                    return tvUser;
+                })();
+                return tvCheckPromise;
+            }
+
+            window.tvSignOutTo = async (targetUrl = 'index.html') => {
+                window.__tvSigningOut = true;
+                window.tvProfile = null;
+                window.tvUser = null;
+                window.tvAccountsList = [];
+                tvUser = null;
+                tvAuthChecked = false;
+                tvCheckPromise = null;
+                if (window.tvClient && tvClient.auth) {
+                    try { await tvClient.auth.signOut(); } catch (e) {}
+                }
+                if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
+                if (window.tvScope) window.tvScope.handleLogout();
+                renderLandingAuthUI();
+                if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
+                if (targetUrl === 'index.html' && currentView === 'landing') {
+                    location.reload();
+                } else {
+                    location.href = targetUrl;
+                }
+            };
+
             tvCheckAuth().then(u => {
-                if (window.tvClient && !u && currentView === 'journal') location.href = 'auth.html';
+                if (window.tvClient && !u && currentView === 'journal') {
+                    location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal');
+                }
             });
 
             function showJournalUI() {
@@ -580,9 +732,12 @@ if (typeof dashboard === 'undefined') {
             window.tvShowLanding = () => setView('landing');
 
             async function setView(view, push = true) {
-                if (view === 'journal' && window.tvClient) {
-                    const u = await tvCheckAuth();
-                    if (!u) { location.href = 'auth.html'; return; }
+                if (view === 'journal') {
+                    await tvWaitClient();
+                    if (window.tvClient) {
+                        const u = await tvCheckAuth();
+                        if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal'); return; }
+                    }
                 }
                 if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) return;
                 currentView = view;
@@ -600,9 +755,12 @@ if (typeof dashboard === 'undefined') {
             });
 
             const autoStart = new URLSearchParams(location.search).get('autostart') === '1';
-            const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             function finishBootLoader() {
+                if (window.__tvBootWatchdog) {
+                    clearTimeout(window.__tvBootWatchdog);
+                    window.__tvBootWatchdog = null;
+                }
                 if (!loadingScreen || loadingScreen.dataset.tvKilled) return;
                 loadingScreen.dataset.tvKilled = '1';
                 loadingScreen.classList.add('fade-out');
@@ -611,19 +769,26 @@ if (typeof dashboard === 'undefined') {
                 landingPage.style.opacity = '1';
                 landingPage.classList.add('visible');
                 document.body.classList.add('tv-loaded');
+                window.dispatchEvent(new Event('tv-loader-done'));
                 setTimeout(() => { initScrollReveal(); }, 20);
                 setTimeout(() => { loadingScreen.style.display = 'none'; }, 260);
             }
 
             if (location.hash === '#journal' || autoStart) {
+                if (window.__tvBootWatchdog) {
+                    clearTimeout(window.__tvBootWatchdog);
+                    window.__tvBootWatchdog = null;
+                }
                 loadingScreen.style.display = 'none';
                 loadingScreen.dataset.tvKilled = '1';
                 document.body.classList.add('tv-loaded');
+                window.dispatchEvent(new Event('tv-loader-done'));
                 if (location.hash === '#journal') {
                     (async () => {
+                        await tvWaitClient();
                         if (window.tvClient) {
                             const u = await tvCheckAuth();
-                            if (!u) { location.href = 'auth.html'; return; }
+                            if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal'); return; }
                         }
                         currentView = 'journal';
                         showJournalUI();
@@ -636,22 +801,46 @@ if (typeof dashboard === 'undefined') {
                     setTimeout(() => { initScrollReveal(); }, 20);
                 }
             } else {
+                const twBox = document.getElementById('tvTypewriter');
                 const typeTarget = document.getElementById('tvTypeText');
                 const word = 'TRADEVAULT';
-                if (!typeTarget || reducedMotion) {
-                    if (typeTarget) typeTarget.textContent = word;
+                if (!typeTarget) {
                     setTimeout(finishBootLoader, 160);
                 } else {
+                    typeTarget.textContent = '';
+                    if (twBox) twBox.classList.add('is-typing');
                     let idx = 0;
-                    const stepMs = 55;
-                    const timer = setInterval(() => {
-                        idx++;
-                        typeTarget.textContent = word.slice(0, idx);
-                        if (idx >= word.length) {
-                            clearInterval(timer);
-                            setTimeout(finishBootLoader, 240);
+                    const stepMs = 85;
+                    const initialPauseMs = 160;
+                    const holdAfterMs = 320;
+                    let startAt = null;
+                    let lastStepAt = null;
+
+                    const tick = () => {
+                        if (loadingScreen && loadingScreen.dataset.tvKilled) return;
+                        const now = performance.now();
+                        if (startAt === null) {
+                            startAt = now;
+                            requestAnimationFrame(tick);
+                            return;
                         }
-                    }, stepMs);
+                        if (now - startAt < initialPauseMs) {
+                            requestAnimationFrame(tick);
+                            return;
+                        }
+                        if (lastStepAt === null || (now - lastStepAt) >= stepMs) {
+                            idx++;
+                            typeTarget.textContent = word.slice(0, idx);
+                            lastStepAt = now;
+                            if (idx >= word.length) {
+                                if (twBox) twBox.classList.remove('is-typing');
+                                setTimeout(finishBootLoader, holdAfterMs);
+                                return;
+                            }
+                        }
+                        requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
                 }
             }
 
@@ -686,8 +875,23 @@ if (typeof dashboard === 'undefined') {
             if (dropFeatures) dropFeatures.onclick = () => { dropdown.classList.remove('open'); scrollToFeatures(); };
             const dropJournal = document.getElementById('dropJournal');
             if (dropJournal) dropJournal.onclick = () => { dropdown.classList.remove('open'); setView('journal'); };
+            const dropAuth = document.getElementById('dropAuth');
+            if (dropAuth) dropAuth.onclick = () => { dropdown.classList.remove('open'); location.href = 'auth.html'; };
             const dropProfile = document.getElementById('dropProfile');
-            if (dropProfile) dropProfile.onclick = () => { dropdown.classList.remove('open'); location.href = 'profile.html'; };
+            if (dropProfile) dropProfile.onclick = () => {
+                dropdown.classList.remove('open');
+                location.href = tvUser ? 'profile.html' : 'auth.html?next=profile.html';
+            };
+            const dropSwitchAccount = document.getElementById('dropSwitchAccount');
+            if (dropSwitchAccount) dropSwitchAccount.onclick = () => {
+                dropdown.classList.remove('open');
+                window.tvSignOutTo('auth.html');
+            };
+            const dropLogout = document.getElementById('dropLogout');
+            if (dropLogout) dropLogout.onclick = () => {
+                dropdown.classList.remove('open');
+                window.tvSignOutTo('index.html');
+            };
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tvBootApp);
         else tvBootApp();
@@ -703,7 +907,7 @@ if (typeof dashboard === 'undefined') {
 try { initScrollReveal(); } catch (e) {}
 </script>
 <script>
-/* Loading-screen fallback watchdog — safety net after typewriter completes */
+/* Loading-screen fallback watchdog — safety net only if boot script fails */
 (function () {
     var done = false;
     function fade(el) {
@@ -723,7 +927,7 @@ try { initScrollReveal(); } catch (e) {}
         }
         document.body.classList.add('tv-loaded');
     }
-    setTimeout(kill, 1800);
+    window.__tvBootWatchdog = setTimeout(kill, 4500);
 })();
 </script>
 </body>

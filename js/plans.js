@@ -4,7 +4,7 @@
     const FREE_TRADE_LIMIT = 50;
     const PRICE_LABEL = '3 ETB';
     const TELEBIRR_NUMBER = '09XXXXXXXX';
-    const TELEBIRR_NAME = 'Abenezer G.';
+    const TELEBIRR_NAME = 'TradeVault';
     const CONTACT_LINK = 'https://t.me/YOUR_HANDLE';
     const CONTACT_LABEL = 'Telegram';
     const PAY_LINK = '';
@@ -77,21 +77,26 @@
                 const { data: s } = await tvClient.auth.getSession();
                 this.hasSession = !!s.session;
                 if (!s.session) { this.plan = 'free'; return this.paint(); }
-                const { data: p } = await tvClient.from('profiles').select('plan').eq('id', s.session.user.id).single();
+                const { data: p } = await tvClient.from('profiles').select('plan').eq('id', s.session.user.id).maybeSingle();
                 this.plan = (p && p.plan) || 'free';
             } catch (e) { /* keep cached */ }
             localStorage.setItem('tv_plan', this.plan);
             this.paint();
         },
 
-        /* ---------- IDENTITY SYNC: kills the stale "Aman" cache ---------- */
+        /* ---------- IDENTITY SYNC: keeps display name aligned with active session ---------- */
         async syncIdentity() {
-            if (!window.tvClient) return;
+            if (window.__tvSigningOut || !window.tvClient) return;
             try {
                 const { data: s } = await tvClient.auth.getSession();
-                if (!s || !s.session) return;
-                const { data: p } = await tvClient.from('profiles').select('full_name, username').eq('id', s.session.user.id).single();
-                const live = p && (p.username || p.full_name);
+                if (window.__tvSigningOut || !s || !s.session) {
+                    this.paintName('Trader');
+                    return;
+                }
+                const { data: p } = await tvClient.from('profiles').select('full_name, username').eq('id', s.session.user.id).maybeSingle();
+                if (window.__tvSigningOut) return;
+                const emailPrefix = s.session.user.email ? s.session.user.email.split('@')[0] : '';
+                const live = (p && (p.full_name || p.username)) || emailPrefix;
                 if (live) {
                     if (live !== localStorage.getItem('tv_name')) localStorage.setItem('tv_name', live);
                     this.paintName(live);
@@ -107,7 +112,7 @@
             document.addEventListener('click', (e) => {
                 if (e.target.closest('#settings .btn-primary, #saveSettingsBtn')) {
                     setTimeout(() => {
-                        const inp = document.querySelectorAll('#settings input')[0];
+                        const inp = document.getElementById('settingsName');
                         const val = inp && inp.value.trim();
                         if (val) { localStorage.setItem('tv_name', val); this.paintName(val); }
                     }, 700);
@@ -122,7 +127,9 @@
             const id = localStorage.getItem('tv_active_account_id');
             if (!id) return;
             try {
-                const { data: a } = await tvClient.from('trading_accounts').select('name').eq('id', id).single();
+                const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+                if (!uid) return;
+                const { data: a } = await tvClient.from('trading_accounts').select('name').eq('id', id).eq('user_id', uid).maybeSingle();
                 if (a && a.name) document.querySelectorAll('.acc-current, #accCurrentBtn, .account-switcher .acc-label').forEach(el => { if (el) el.textContent = a.name; });
             } catch (e) { /* ignore */ }
         },
@@ -352,6 +359,12 @@
             }
         });
     }
+    window.addEventListener('tv-scope-changed', () => {
+        tvPlan.plan = localStorage.getItem('tv_plan') || 'free';
+        tvPlan.syncIdentity();
+        tvPlan.syncSwitcher();
+        tvPlan.paint();
+    });
     if (document.readyState === 'complete') setTimeout(boot, 400);
     else window.addEventListener('load', () => setTimeout(boot, 400));
     if (typeof dashboard !== 'undefined' && !dashboard.__planHooked) {

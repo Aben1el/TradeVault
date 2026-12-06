@@ -16,6 +16,7 @@ class Goals {
             return;
         }
 
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         grid.innerHTML = goals.map(g => {
             let progress = 0;
             let current = 0;
@@ -23,10 +24,10 @@ class Goals {
 
             if (g.type === 'trades') {
                 current = trades.length;
-                progress = Math.min(100, (current / target) * 100);
+                progress = target > 0 ? Math.min(100, (current / target) * 100) : 0;
             } else if (g.type === 'wins') {
                 current = trades.filter(t => t.profitLoss > 0).length;
-                progress = Math.min(100, (current / target) * 100);
+                progress = target > 0 ? Math.min(100, (current / target) * 100) : 0;
             } else {
                 progress = g.progress || 0;
                 current = Math.round((progress / 100) * target);
@@ -37,14 +38,14 @@ class Goals {
             return `
             <div class="goal-card">
                 <div class="goal-header">
-                    <div class="goal-title">${g.title}</div>
+                    <div class="goal-title">${esc(g.title)}</div>
                     <button class="table-action-btn delete" title="Delete goal" onclick="goals.deleteGoal(${qid})">🗑️</button>
                 </div>
                 <div class="goal-progress">
                     <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
                     <div class="progress-text"><span>${current} / ${target}</span><span>${pct}%</span></div>
                 </div>
-                <div class="goal-meta"><span>Type: ${g.type}</span><span>Deadline: ${g.deadline || 'None'}</span></div>
+                <div class="goal-meta"><span>Type: ${esc(g.type)}</span><span>Deadline: ${esc(g.deadline || 'None')}</span></div>
                 ${g.type === 'custom' ? `<div style="display:flex;gap:.5rem;margin-top:.75rem;">
                     <button type="button" class="btn btn-secondary" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, 1)">+1</button>
                     <button type="button" class="btn btn-text" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, -1)">-1</button>
@@ -54,15 +55,19 @@ class Goals {
     }
 
     async stepGoal(id, delta) {
-        const all = await db.getAllGoals();
-        const g = all.find(x => String(x.id) === String(id));
-        if (!g || !g.target) return;
-        const target = Math.max(1, parseInt(g.target, 10) || 1);
-        const curCount = Math.round(((g.progress || 0) / 100) * target);
-        const nextCount = Math.max(0, Math.min(target, curCount + delta));
-        const nextProgress = Math.round((nextCount / target) * 100);
-        await db.updateGoal({ id: g.id, progress: nextProgress });
-        this.loadGoals();
+        try {
+            const all = await db.getAllGoals();
+            const g = all.find(x => String(x.id) === String(id));
+            if (!g || !g.target) return;
+            const target = Math.max(1, parseInt(g.target, 10) || 1);
+            const curCount = Math.round(((g.progress || 0) / 100) * target);
+            const nextCount = Math.max(0, Math.min(target, curCount + delta));
+            const nextProgress = Math.round((nextCount / target) * 100);
+            await db.updateGoal({ id: g.id, progress: nextProgress });
+            this.loadGoals();
+        } catch (err) {
+            showToast('Could not update goal: ' + (err.message || err), 'error');
+        }
     }
 
     showGoalModal() {
@@ -87,24 +92,39 @@ class Goals {
         overlay.appendChild(modal);
         overlay.classList.add('active');
 
-        document.getElementById('saveGoalBtn').onclick = async () => {
-            const form = document.getElementById('goalForm');
+        const form = document.getElementById('goalForm');
+        const btn = document.getElementById('saveGoalBtn');
+        const submit = async () => {
+            if (btn.disabled) return;
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form).entries());
             data.target = Math.max(1, parseInt(data.target, 10) || 1);
             data.progress = 0;
-            await db.addGoal(data);
-            showToast('Goal added!');
-            app.closeModal();
-            this.loadGoals();
+            btn.disabled = true; btn.textContent = 'Saving…';
+            try {
+                await db.addGoal(data);
+                showToast('Goal added!');
+                app.closeModal();
+                this.loadGoals();
+            } catch (err) {
+                showToast('Could not save goal: ' + (err.message || err), 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save';
+            }
         };
+        btn.onclick = submit;
+        form.onsubmit = (e) => { e.preventDefault(); submit(); };
     }
 
     async deleteGoal(id) {
         if (await confirmDialog('Delete this goal?')) {
-            await db.deleteGoal(id);
-            showToast('Goal deleted');
-            this.loadGoals();
+            try {
+                await db.deleteGoal(id);
+                showToast('Goal deleted');
+                this.loadGoals();
+            } catch (err) {
+                showToast('Could not delete goal: ' + (err.message || err), 'error');
+            }
         }
     }
 }

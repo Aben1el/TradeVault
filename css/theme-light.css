@@ -45,6 +45,7 @@ html[data-theme="light"] .ambient-rays .ray-3 { background: linear-gradient(110d
 html[data-theme="light"] .landing-title { color: #171a21; text-shadow: none; }
 html[data-theme="light"] .landing-desc { color: #596070; }
 html[data-theme="light"] .landing-badge { background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.3); color: #6366f1; }
+html[data-theme="light"] .landing-badge-dot { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.65); }
 html[data-theme="light"] .landing-navbar {
     background: linear-gradient(135deg, rgba(255,255,255,0.62), rgba(210,216,226,0.44));
     border: 1px solid rgba(255,255,255,0.7);
@@ -221,6 +222,18 @@ html[data-theme="light"] .auth-tab { color: #596070; }
 html[data-theme="light"] .auth-tab.active { background: #171a21; color: #fff; }
 html[data-theme="light"] .auth-tabs { background: rgba(20,22,40,0.05); border-color: rgba(20,22,40,0.08); }
 html[data-theme="light"] .auth-brand { color: #171a21; }
+html[data-theme="light"] .tv-brand-mark {
+    background: linear-gradient(135deg, #0b111e 0%, #1e293b 58%, #475569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+html[data-theme="light"] .landing-section .tv-brand-mark {
+    background: linear-gradient(135deg, #0b111e 0%, #1e293b 58%, #475569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
 html[data-theme="light"] .auth-back { color: #8b93a3; }
 html[data-theme="light"] .auth-back:hover { color: #171a21; }
 html[data-theme="light"] .auth-alert.error { background: rgba(239,68,68,0.1); color: #b91c1c; }

@@ -47,6 +47,8 @@
     });
     window.addEventListener('tv-scope-changed', () => {
         window.__tvPlan = null;
+        const oldDow = document.getElementById('dowCard');
+        if (oldDow) oldDow.remove();
         const menu = document.querySelector('.acc-menu');
         if (menu) refreshAccSummary(menu);
     });
@@ -108,7 +110,7 @@
             ['markets', 'strategies', 'entryRules', 'exitRules', 'riskPerTrade', 'maxDailyLoss', 'sessions', 'neverBreak'].forEach(k => plan[k] = ov.querySelector('#pl_' + k).value.trim());
             if (uid && window.tvClient) {
                 const { error } = row
-                    ? await tvClient.from('trading_plans').update({ plan, updated_at: new Date().toISOString() }).eq('id', row.id)
+                    ? await tvClient.from('trading_plans').update({ plan, updated_at: new Date().toISOString() }).eq('id', row.id).eq('user_id', uid)
                     : await tvClient.from('trading_plans').insert({ user_id: uid, plan });
                 if (error) return showToast('Error: ' + error.message, 'error');
             } else {
@@ -133,8 +135,10 @@
         const form = document.getElementById('tradeForm');
         if (!form || form.querySelector('#planPeek')) return;
         const wrap = document.createElement('div'); wrap.id = 'planPeek';
-        wrap.innerHTML = `<button type="button" class="btn btn-text" id="planPeekBtn" style="min-height:auto;padding:.3rem .6rem;">📋 View my trading plan</button><div class="plan-view" id="planView"></div>`;
-        form.prepend(wrap);
+        wrap.style.cssText = 'margin-bottom:.65rem;';
+        wrap.innerHTML = `<button type="button" class="btn btn-text" id="planPeekBtn" style="min-height:auto;padding:.25rem .5rem;font-size:.78rem;">📋 View my trading plan</button><div class="plan-view" id="planView"></div>`;
+        const host = form.querySelector('.tf-top-bar') || form;
+        host.prepend(wrap);
         wrap.querySelector('#planPeekBtn').onclick = async () => {
             const v = wrap.querySelector('#planView');
             if (v.style.display === 'block') { v.style.display = 'none'; return; }
@@ -209,15 +213,29 @@
         const accId = localStorage.getItem('tv_active_account_id');
         if (accId) {
             let a = (window.tvAccountsList || []).find(item => String(item.id) === String(accId)) || null;
-            if (!a && window.tvClient && typeof tvUid === 'function' && await tvUid()) {
-                const res = await tvClient.from('trading_accounts').select('max_daily_loss,type').eq('id', accId).maybeSingle();
+            const u = (typeof tvUid === 'function') ? await tvUid() : null;
+            if (!a && window.tvClient && u) {
+                const res = await tvClient.from('trading_accounts').select('max_daily_loss,type').eq('id', accId).eq('user_id', u).maybeSingle();
                 a = res.data || null;
             }
             if (a && a.type === 'funded' && a.max_daily_loss && tPnl <= -parseFloat(a.max_daily_loss)) return showToast('🛑 Daily loss limit reached — stop trading today.', 'error');
         }
         const goals = (typeof db.getAllGoals === 'function') ? await db.getAllGoals().catch(() => []) : [];
-        const near = (goals || []).find(g => g.target && g.current >= g.target * 0.8 && g.current < g.target);
-        if (near) return showToast(`🎯 Goal "${near.name || 'goal'}" is ${Math.round(near.current / near.target * 100)}% complete!`);
+        const winsCount = trades.filter(t => t.profitLoss > 0).length;
+        const goalCurrent = g => {
+            if (g.type === 'trades') return trades.length;
+            if (g.type === 'wins') return winsCount;
+            if (g.current != null) return g.current;
+            return Math.round(((g.progress || 0) / 100) * (g.target || 0));
+        };
+        const near = (goals || []).find(g => {
+            const cur = goalCurrent(g);
+            return g.target && cur >= g.target * 0.8 && cur < g.target;
+        });
+        if (near) {
+            const cur = goalCurrent(near);
+            return showToast(`🎯 Goal "${near.title || near.name || 'goal'}" is ${Math.round(cur / near.target * 100)}% complete!`);
+        }
         if (new Date().getDay() === 5) {
             const reviews = (typeof db.getAllReviews === 'function') ? await db.getAllReviews().catch(() => []) : [];
             const wk = (reviews || []).filter(r => new Date(r.created_at || r.entryDate || 0) > new Date(Date.now() - 7 * 864e5));
@@ -269,7 +287,10 @@
                     try { await tvClient.auth.signOut(); } catch (e) {}
                 }
                 window.tvProfile = null;
+                window.tvUser = null;
+                window.tvAccountsList = [];
                 if (window.tvScope) window.tvScope.handleLogout();
+                if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
                 close();
                 location.href = 'index.html';
             };

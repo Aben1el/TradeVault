@@ -18,18 +18,35 @@
         footer.insertBefore(btn, footer.firstChild);
     }
 
-    function loadImg(src) {
-        return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-    }
     function rr(x, a, b, w, h, r) {
         if (x.roundRect) { x.beginPath(); x.roundRect(a, b, w, h, r); }
         else { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
     }
 
+    function drawBrandBadge(x, cx, cy) {
+        x.save();
+        x.fillStyle = '#11141a';
+        rr(x, cx, cy, 108, 108, 28);
+        x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.2)';
+        x.lineWidth = 2.5;
+        rr(x, cx, cy, 108, 108, 28);
+        x.stroke();
+        const tg = x.createLinearGradient(cx, cy, cx + 108, cy + 108);
+        tg.addColorStop(0, '#ffffff');
+        tg.addColorStop(1, '#94a3b8');
+        x.fillStyle = tg;
+        x.font = '800 44px Syne, Inter, Arial, sans-serif';
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.fillText('TrV', cx + 54, cy + 56);
+        x.restore();
+    }
+
     async function buildCard(modal) {
         // ---- parse trade from modal ----
         const head = (modal.querySelector('.modal-header h2') || {}).textContent || 'TRADE';
-        const parts = head.split('-').map(s => s.trim());
+        const parts = head.split(/[·\-]/).map(s => s.trim()).filter(Boolean);
         const symbol = parts[0] || 'TRADE';
         const dir = (parts[1] || 'LONG').toUpperCase();
         const cells = {};
@@ -37,13 +54,16 @@
         modal.querySelectorAll('.trade-detail-grid div').forEach(d => {
             const m = d.textContent.match(/^(.+?):\s*(.*)$/);
             if (!m) return;
-            cells[m[1].trim()] = m[2].trim();
-            if (m[1].trim() === 'P/L') {
+            const key = m[1].trim();
+            const val = m[2].trim();
+            cells[key] = val;
+            if (key === 'P&L' || key === 'P/L') {
                 const span = d.querySelector('span');
-                positive = span ? span.classList.contains('text-success') : !m[2].includes('-');
-                pl = m[2].trim();
+                positive = span ? span.classList.contains('text-success') : !val.includes('-');
+                pl = val;
             }
         });
+        const rVal = cells['R Multiple'] || (cells['R'] && cells['R'] !== '—' ? `${cells['R']}R` : '');
         const user = (window.tvProfile && window.tvProfile.username) ||
             (document.getElementById('sidebarUserName') || {}).textContent || 'Trader';
 
@@ -63,13 +83,9 @@
         x.strokeStyle = 'rgba(146,156,176,0.55)'; x.lineWidth = 3;
         rr(x, 28, 28, 1024, 1024, 40); x.stroke();
 
-        try {
-            const logo = await loadImg('Images/logo.png');
-            x.save(); x.beginPath(); x.arc(116, 128, 54, 0, Math.PI * 2); x.clip();
-            x.drawImage(logo, 62, 74, 108, 108); x.restore();
-        } catch (e) {}
-        x.fillStyle = '#ffffff'; x.font = '700 46px Inter, Arial, sans-serif';
-        x.fillText('TradeVault', 196, 146);
+        drawBrandBadge(x, 66, 74);
+        x.fillStyle = '#ffffff'; x.font = '700 44px Inter, Arial, sans-serif';
+        x.fillText('TradeVault', 196, 144);
 
         x.fillStyle = '#8a8a93'; x.font = '500 34px Inter, Arial, sans-serif';
         x.textAlign = 'right'; x.fillText(cells['Date'] || '', 1000, 140); x.textAlign = 'left';
@@ -96,7 +112,7 @@
         x.restore();
 
         x.fillStyle = '#8a8a93'; x.font = '500 36px Inter, Arial, sans-serif';
-        x.fillText(`${cells['R Multiple'] ? cells['R Multiple'] + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`, 80, 900);
+        x.fillText(`${rVal ? rVal + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' && cells['Strategy'] !== '—' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`, 80, 900);
 
         x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2;
         x.beginPath(); x.moveTo(80, 960); x.lineTo(1000, 960); x.stroke();
@@ -109,7 +125,7 @@
             const url = URL.createObjectURL(b);
             const a = document.createElement('a');
             a.href = url;
-            a.download = ('TradeVault-' + symbol + '-' + pl).replace(/[^a-z0-9\-_.$]/gi, '') + '.png';
+            a.download = ('TradeVault-' + symbol + '-' + (pl || 'trade')).replace(/[^a-z0-9\-_.$]/gi, '') + '.png';
             a.click();
             URL.revokeObjectURL(url);
             if (typeof showToast !== 'undefined') showToast('Share card downloaded! 📤');

@@ -83,14 +83,16 @@
     }
 
     // ================= WEEK IN REVIEW =================
+    let weekSeq = 0;
     async function weekReview() {
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
         if (!dash || typeof db === 'undefined') return;
         if (!(main && main.style.display === 'block')) return;
-        const prevCard = document.getElementById('weekCard');
-        if (prevCard) prevCard.remove();
+        const seq = ++weekSeq;
         const trades = await db.getAllTrades();
+        if (seq !== weekSeq) return;
+        document.querySelectorAll('#weekCard').forEach(el => el.remove());
         if (!trades.length) return;
 
         const sow = new Date(); sow.setDate(sow.getDate() - ((sow.getDay() + 6) % 7)); sow.setHours(0, 0, 0, 0);

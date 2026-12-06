@@ -155,32 +155,53 @@ body {
 #loading-screen.fade-out { opacity: 0; transform: scale(1.015); pointer-events: none; }
 .loader-content { display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
 .tv-typewriter {
-    display: inline-flex;
-    align-items: center;
+    position: relative;
+    display: inline-block;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 300;
     font-size: clamp(1.5rem, 5vw, 2.75rem);
-    letter-spacing: 0.36em;
-    padding-left: 0.36em;
-    color: #D9E0E7;
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+    color: #E6ECF2;
     text-transform: uppercase;
     white-space: nowrap;
     user-select: none;
+    line-height: 1.2;
+}
+.tv-tw-ghost {
+    visibility: hidden;
+    display: inline-block;
+}
+.tv-tw-live {
+    position: absolute;
+    left: 0.34em;
+    top: 0;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
 }
 .tv-type-caret {
     display: inline-block;
-    width: 2px;
+    width: 2.5px;
     height: 1.05em;
-    margin-left: 0.06em;
-    background: #D9E0E7;
-    animation: tvTypeCaret 0.55s step-end infinite;
+    margin-left: 0.04em;
+    background: #E6ECF2;
+    border-radius: 1px;
+    box-shadow: 0 0 10px rgba(217, 224, 231, 0.45);
+    animation: tvTypeCaret 0.48s step-end infinite;
+}
+.tv-typewriter.is-typing .tv-type-caret {
+    animation: none;
+    opacity: 1;
 }
 @keyframes tvTypeCaret {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .tv-type-caret { animation: none; }
+    #loading-screen { transition: opacity 0.2s ease; }
+    #loading-screen.fade-out { transform: none; }
 }
 
 /* ============ BACK BUTTON ============ */
@@ -234,10 +255,35 @@ body {
     color: white; cursor: pointer; transition: all 0.2s ease;
 }
 .nav-btn-menu:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.08) rotate(90deg); }
+.nav-btn-ghost {
+    padding: 0.5rem 0.95rem;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e6ecf2;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+.nav-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+}
+html[data-theme="light"] .nav-btn-ghost {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(20, 22, 40, 0.14);
+    color: #171a21;
+}
+html[data-theme="light"] .nav-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.82);
+}
 
 .navbar-menu-dropdown {
     position: fixed; top: 4.75rem; right: 1rem; z-index: 150;
-    display: none; flex-direction: column; min-width: 180px;
+    display: none; flex-direction: column; min-width: 196px;
     background: rgba(15, 15, 15, 0.85);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -246,12 +292,26 @@ body {
     animation: dropIn 0.25s var(--ease-smooth);
 }
 .navbar-menu-dropdown.open { display: flex; }
+.dropdown-user-meta {
+    padding: 0.45rem 0.85rem 0.55rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .dropdown-item {
     padding: 0.75rem 1rem; background: transparent; border: none; border-radius: 10px;
     color: var(--text-secondary); font-size: 0.875rem; font-weight: 500;
     text-align: left; cursor: pointer; font-family: inherit; transition: all 0.15s ease;
 }
 .dropdown-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; padding-left: 1.25rem; }
+.dropdown-item.danger { color: #f87171; }
+.dropdown-item.danger:hover { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
+html[data-theme="light"] .dropdown-user-meta { border-bottom-color: rgba(20, 22, 40, 0.08); color: #596070; }
+html[data-theme="light"] .dropdown-item.danger { color: #b91c1c; }
 @keyframes dropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ============ LANDING — CLEAN & AESTHETIC ============ */
@@ -295,12 +355,38 @@ body {
 .hero-content { max-width: 560px; }
 
 .landing-badge {
-    display: inline-block; padding: 0.5rem 1.125rem;
+    display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.5rem 1.125rem;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 100px; color: #b8b8c0;
     font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em;
     margin-bottom: 2rem;
+}
+.landing-badge-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    animation: landingDotBlink 1.6s ease-in-out infinite;
+}
+.landing-badge-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    animation: landingDotPulse 1.6s ease-out infinite;
+}
+@keyframes landingDotBlink {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 9px rgba(52, 211, 153, 0.9); }
+    50% { opacity: 0.28; transform: scale(0.84); box-shadow: 0 0 2px rgba(52, 211, 153, 0.3); }
+}
+@keyframes landingDotPulse {
+    0% { transform: scale(0.85); opacity: 0.75; }
+    100% { transform: scale(2.1); opacity: 0; }
 }
 .landing-title {
     font-size: 4.5rem; font-weight: 800; line-height: 1.05; margin-bottom: 1.5rem;
@@ -1351,6 +1437,13 @@ body.tv-app-active #tvNavbar {
     font-weight: 700;
     font-size: 0.78rem;
     flex-shrink: 0;
+    overflow: hidden;
+}
+.tv-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 .tv-avatar-lg {
     width: 36px;
@@ -1835,5 +1928,39 @@ html[data-theme="light"] .tv-acc-del:hover {
 html[data-theme="light"] .tv-mobile-accounts {
     border-bottom-color: rgba(15, 23, 42, 0.10);
 }
+
+/* ============ TrV DISPLAY BRAND MARK ============ */
+.tv-brand-mark {
+    font-family: 'Syne', 'Inter', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: baseline;
+    user-select: none;
+    background: linear-gradient(135deg, #ffffff 0%, #d4dde6 55%, #8b96a3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 1px 10px rgba(255, 255, 255, 0.14));
+}
+.navbar-logo .tv-brand-mark { font-size: 1.48rem; }
+.tv-logo .tv-brand-mark { font-size: 1.32rem; }
+.footer-logo .tv-brand-mark { font-size: 1.75rem; }
+.sidebar .tv-brand-mark { font-size: 1.45rem; }
+html[data-theme="light"] .tv-brand-mark {
+    background: linear-gradient(135deg, #0b111e 0%, #1e293b 58%, #475569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: none;
+}
+html[data-theme="light"] .landing-section .tv-brand-mark {
+    background: linear-gradient(135deg, #ffffff 0%, #d4dde6 55%, #8b96a3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
 
 

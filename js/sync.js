@@ -26,12 +26,13 @@
     }
 
     async function autoImport() {
-        if (!window.tvClient) return 0;
+        if (!window.tvClient) return { signedIn: false, count: 0 };
         const { data: s } = await tvClient.auth.getSession();
-        if (!s.session) return 0;
-        if (!localStorage.getItem('tv_active_account_id')) return 0;
-        const { data } = await tvClient.from('broker_trades').select('*').eq('imported', false);
-        if (!data || !data.length) return 0;
+        if (!s || !s.session) return { signedIn: false, count: 0 };
+        const uid = s.session.user.id;
+        if (!localStorage.getItem('tv_active_account_id')) return { signedIn: true, count: 0 };
+        const { data } = await tvClient.from('broker_trades').select('*').eq('user_id', uid).eq('imported', false);
+        if (!data || !data.length) return { signedIn: true, count: 0 };
         let n = 0;
         for (const r of data) {
             await db.addTrade({
@@ -39,26 +40,28 @@
                 entryDate: r.closed_at ? new Date(r.closed_at * 1000).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                 entryPrice: 0, exitPrice: 0, strategy: 'Broker Sync', notes: 'Auto-synced from broker', tags: 'SYNC'
             });
-            await tvClient.from('broker_trades').update({ imported: true }).eq('id', r.id);
+            await tvClient.from('broker_trades').update({ imported: true }).eq('id', r.id).eq('user_id', uid);
             n++;
         }
-        return n;
+        return { signedIn: true, count: n };
     }
 
     async function tick() {
         await wait();
         if (!window.tvClient) { setPill(false, 'Sync off'); return; }
         try {
-            const n = await autoImport();
+            const res = await autoImport();
+            if (!res.signedIn) { setPill(false, 'Sync off'); return; }
             setPill(true, 'Live sync on');
-            if (n > 0) {
-                showToast(`🔄 ${n} trade${n > 1 ? 's' : ''} synced from your broker!`);
+            if (res.count > 0) {
+                showToast(`🔄 ${res.count} trade${res.count > 1 ? 's' : ''} synced from your broker!`);
                 if (typeof app !== 'undefined') app.init();
             }
         } catch (e) { setPill(false, 'Sync off'); }
     }
 
     function boot() { tick(); setInterval(tick, 30000); }
+    window.addEventListener('tv-scope-changed', () => tick());
     if (document.readyState === 'complete') setTimeout(boot, 400);
     else window.addEventListener('load', () => setTimeout(boot, 400));
 })();

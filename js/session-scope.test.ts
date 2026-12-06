@@ -160,3 +160,43 @@ test('restores all user keys even when storage.key() order shifts on setItem (re
     assert.ok(reshufflingStorage.getItem('tv_local_accounts')?.includes('Apex'));
     assert.ok(reshufflingStorage.getItem('tv_local_store')?.includes('t1'));
 });
+
+test('logout and prepareFreshAuth clear ephemeral session-only markers so next person gets clean login', () => {
+    const storage = createMemoryStorage();
+    const doc = createFakeDoc();
+    const scope = scopeMod.createScopeManager(storage, doc);
+    scope.ensureCleanBoot();
+
+    scope.syncUser('user-a');
+    storage.setItem('tv_session_only', '1');
+    storage.setItem('tv_theme', 'light');
+    scope.handleLogout();
+    assert.equal(storage.getItem('tv_session_only'), null);
+    assert.equal(scope.getScopeUid(), 'anon');
+
+    scope.syncUser('user-b');
+    storage.setItem('tv_session_only', '1');
+    scope.prepareFreshAuth();
+    assert.equal(storage.getItem('tv_session_only'), null);
+    assert.equal(scope.getScopeUid(), 'anon');
+});
+
+test('per-account equity high watermarks (tv_eq_high_*) isolate cleanly between users', () => {
+    const storage = createMemoryStorage();
+    const doc = createFakeDoc();
+    const scope = scopeMod.createScopeManager(storage, doc);
+    scope.ensureCleanBoot();
+
+    scope.syncUser('user-a');
+    storage.setItem('tv_eq_high_acc-1', '12500');
+
+    scope.syncUser('user-b');
+    assert.equal(storage.getItem('tv_eq_high_acc-1'), null);
+
+    scope.syncUser('user-a');
+    assert.equal(storage.getItem('tv_eq_high_acc-1'), '12500');
+
+    scope.handleLogout();
+    assert.equal(storage.getItem('tv_eq_high_acc-1'), null);
+});
+

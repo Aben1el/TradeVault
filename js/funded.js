@@ -12,11 +12,14 @@
         return (window.tvAccountsList || []).find(a => String(a.id) === String(id)) || null;
     }
 
+    let fundedSeq = 0;
     async function renderFunded() {
         const dash = document.getElementById('dashboard');
         if (!dash || typeof db === 'undefined') return;
-        let panel = document.getElementById('fundedPanel');
+        const seq = ++fundedSeq;
         const acc = await activeAccount();
+        if (seq !== fundedSeq) return;
+        let panel = document.getElementById('fundedPanel');
 
         if (!acc || acc.type !== 'funded') {
             if (panel) panel.innerHTML = '';
@@ -29,6 +32,7 @@
         }
 
         const trades = await db.getAllTrades();
+        if (seq !== fundedSeq) return;
 
         const net = trades.reduce((s, t) => s + (t.profitLoss || 0), 0);
         const balance = (acc.starting_balance || 0) + net;

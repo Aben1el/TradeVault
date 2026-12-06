@@ -68,9 +68,8 @@
         nav.setAttribute('aria-label', 'Journal navigation');
         nav.innerHTML = `
             <div class="tv-nav-left">
-                <button type="button" class="tv-logo" id="tvLogoHomeBtn" title="Back to Home">
-                    <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
-                    <span class="tv-logo-text">TradeVault</span>
+                <button type="button" class="tv-logo" id="tvLogoHomeBtn" title="Back to Home" aria-label="TradeVault">
+                    <span class="tv-brand-mark">TrV</span>
                 </button>
                 <div class="tv-nav-divider"></div>
                 <div class="tv-nav-links">
@@ -140,7 +139,7 @@
                         <button type="button" class="tv-dropdown-item" id="tvProfileAddAccBtn">
                             <span class="tv-dropdown-icon">+</span><span>Add Trading Account</span>
                         </button>
-                        <a class="tv-dropdown-item" href="profile.html">
+                        <a class="tv-dropdown-item" href="profile.html" id="tvProfileLink">
                             <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Profile</span>
                         </a>
                         <button type="button" class="tv-dropdown-item" data-go="settings">
@@ -149,7 +148,13 @@
                         <button type="button" class="tv-dropdown-item" id="tvHomeLink">
                             <span class="tv-dropdown-icon">${ICONS.home}</span><span>Back to Home</span>
                         </button>
+                        <a class="tv-dropdown-item" href="auth.html" id="tvSignInLink" style="display:none;">
+                            <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Sign In / Create Account</span>
+                        </a>
                         <div class="tv-menu-divider" id="tvLogoutDivider" style="display:none;"></div>
+                        <button type="button" class="tv-dropdown-item" id="tvSwitchAccLink" style="display:none;">
+                            <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Switch Account</span>
+                        </button>
                         <button type="button" class="tv-dropdown-item tv-danger" id="tvLogoutLink" style="display:none;">
                             <span class="tv-dropdown-icon">${ICONS.logout}</span><span>Log Out</span>
                         </button>
@@ -246,19 +251,42 @@
             }
         });
 
+        function signOutAndGo(target) {
+            closeAllDropdowns();
+            closeMobileMenu();
+            if (typeof window.tvSignOutTo === 'function') {
+                window.tvSignOutTo(target);
+                return;
+            }
+            window.__tvSigningOut = true;
+            window.tvProfile = null;
+            window.tvUser = null;
+            if (window.tvClient && tvClient.auth) {
+                tvClient.auth.signOut().finally(() => {
+                    if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
+                    if (window.tvScope) window.tvScope.handleLogout();
+                    location.href = target;
+                });
+            } else {
+                if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
+                if (window.tvScope) window.tvScope.handleLogout();
+                location.href = target;
+            }
+        }
+
+        // Switch Account
+        const switchLink = document.getElementById('tvSwitchAccLink');
+        if (switchLink) {
+            switchLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                signOutAndGo('auth.html');
+            });
+        }
+
         // Logout (shown only if signed in)
         document.getElementById('tvLogoutLink').addEventListener('click', (e) => {
             e.preventDefault();
-            closeAllDropdowns();
-            if (window.tvScope) window.tvScope.handleLogout();
-            window.tvProfile = null;
-            if (window.tvClient && tvClient.auth) {
-                tvClient.auth.signOut().finally(() => {
-                    location.href = 'index.html';
-                });
-            } else {
-                location.href = 'index.html';
-            }
+            signOutAndGo('index.html');
         });
 
         // Mobile toggle
@@ -351,27 +379,74 @@
         }
     }
 
+    function renderAvatarNode(el, avatarUrl, initial) {
+        if (!el) return;
+        const safeUrl = (typeof tvSafeAvatarUrl === 'function') ? tvSafeAvatarUrl(avatarUrl) : '';
+        if (safeUrl) {
+            const existingImg = el.querySelector('img');
+            if (existingImg && existingImg.getAttribute('src') === safeUrl) return;
+            el.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = safeUrl;
+            img.alt = 'avatar';
+            img.onerror = () => { el.textContent = initial; };
+            el.appendChild(img);
+        } else {
+            if (el.querySelector('img') || el.textContent !== initial) {
+                el.textContent = initial;
+            }
+        }
+    }
+
     function syncProfileInfo() {
         const prof = window.tvProfile;
-        const name = (prof && (prof.username || prof.full_name || prof.name)) || localStorage.getItem('tv_name') || 'Trader';
-        const initial = name.charAt(0).toUpperCase();
+        const user = window.tvUser;
+        const hasAuth = !!(window.tvClient && (user || prof));
+        const name = hasAuth
+            ? ((prof && (prof.full_name || prof.username || prof.name))
+                || (user && user.email ? user.email.split('@')[0] : '')
+                || localStorage.getItem('tv_name')
+                || 'Trader')
+            : 'Trader';
+        const initial = (name.charAt(0) || 'T').toUpperCase();
+        const planText = hasAuth
+            ? ((prof && prof.username ? '@' + prof.username : (user && user.email ? user.email : 'Signed in')))
+            : 'Trading Journal';
 
         ['tvNavName', 'tvProfileName'].forEach(id => {
             const el = document.getElementById(id);
             if (el && el.textContent !== name) el.textContent = name;
         });
+        const planEl = document.getElementById('tvProfilePlan');
+        if (planEl && planEl.textContent !== planText) planEl.textContent = planText;
+
         ['tvNavAvatar', 'tvProfileAvatar'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el && el.textContent !== initial) el.textContent = initial;
+            renderAvatarNode(document.getElementById(id), hasAuth && prof ? prof.avatar_url : '', initial);
         });
 
-        const hasAuth = !!(window.tvClient && window.tvProfile);
-        const nextDisplay = hasAuth ? '' : 'none';
+        const authDisplay = hasAuth ? '' : 'none';
+        const guestDisplay = hasAuth ? 'none' : '';
         const ld = document.getElementById('tvLogoutDivider');
         const ll = document.getElementById('tvLogoutLink');
-        if (ld && ld.style.display !== nextDisplay) ld.style.display = nextDisplay;
-        if (ll && ll.style.display !== nextDisplay) ll.style.display = nextDisplay;
+        const sa = document.getElementById('tvSwitchAccLink');
+        const si = document.getElementById('tvSignInLink');
+        const pl = document.getElementById('tvProfileLink');
+        if (ld && ld.style.display !== authDisplay) ld.style.display = authDisplay;
+        if (ll && ll.style.display !== authDisplay) ll.style.display = authDisplay;
+        if (sa && sa.style.display !== authDisplay) sa.style.display = authDisplay;
+        if (si && si.style.display !== guestDisplay) si.style.display = guestDisplay;
+        if (pl) pl.href = hasAuth ? 'profile.html' : 'auth.html?next=profile.html';
+
+        const mSwitch = document.getElementById('tvMobileSwitchBtn');
+        const mLogout = document.getElementById('tvMobileLogoutBtn');
+        const mSignIn = document.getElementById('tvMobileSignInBtn');
+        const mProf = document.getElementById('tvMobileProfileLink');
+        if (mSwitch) mSwitch.style.display = authDisplay;
+        if (mLogout) mLogout.style.display = authDisplay;
+        if (mSignIn) mSignIn.style.display = guestDisplay;
+        if (mProf) mProf.href = hasAuth ? 'profile.html' : 'auth.html?next=profile.html';
     }
+    window.tvSyncNavbar = syncProfileInfo;
 
     function updateThemeIcon() {
         const current = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -390,9 +465,8 @@
         menu.id = 'tvMobileMenu';
         menu.innerHTML = `
             <div class="tv-mobile-header">
-                <button type="button" class="tv-logo" id="tvMobileLogoHomeBtn" title="Back to Home">
-                    <img src="Images/logo.png" alt="TradeVault" class="tv-logo-img">
-                    <span>TradeVault</span>
+                <button type="button" class="tv-logo" id="tvMobileLogoHomeBtn" title="Back to Home" aria-label="TradeVault">
+                    <span class="tv-brand-mark">TrV</span>
                 </button>
                 <button type="button" class="tv-mobile-close" aria-label="Close">✕</button>
             </div>
@@ -412,11 +486,20 @@
                 `).join('')}
             </div>
             <div class="tv-mobile-footer">
-                <a class="tv-mobile-link" href="profile.html">
+                <a class="tv-mobile-link" href="profile.html" id="tvMobileProfileLink">
                     <span class="tv-nav-icon">${ICONS.profile}</span><span>Profile</span>
                 </a>
+                <a class="tv-mobile-link" href="auth.html" id="tvMobileSignInBtn" style="display:none;">
+                    <span class="tv-nav-icon">${ICONS.profile}</span><span>Sign In / Create Account</span>
+                </a>
+                <button type="button" class="tv-mobile-link" id="tvMobileSwitchBtn" style="display:none;">
+                    <span class="tv-nav-icon">${ICONS.profile}</span><span>Switch Account</span>
+                </button>
                 <button type="button" class="tv-mobile-link" id="tvMobileHomeBtn">
                     <span class="tv-nav-icon">${ICONS.home}</span><span>Back to Home</span>
+                </button>
+                <button type="button" class="tv-mobile-link tv-danger" id="tvMobileLogoutBtn" style="display:none;">
+                    <span class="tv-nav-icon">${ICONS.logout}</span><span>Log Out</span>
                 </button>
                 <button type="button" class="tv-mobile-theme-btn" id="tvThemeBtnMobile">
                     <span id="tvThemeIconMobile">${ICONS.moon}</span><span>Switch Theme</span>
@@ -450,11 +533,22 @@
             closeMobileMenu();
             if (typeof window.tvShowLanding === 'function') window.tvShowLanding();
         });
+        menu.querySelector('#tvMobileSwitchBtn').addEventListener('click', () => {
+            closeMobileMenu();
+            if (typeof window.tvSignOutTo === 'function') window.tvSignOutTo('auth.html');
+            else location.href = 'auth.html';
+        });
+        menu.querySelector('#tvMobileLogoutBtn').addEventListener('click', () => {
+            closeMobileMenu();
+            if (typeof window.tvSignOutTo === 'function') window.tvSignOutTo('index.html');
+            else location.href = 'index.html';
+        });
         menu.querySelector('#tvThemeBtnMobile').addEventListener('click', () => {
             document.getElementById('tvThemeBtn').click();
         });
         updateActiveState();
         updateThemeIcon();
+        syncProfileInfo();
         if (typeof window.tvRenderAccountUI === 'function') window.tvRenderAccountUI();
         setTimeout(() => menu.classList.add('open'), 10);
     }

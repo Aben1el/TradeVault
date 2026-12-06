@@ -18,6 +18,7 @@ class Strategies {
             wrap.innerHTML = `<div class="empty-state"><h3>No strategy data yet</h3><p>Assign strategies to your trades to compare their performance here.</p></div>`;
             return;
         }
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         rows.sort((a, b) => b[1].pl - a[1].pl);
         wrap.innerHTML = `
             <table class="trades-table">
@@ -25,7 +26,7 @@ class Strategies {
                 <tbody>
                     ${rows.map(([name, s]) => `
                         <tr style="cursor:default;">
-                            <td><strong>${name}</strong></td>
+                            <td><strong>${esc(name)}</strong></td>
                             <td>${s.trades}</td>
                             <td>${formatPercentage(s.winRate)}</td>
                             <td class="${s.pl >= 0 ? 'text-success' : 'text-danger'}"><strong>${formatCurrency(s.pl)}</strong></td>
@@ -41,6 +42,7 @@ class Strategies {
     renderCards(strategies, stats) {
         const grid = document.getElementById('strategiesGrid');
         if (!grid) return;
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         if (strategies.length === 0) {
             grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
                 <h3>No strategies yet</h3>
@@ -54,14 +56,14 @@ class Strategies {
             return `
             <div class="strategy-card">
                 <div class="strategy-header">
-                    <div class="strategy-name">${s.name}</div>
+                    <div class="strategy-name">${esc(s.name)}</div>
                     <button class="table-action-btn delete" onclick="strategies.deleteStrategy('${String(s.id).replace(/'/g, "\\'")}')">🗑️</button>
                 </div>
                 <div class="strategy-stats">
                     <div class="strategy-stat"><div class="strategy-stat-label">Trades</div><div class="strategy-stat-value">${st.trades}</div></div>
                     <div class="strategy-stat"><div class="strategy-stat-label">Win Rate</div><div class="strategy-stat-value">${formatPercentage(st.winRate)}</div></div>
                     <div class="strategy-stat"><div class="strategy-stat-label">Net P/L</div><div class="strategy-stat-value ${st.pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(st.pl)}</div></div>
-                    <div class="strategy-stat"><div class="strategy-stat-label">Description</div><div class="strategy-stat-value" style="font-size:0.8rem; color:var(--text-secondary);">${s.description || 'No description'}</div></div>
+                    <div class="strategy-stat"><div class="strategy-stat-label">Description</div><div class="strategy-stat-value" style="font-size:0.8rem; color:var(--text-secondary);">${esc(s.description) || 'No description'}</div></div>
                 </div>
             </div>`;
         }).join('');
@@ -86,22 +88,37 @@ class Strategies {
         overlay.appendChild(modal);
         overlay.classList.add('active');
 
-        document.getElementById('saveStrategyBtn').onclick = async () => {
-            const form = document.getElementById('strategyForm');
+        const form = document.getElementById('strategyForm');
+        const btn = document.getElementById('saveStrategyBtn');
+        const submit = async () => {
+            if (btn.disabled) return;
             if (!form.checkValidity()) { form.reportValidity(); return; }
             const data = Object.fromEntries(new FormData(form).entries());
-            await db.addStrategy(data);
-            showToast('Strategy added!');
-            app.closeModal();
-            this.loadStrategies();
+            btn.disabled = true; btn.textContent = 'Saving…';
+            try {
+                await db.addStrategy(data);
+                showToast('Strategy added!');
+                app.closeModal();
+                this.loadStrategies();
+            } catch (err) {
+                showToast('Could not save strategy: ' + (err.message || err), 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save';
+            }
         };
+        btn.onclick = submit;
+        form.onsubmit = (e) => { e.preventDefault(); submit(); };
     }
 
     async deleteStrategy(id) {
         if (await confirmDialog('Delete this strategy?')) {
-            await db.deleteStrategy(id);
-            showToast('Strategy deleted');
-            this.loadStrategies();
+            try {
+                await db.deleteStrategy(id);
+                showToast('Strategy deleted');
+                this.loadStrategies();
+            } catch (err) {
+                showToast('Could not delete strategy: ' + (err.message || err), 'error');
+            }
         }
     }
 }
