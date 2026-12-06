@@ -181,9 +181,10 @@ class Database {
         }
         const scopeAcc = acc || 'default';
         const store = _getLocalStore();
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         return store.trades
             .filter(t => String(t.account_id || 'default') === String(scopeAcc))
-            .sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+            .sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
     }
     async getTrade(id) {
         const uid = await tvUid();
@@ -328,17 +329,19 @@ class Database {
         }
         const scopeAcc = acc || 'default';
         const store = _getLocalStore();
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         return store.reviews
             .filter(r => String(r.account_id || 'default') === String(scopeAcc))
-            .sort((a, b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0));
+            .sort((a, b) => parseDate(b.createdAt || b.date || 0) - parseDate(a.createdAt || a.date || 0));
     }
     async addReview(review) {
         const uid = await tvUid(); const acc = await this.ensureActiveAccount();
+        const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => new Date(d).toISOString().split('T')[0]);
         if (uid && window.tvClient) {
             const { type, date } = review;
             const content = Object.assign({}, review);
             delete content.id; delete content.type; delete content.date; delete content.createdAt;
-            const { error } = await tvClient.from('reviews').insert({ user_id: uid, account_id: acc, type, date: date || new Date().toISOString().split('T')[0], content });
+            const { error } = await tvClient.from('reviews').insert({ user_id: uid, account_id: acc, type, date: date || dateKey(new Date()), content });
             if (error) throw error;
             return;
         }
@@ -346,7 +349,7 @@ class Database {
         store.reviews.unshift(Object.assign({}, review, {
             id: _nextId(),
             account_id: acc || 'default',
-            date: review.date || new Date().toISOString().split('T')[0],
+            date: review.date || dateKey(new Date()),
             createdAt: new Date().toISOString()
         }));
         _saveLocalStore(store);

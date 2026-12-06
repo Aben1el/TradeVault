@@ -71,6 +71,8 @@ class Strategies {
 
     showStrategyModal() {
         const overlay = document.getElementById('modalOverlay');
+        if (!overlay || overlay.classList.contains('active')) return;
+        overlay.innerHTML = '';
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `

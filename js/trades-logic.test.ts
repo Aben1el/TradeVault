@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import tradesLogic from './trades-logic.js';
 
-const { computeTradeMetrics, computeTradeGrade, extractUnsupportedColumn } = tradesLogic;
+const { computeTradeMetrics, computeTradeGrade, extractUnsupportedColumn, parseLocalDate, getLocalDateKey } = tradesLogic;
 
 test('computeTradeMetrics computes Long risk, reward, R:R, risk%, auto P&L, and R multiple', () => {
     const res = computeTradeMetrics({
@@ -80,4 +80,20 @@ test('extractUnsupportedColumn handles PostgREST PGRST204 and Postgres 42703 mes
         'tradeGrade'
     );
     assert.equal(extractUnsupportedColumn({ message: 'duplicate key value violates unique constraint' }), null);
+});
+
+test('parseLocalDate and getLocalDateKey avoid UTC-midnight off-by-one-day shifts', () => {
+    const d = parseLocalDate('2026-12-06');
+    assert.equal(d.getFullYear(), 2026);
+    assert.equal(d.getMonth(), 11);
+    assert.equal(d.getDate(), 6);
+
+    const midnightIso = parseLocalDate('2026-12-06T00:00:00.000Z');
+    assert.equal(midnightIso.getFullYear(), 2026);
+    assert.equal(midnightIso.getMonth(), 11);
+    assert.equal(midnightIso.getDate(), 6);
+
+    assert.equal(getLocalDateKey('2026-12-06'), '2026-12-06');
+    assert.equal(getLocalDateKey(new Date(2026, 11, 6, 23, 45)), '2026-12-06');
+    assert.equal(Number.isNaN(parseLocalDate('').getTime()), true);
 });

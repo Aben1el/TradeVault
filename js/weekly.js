@@ -6,9 +6,11 @@
 
     function generateReview() {
         if (typeof db === 'undefined') return;
-        const cutoff = new Date(Date.now() - 7 * 86400000);
+        const now = new Date();
+        const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         db.getAllTrades().then(trades => {
-            const weekTrades = trades.filter(t => new Date(t.entryDate) >= cutoff);
+            const weekTrades = trades.filter(t => parseDate(t.entryDate) >= cutoff);
             if (weekTrades.length === 0) return showToast('No trades recorded in the last 7 days.', 'warning');
 
             const wins = weekTrades.filter(t => t.profitLoss > 0);
@@ -46,11 +48,12 @@
     function showReviewModal(text) {
         const ov = document.getElementById('modalOverlay');
         if (!ov) return;
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         ov.innerHTML = `
             <div class="modal" style="max-width: 620px;">
                 <div class="modal-header"><h2>Weekly Auto-Review</h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
                 <div class="modal-body">
-                    <div style="white-space:pre-wrap;font-size:.88rem;line-height:1.7;color:var(--text-secondary);" id="reviewText">${text}</div>
+                    <div style="white-space:pre-wrap;font-size:.88rem;line-height:1.7;color:var(--text-secondary);" id="reviewText">${esc(text)}</div>
                     <div style="margin-top:1rem;border-top:1px solid var(--border-color);padding-top:.8rem;">
                         <h5 style="margin-bottom:.5rem;">Saved Reviews</h5>
                         <div id="wkHistory" style="max-height:140px;overflow-y:auto;font-size:.8rem;color:var(--text-secondary);"></div>
@@ -80,9 +83,10 @@
         const el = document.getElementById('wkHistory');
         if (!el) return;
         const arr = JSON.parse(localStorage.getItem(getKey()) || '[]');
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         el.innerHTML = arr.length ? arr.map((r, i) =>
             `<div class="wk-hist-item" data-wk-idx="${i}" style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:rgba(217,224,231,.04);">
-                📝 ${new Date(r.ts).toLocaleDateString()} — ${r.text.split('\n')[2] || 'Weekly review'}
+                📝 ${esc(new Date(r.ts).toLocaleDateString())} — ${esc(r.text.split('\n')[2] || 'Weekly review')}
             </div>`).join('') : '<div style="color:var(--text-tertiary);">No saved reviews yet.</div>';
         el.querySelectorAll('.wk-hist-item').forEach(item => {
             item.addEventListener('click', () => {

@@ -32,7 +32,7 @@ function initCalculators() {
     // Position Size
     const calcPositionBtn = document.getElementById('calculatePositionBtn');
     if (calcPositionBtn) {
-        calcPositionBtn.addEventListener('click', () => {
+        calcPositionBtn.onclick = () => {
             const result = calculatePositionSize(
                 parseFloat(document.getElementById('calcBalance').value),
                 parseFloat(document.getElementById('calcRiskPercent').value),
@@ -52,13 +52,13 @@ function initCalculators() {
                 resultDiv.innerHTML = '<p class="text-danger">Invalid inputs. Please check your values.</p>';
                 resultDiv.classList.add('active');
             }
-        });
+        };
     }
 
     // Risk / Reward
     const calcRRBtn = document.getElementById('calculateRRBtn');
     if (calcRRBtn) {
-        calcRRBtn.addEventListener('click', () => {
+        calcRRBtn.onclick = () => {
             const result = calculateRiskReward(
                 parseFloat(document.getElementById('rrEntry').value),
                 parseFloat(document.getElementById('rrStopLoss').value),
@@ -76,13 +76,13 @@ function initCalculators() {
                 resultDiv.innerHTML = '<p class="text-danger">Invalid inputs. Please check your values.</p>';
                 resultDiv.classList.add('active');
             }
-        });
+        };
     }
 
     // Risk Calculator
     const calcRiskBtn = document.getElementById('calculateRiskBtn');
     if (calcRiskBtn) {
-        calcRiskBtn.addEventListener('click', () => {
+        calcRiskBtn.onclick = () => {
             const result = calculateTradeRisk(
                 parseFloat(document.getElementById('riskBalance').value),
                 parseFloat(document.getElementById('riskEntry').value),
@@ -104,6 +104,6 @@ function initCalculators() {
                 resultDiv.innerHTML = '<p class="text-danger">Invalid inputs. Please check your values.</p>';
                 resultDiv.classList.add('active');
             }
-        });
+        };
     }
 }

@@ -82,8 +82,10 @@
                 const diff = Math.round((se[0][1] - se[se.length - 1][1]) * 100);
                 if (diff >= 10) out.push({ type: 'success', text: `Your win rate is ${diff}% higher during ${se[0][0]}-session trades than ${se[se.length - 1][0]}.` });
             }
+            const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => String(d || '').split('T')[0]);
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
             const days = {};
-            trades.forEach(t => { const k = String(t.entryDate).split('T')[0]; days[k] = days[k] || { n: 0, pl: 0 }; days[k].n++; days[k].pl += t.profitLoss; });
+            trades.forEach(t => { const k = dateKey(t.entryDate); if (!k) return; days[k] = days[k] || { n: 0, pl: 0 }; days[k].n++; days[k].pl += t.profitLoss; });
             const heavy = Object.values(days).filter(d => d.n >= 5);
             if (heavy.length) {
                 const avgHeavy = heavy.reduce((s, d) => s + d.pl / d.n, 0) / heavy.length;
@@ -97,7 +99,7 @@
                 const dl = Math.round(((ls.long.w / ls.long.n) - (ls.short.w / ls.short.n)) * 100);
                 if (Math.abs(dl) >= 10) out.push({ type: 'info', text: `You win ${Math.abs(dl)}% more often on ${dl > 0 ? 'longs' : 'shorts'}. Consider sizing that side with more confidence.` });
             }
-            const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+            const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
             let maxL = 0, cur = 0;
             sorted.forEach(t => { cur = t.profitLoss < 0 ? cur + 1 : 0; maxL = Math.max(maxL, cur); });
             if (maxL >= 3) out.push({ type: 'warning', text: `Your longest losing streak is ${maxL} trades. Review those trades for revenge-trading patterns.` });
@@ -176,12 +178,13 @@
                     }
                 });
                 const rows = Object.entries(by).sort((x, y) => y[1].pl - x[1].pl);
+                const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
                 grid.insertAdjacentHTML('beforeend', `
                     <div class="insights-container" id="emoCard">
                         <h3>Emotion P&L Report</h3>
                         ${rows.length ? rows.map(([k, v]) => `
                             <div class="smart-insight ${v.pl >= 0 ? 'success' : 'danger'}">
-                                <div class="insight-text"><strong>${k}:</strong> ${v.n} trades · ${Math.round((v.w / v.n) * 100)}% win · ${formatCurrency(v.pl)}</div>
+                                <div class="insight-text"><strong>${esc(k)}:</strong> ${v.n} trades · ${Math.round((v.w / v.n) * 100)}% win · ${formatCurrency(v.pl)}</div>
                             </div>`).join('')
                         : '<div class="smart-insight info"><div class="insight-text">Tag emotions on your trades to unlock this report.</div></div>'}
                     </div>`);

@@ -402,12 +402,13 @@
         const prof = window.tvProfile;
         const user = window.tvUser;
         const hasAuth = !!(window.tvClient && (user || prof));
+        const savedLocalName = localStorage.getItem('tv_name') || '';
         const name = hasAuth
             ? ((prof && (prof.full_name || prof.username || prof.name))
                 || (user && user.email ? user.email.split('@')[0] : '')
-                || localStorage.getItem('tv_name')
+                || savedLocalName
                 || 'Trader')
-            : 'Trader';
+            : (savedLocalName || 'Trader');
         const initial = (name.charAt(0) || 'T').toUpperCase();
         const planText = hasAuth
             ? ((prof && prof.username ? '@' + prof.username : (user && user.email ? user.email : 'Signed in')))

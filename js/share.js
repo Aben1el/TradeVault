@@ -99,7 +99,17 @@
         x.fillStyle = '#8B949E'; x.font = '500 32px Inter, Arial, sans-serif';
         x.textAlign = 'right'; x.fillText(cells['Date'] || '', 1000, 138); x.textAlign = 'left';
 
-        x.fillStyle = '#F1F5F9'; x.font = '800 112px Inter, Arial, sans-serif';
+        const fitFont = (text, weight, startSize, maxW, family = 'Inter, Arial, sans-serif') => {
+            let sz = startSize;
+            while (sz > 28) {
+                x.font = `${weight} ${sz}px ${family}`;
+                if (x.measureText(text).width <= maxW) break;
+                sz -= 4;
+            }
+            return `${weight} ${sz}px ${family}`;
+        };
+
+        x.fillStyle = '#F1F5F9'; x.font = fitFont(symbol, '800', 112, 920);
         x.fillText(symbol, 80, 396);
 
         const long = dir.includes('LONG');
@@ -109,19 +119,22 @@
         x.fillStyle = long ? '#3FA87A' : '#D66A6A'; x.font = '700 38px Inter, Arial, sans-serif';
         x.textAlign = 'center'; x.fillText(dir, 200, 492); x.textAlign = 'left';
 
-        x.fillStyle = '#AEB6BF'; x.font = '500 38px Inter, Arial, sans-serif';
-        x.fillText(`Entry ${cells['Entry'] || '—'}   →   Exit ${cells['Exit'] || '—'}`, 80, 610);
+        const priceLine = `Entry ${cells['Entry'] || '—'}   →   Exit ${cells['Exit'] || '—'}`;
+        x.fillStyle = '#AEB6BF'; x.font = fitFont(priceLine, '500', 38, 920);
+        x.fillText(priceLine, 80, 610);
 
+        const plText = pl || '$0.00';
         x.save();
         x.shadowColor = positive ? 'rgba(63,168,122,0.42)' : 'rgba(214,106,106,0.42)';
         x.shadowBlur = 52;
         x.fillStyle = positive ? '#3FA87A' : '#D66A6A';
-        x.font = '800 162px Inter, Arial, sans-serif';
-        x.fillText(pl || '$0.00', 80, 806);
+        x.font = fitFont(plText, '800', 162, 920);
+        x.fillText(plText, 80, 806);
         x.restore();
 
-        x.fillStyle = '#8B949E'; x.font = '500 34px Inter, Arial, sans-serif';
-        x.fillText(`${rVal ? rVal + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' && cells['Strategy'] !== '—' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`, 80, 896);
+        const metaLine = `${rVal ? rVal + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' && cells['Strategy'] !== '—' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`;
+        x.fillStyle = '#8B949E'; x.font = fitFont(metaLine, '500', 34, 920);
+        x.fillText(metaLine, 80, 896);
 
         x.strokeStyle = 'rgba(217,224,231,0.12)'; x.lineWidth = 1.5;
         x.beginPath(); x.moveTo(80, 956); x.lineTo(1000, 956); x.stroke();
@@ -132,12 +145,13 @@
         x.fillText('Master Your Trading Edge', 1000, 1008); x.textAlign = 'left';
 
         c.toBlob(b => {
+            if (!b) return;
             const url = URL.createObjectURL(b);
             const a = document.createElement('a');
             a.href = url;
             a.download = ('TradeVault-' + symbol + '-' + (pl || 'trade')).replace(/[^a-z0-9\-_.$]/gi, '') + '.png';
             a.click();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             if (typeof showToast !== 'undefined') showToast('Share card downloaded! 📤');
         });
     }

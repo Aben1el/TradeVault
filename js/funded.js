@@ -38,16 +38,18 @@
         const balance = (acc.starting_balance || 0) + net;
         const profit = net;
 
-        const todayKey = new Date().toDateString();
+        const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => String(d || '').split('T')[0]);
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const todayKey = dateKey(new Date());
         const todayPL = trades
-            .filter(t => new Date(t.entryDate).toDateString() === todayKey)
+            .filter(t => dateKey(t.entryDate) === todayKey)
             .reduce((s, t) => s + (t.profitLoss || 0), 0);
 
-        const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let run = 0, peak = 0, dd = 0;
         sorted.forEach(t => { run += t.profitLoss || 0; peak = Math.max(peak, run); dd = Math.max(dd, peak - run); });
 
-        const tradingDays = new Set(trades.map(t => String(t.entryDate).split('T')[0])).size;
+        const tradingDays = new Set(trades.map(t => dateKey(t.entryDate)).filter(Boolean)).size;
 
         const dailyLimit = acc.max_daily_loss;
         const ddLimit = acc.max_overall_drawdown;

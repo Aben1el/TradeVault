@@ -181,9 +181,10 @@
 
         try {
             const { data: accRows } = await client.from('trading_accounts')
-                .select('id')
+                .select('id,type,profit_target,name,currency,starting_balance')
                 .eq('user_id', user.id);
             accountCount = Array.isArray(accRows) ? accRows.length : 0;
+            if (Array.isArray(accRows)) window.tvAccountsList = accRows;
         } catch (e) {}
 
         const total = trades.length;
@@ -357,4 +358,5 @@
 
     await loadProfile();
     await loadStats();
+    window.dispatchEvent(new Event('tv-profile-loaded'));
 })();

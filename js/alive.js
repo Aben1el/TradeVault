@@ -3,26 +3,26 @@
     const SYM = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CHF: '₣', AUD: 'A$', CAD: 'C$' };
 
     // ---------- 1. account currency everywhere ----------
-    function curSymbol() {
+    function activeCurrencyCode() {
         try {
             const id = localStorage.getItem('tv_active_account_id');
             const acc = (window.tvAccountsList || []).find(a => String(a.id) === String(id));
-            return SYM[(acc && acc.currency) || 'USD'] || '$';
-        } catch (e) { return '$'; }
+            return (acc && acc.currency) || 'USD';
+        } catch (e) { return 'USD'; }
     }
     if (typeof formatCurrency === 'function' && !window.__curWrapped) {
         window.__curWrapped = true;
         const orig = formatCurrency;
         formatCurrency = function (v, d) {
-            const out = orig(v, d);
-            const sym = curSymbol();
-            return sym === '$' ? out : out.replace(/\$/g, sym);
+            if (d) return orig(v, d);
+            return orig(v, activeCurrencyCode());
         };
     }
 
     // ---------- 2. tag chips on journal cards ----------
     async function tagChips() {
         if (typeof db === 'undefined') return;
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         const trades = await db.getAllTrades();
         const byId = {};
         trades.forEach(t => byId[String(t.id)] = t.tags);
@@ -33,7 +33,7 @@
             const tags = (byId[m[1]] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
             if (!tags.length) return;
             const foot = card.querySelector('.trade-card-footer');
-            if (foot) foot.insertAdjacentHTML('afterbegin', tags.map(t => `<span class="tag-chip">#${t}</span>`).join(''));
+            if (foot) foot.insertAdjacentHTML('afterbegin', tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join(''));
         });
     }
 
@@ -81,9 +81,10 @@
             const size = +(1 + Math.random() * 4).toFixed(1);
             const entry = +(s[1] * (1 + (Math.random() - 0.5) * 0.01)).toFixed(5);
             const exit = +(entry + (pl / size) * (dir === 'long' ? 1 : -1) * (s[1] > 100 ? 0.01 : 0.001)).toFixed(5);
+            const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => new Date(d).toISOString().split('T')[0]);
             await db.addTrade({
                 symbol: s[0], market: s[2], direction: dir,
-                entryDate: new Date(now - (i * 2 + 1) * 864e5).toISOString().split('T')[0],
+                entryDate: dateKey(new Date(now - (i * 2 + 1) * 864e5)),
                 entryPrice: entry, exitPrice: exit,
                 stopLoss: +(entry * (dir === 'long' ? 0.995 : 1.005)).toFixed(5),
                 positionSize: size, profitLoss: pl,

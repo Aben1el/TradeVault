@@ -81,11 +81,33 @@
         return null;
     }
 
+    function parseLocalDate(val) {
+        if (val instanceof Date) return new Date(val.getTime());
+        if (typeof val === 'number') return new Date(val);
+        const s = String(val || '').trim();
+        if (!s) return new Date(NaN);
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T00:00:00(?:\.000)?Z?$)/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return new Date(s);
+    }
+
+    function getLocalDateKey(val) {
+        if (typeof val === 'string') {
+            const m = val.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m && val.trim().length === 10) return m[1];
+        }
+        const d = val == null ? new Date() : parseLocalDate(val);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
     const api = {
         BAD_EMOTIONS,
         computeTradeMetrics,
         computeTradeGrade,
-        extractUnsupportedColumn
+        extractUnsupportedColumn,
+        parseLocalDate,
+        getLocalDateKey
     };
 
     if (typeof window !== 'undefined') {

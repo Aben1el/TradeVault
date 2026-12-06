@@ -43,7 +43,8 @@
             if (period === 'daily') start.setHours(0, 0, 0, 0);
             if (period === 'weekly') { start.setDate(now.getDate() - ((now.getDay() + 6) % 7)); start.setHours(0, 0, 0, 0); }
             if (period === 'monthly') { start.setDate(1); start.setHours(0, 0, 0, 0); }
-            const list = (await db.getAllTrades()).filter(t => new Date(t.entryDate) >= start);
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            const list = (await db.getAllTrades()).filter(t => parseDate(t.entryDate) >= start);
             if (!list.length) return showToast('No trades in this ' + period + ' period yet', 'warning');
             const wins = list.filter(t => t.profitLoss > 0);
             const best = list.reduce((a, t) => t.profitLoss > (a ? a.profitLoss : -Infinity) ? t : a);
@@ -72,10 +73,12 @@
         const input = findBox.querySelector('input'); const list = findBox.querySelector('.tv-find-list');
         input.focus();
         input.oninput = async () => {
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
             const q = input.value.toLowerCase();
-            const all = (await db.getAllTrades()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+            const all = (await db.getAllTrades()).sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate));
             const hits = all.filter(t => !q || (t.symbol || '').toLowerCase().includes(q) || (t.strategy || '').toLowerCase().includes(q) || (t.tags || '').toLowerCase().includes(q) || String(t.entryDate).includes(q)).slice(0, 8);
-            list.innerHTML = hits.map(t => `<div class="tv-find-item" data-id="${t.id}"><span><strong>${t.symbol}</strong> · ${t.direction} · ${formatDate(t.entryDate)}</span><span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span></div>`).join('') || '<div class="tv-find-item">No matches</div>';
+            list.innerHTML = hits.map(t => `<div class="tv-find-item" data-id="${esc(t.id)}"><span><strong>${esc(t.symbol)}</strong> · ${esc(t.direction)} · ${formatDate(t.entryDate)}</span><span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span></div>`).join('') || '<div class="tv-find-item">No matches</div>';
             list.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { const id = el.dataset.id; closeFind(); showDetail(id); });
         };
         input.oninput();
@@ -106,7 +109,8 @@
         if (!m) return;
         modal.__nav = true;
         const id = m[1];
-        const all = (await db.getAllTrades()).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const all = (await db.getAllTrades()).sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate));
         const idx = all.findIndex(t => String(t.id) === String(id));
         const header = modal.querySelector('.modal-header');
         const closeBtn = header ? header.querySelector('.modal-close') : null;

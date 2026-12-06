@@ -42,15 +42,42 @@ function formatPercentage(num, decimals = 1) {
     return `${num.toFixed(decimals)}%`;
 }
 
+function parseLocalDate(val) {
+    if (val instanceof Date) return new Date(val.getTime());
+    if (typeof val === 'number') return new Date(val);
+    const s = String(val || '').trim();
+    if (!s) return new Date(NaN);
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T00:00:00(?:\.000)?Z?$)/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return new Date(s);
+}
+
+function getLocalDateKey(val) {
+    if (typeof val === 'string') {
+        const m = val.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        if (m && val.trim().length === 10) return m[1];
+    }
+    const d = val == null ? new Date() : parseLocalDate(val);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+if (typeof window !== 'undefined') {
+    window.parseLocalDate = parseLocalDate;
+    window.getLocalDateKey = getLocalDateKey;
+}
+
 function formatDate(dateString) {
     if (!dateString) return '';
-    const date = new Date(dateString);
+    const date = parseLocalDate(dateString);
+    if (isNaN(date.getTime())) return String(dateString);
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function formatDateTime(dateString) {
     if (!dateString) return '';
-    const date = new Date(dateString);
+    const date = parseLocalDate(dateString);
+    if (isNaN(date.getTime())) return String(dateString);
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
@@ -64,7 +91,8 @@ function getGreeting() {
 
 // Month helpers
 function getMonthKey(dateInput) {
-    const d = new Date(dateInput);
+    const d = parseLocalDate(dateInput);
+    if (isNaN(d.getTime())) return '';
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
 
@@ -132,7 +160,7 @@ function calculateExpectancy(trades) {
 
 function getCurrentStreak(trades) {
     if (!trades || trades.length === 0) return { type: 'none', count: 0 };
-    const sorted = [...trades].sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+    const sorted = [...trades].sort((a, b) => parseLocalDate(b.entryDate) - parseLocalDate(a.entryDate));
     const first = sorted[0].profitLoss > 0 ? 'win' : 'loss';
     let count = 0;
     for (const trade of sorted) {
@@ -145,7 +173,7 @@ function getCurrentStreak(trades) {
 
 function calculateMaxDrawdown(trades) {
     if (!trades || trades.length === 0) return 0;
-    const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+    const sorted = [...trades].sort((a, b) => parseLocalDate(a.entryDate) - parseLocalDate(b.entryDate));
     let peak = 0, maxDD = 0, running = 0;
     for (const trade of sorted) {
         running += trade.profitLoss || 0;
@@ -188,6 +216,8 @@ function showToast(message, type = 'success') {
 function confirmDialog(message) {
     return new Promise((resolve) => {
         const overlay = document.getElementById('modalOverlay');
+        if (!overlay) return resolve(false);
+        overlay.innerHTML = '';
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `
@@ -208,13 +238,27 @@ function confirmDialog(message) {
         overlay.appendChild(modal);
         overlay.classList.add('active');
 
+        let settled = false;
+        const onKey = (e) => { if (e.key === 'Escape') close(false); };
+        const onBackdrop = (e) => { if (e.target === overlay) close(false); };
+        const mo = new MutationObserver(() => {
+            if (!overlay.contains(modal) || !overlay.classList.contains('active')) close(false);
+        });
         const close = (result) => {
+            if (settled) return;
+            settled = true;
+            document.removeEventListener('keydown', onKey);
+            overlay.removeEventListener('click', onBackdrop);
+            mo.disconnect();
             overlay.classList.remove('active');
-            setTimeout(() => modal.remove(), 300);
+            overlay.innerHTML = '';
             resolve(result);
         };
-        document.getElementById('confirmClose').onclick = () => close(false);
-        document.getElementById('confirmCancel').onclick = () => close(false);
-        document.getElementById('confirmOk').onclick = () => close(true);
+        document.addEventListener('keydown', onKey);
+        overlay.addEventListener('click', onBackdrop);
+        mo.observe(overlay, { childList: true, attributes: true, attributeFilter: ['class'] });
+        modal.querySelector('#confirmClose').onclick = () => close(false);
+        modal.querySelector('#confirmCancel').onclick = () => close(false);
+        modal.querySelector('#confirmOk').onclick = () => close(true);
     });
 }

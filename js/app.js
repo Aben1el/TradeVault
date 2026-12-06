@@ -58,12 +58,13 @@ class App {
         const prof = window.tvProfile;
         const user = window.tvUser;
         const hasAuth = !!(window.tvClient && (user || prof));
+        const savedLocalName = localStorage.getItem('tv_name') || '';
         const name = hasAuth
             ? ((prof && (prof.full_name || prof.username))
                 || (user && user.email ? user.email.split('@')[0] : '')
-                || localStorage.getItem('tv_name')
+                || savedLocalName
                 || 'Trader')
-            : 'Trader';
+            : (savedLocalName || 'Trader');
         const nameEl = document.getElementById('sidebarUserName');
         const avatarEl = document.getElementById('userAvatarLetter');
         if (nameEl) nameEl.textContent = name;
@@ -259,12 +260,13 @@ class App {
         const user = window.tvUser;
         const hasAuth = !!(window.tvClient && (user || prof));
         if (nameInput) {
+            const savedLocalName = localStorage.getItem('tv_name') || '';
             nameInput.value = hasAuth
                 ? ((prof && (prof.full_name || prof.username))
                     || (user && user.email ? user.email.split('@')[0] : '')
-                    || localStorage.getItem('tv_name')
+                    || savedLocalName
                     || '')
-                : '';
+                : savedLocalName;
         }
         if (balanceInput) {
             const savedBal = localStorage.getItem('tv_starting_balance');
@@ -334,7 +336,8 @@ class App {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `tradevault-backup-${new Date().toISOString().split('T')[0]}.json`;
+            const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey(new Date()) : new Date().toISOString().split('T')[0];
+            a.download = `tradevault-backup-${dateKey}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Data exported successfully!');

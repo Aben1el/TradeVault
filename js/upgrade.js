@@ -1,12 +1,16 @@
 // ============ TradeVault Upgrade Pack: grade analytics + pro calculator ============
 (function () {
+    let gradeSeq = 0;
     async function gradeChart() {
         const grid = document.querySelector('.analytics-full-grid') || (document.querySelector('#analytics .chart-container') || {}).parentElement;
         if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const seq = ++gradeSeq;
         const existingGrade = document.getElementById('gradeChartCard');
         if (existingGrade) existingGrade.remove();
         const trades = (await db.getAllTrades()).filter(t => t.tradeGrade);
-        if (!trades.length) return;
+        if (seq !== gradeSeq || !trades.length) return;
+        const stale = document.getElementById('gradeChartCard');
+        if (stale) stale.remove();
         const grades = ['A', 'B', 'C', 'D', 'F'];
         const stats = grades.map(g => {
             const ts = trades.filter(t => t.tradeGrade === g);
@@ -78,7 +82,10 @@
             const s = parseFloat(card.querySelector('#pcStop').value);
             const tp = parseFloat(card.querySelector('#pcTp').value);
             const out = card.querySelector('#pcOut');
-            if (!(e > 0 && s > 0 && e !== s)) { out.innerHTML = 'Position size: — enter entry & stop loss'; return null; }
+            if (!(bal > 0 && rp > 0 && e > 0 && s > 0 && e !== s)) {
+                out.innerHTML = 'Position size: — enter balance, risk %, entry & stop loss';
+                return null;
+            }
             const risk$ = bal * rp / 100;
             const dist = Math.abs(e - s);
             const lots = risk$ / (dist * cs);
@@ -118,15 +125,11 @@
         proCalc();
     });
     const mo = new MutationObserver(() => {
-        const a = document.getElementById('analytics');
-        if (a && a.classList.contains('active')) gradeChart();
         const c = document.getElementById('calculators');
         if (c && c.classList.contains('active')) proCalc();
     });
-    ['analytics', 'calculators'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
-    });
+    const calcEl = document.getElementById('calculators');
+    if (calcEl) mo.observe(calcEl, { attributes: true, attributeFilter: ['class'] });
     if (document.readyState === 'complete') setTimeout(boot, 700);
     else window.addEventListener('load', () => setTimeout(boot, 700));
 })();

@@ -60,11 +60,13 @@
         grid.dataset.pf = '1';
         const trades = await db.getAllTrades();
         const wins = trades.filter(t => t.profitLoss > 0).length;
-        const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let maxW = 0, c = 0; sorted.forEach(t => { c = t.profitLoss > 0 ? c + 1 : 0; maxW = Math.max(maxW, c); });
-        const months = {}; trades.forEach(t => { const k = String(t.entryDate).slice(0, 7); months[k] = (months[k] || 0) + (t.profitLoss || 0); });
+        const months = {}; trades.forEach(t => { const k = typeof getMonthKey === 'function' ? getMonthKey(t.entryDate) : String(t.entryDate).slice(0, 7); if (k) months[k] = (months[k] || 0) + (t.profitLoss || 0); });
         const profMonth = Object.values(months).some(v => v > 0);
-        const week = trades.filter(t => (new Date() - new Date(t.entryDate)) < 7 * 864e5);
+        const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7); weekStart.setHours(0, 0, 0, 0);
+        const week = trades.filter(t => parseDate(t.entryDate) >= weekStart);
         const cleanWeek = week.length > 0 && week.every(t => !t.ruleBroken);
         [['💯', '100 Trades', 'Record 100 trades', trades.length >= 100],
          ['🥇', '10 Wins', 'Book 10 winning trades', wins >= 10],
@@ -186,13 +188,21 @@
     }
 
     /* ---- day-of-week analytics ---- */
+    let dowSeq = 0;
     async function dowChart() {
         const grid = document.querySelector('.analytics-full-grid');
-        if (!grid || document.getElementById('dowCard') || typeof Chart === 'undefined' || typeof db === 'undefined') return;
-        const trades = await db.getAllTrades(); if (!trades.length) return;
+        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const seq = ++dowSeq;
+        const existing = document.getElementById('dowCard');
+        if (existing) existing.remove();
+        const trades = await db.getAllTrades();
+        if (seq !== dowSeq || !trades.length) return;
+        const stale = document.getElementById('dowCard');
+        if (stale) stale.remove();
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const agg = days.map(() => ({ n: 0, pl: 0 }));
-        trades.forEach(t => { const d = new Date(t.entryDate).getDay(); agg[d].n++; agg[d].pl += t.profitLoss || 0; });
+        trades.forEach(t => { const dt = parseDate(t.entryDate); if (!isNaN(dt.getTime())) { const d = dt.getDay(); agg[d].n++; agg[d].pl += t.profitLoss || 0; } });
         grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Performance by Day of Week</h3><canvas id="dowCanvas"></canvas></div>');
         const pal = typeof tvChartPalette === 'function' ? tvChartPalette() : {
             green: '#3FA87A', red: '#D66A6A', text: '#A6AEB6', grid: 'rgba(217,224,231,0.06)'
@@ -206,13 +216,14 @@
 
     /* ---- quiet once-daily notifications ---- */
     async function quietNotifs() {
-        const dayKey = 'tv_notif_' + new Date().toISOString().split('T')[0];
+        const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => new Date(d).toISOString().split('T')[0]);
+        const today = dateKey(new Date());
+        const dayKey = 'tv_notif_' + today;
         const key = window.tvScope ? window.tvScope.getAccountKey(dayKey) : dayKey;
         if (localStorage.getItem(key) || typeof db === 'undefined') return;
         localStorage.setItem(key, '1');
         const trades = await db.getAllTrades();
-        const today = new Date().toISOString().split('T')[0];
-        const tPnl = trades.filter(t => String(t.entryDate).split('T')[0] === today).reduce((s, t) => s + (t.profitLoss || 0), 0);
+        const tPnl = trades.filter(t => dateKey(t.entryDate) === today).reduce((s, t) => s + (t.profitLoss || 0), 0);
         const accId = localStorage.getItem('tv_active_account_id');
         if (accId) {
             let a = (window.tvAccountsList || []).find(item => String(item.id) === String(accId)) || null;

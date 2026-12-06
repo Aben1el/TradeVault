@@ -30,9 +30,12 @@
     // perf + a11y
     document.querySelectorAll('img').forEach(i => { if (!i.loading) i.loading = 'lazy'; });
 
+    const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+    const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
+
     // ================= ACHIEVEMENTS =================
     function maxWinStreak(trades) {
-        const s = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const s = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let m = 0, c = 0;
         s.forEach(t => { c = t.profitLoss > 0 ? c + 1 : 0; m = Math.max(m, c); });
         return m;
@@ -49,36 +52,79 @@
         { id: 'green_week', ico: '💚', t: 'Green Week', d: 'Finish a week in profit', c: x => x.greenWeek }
     ];
 
+    let achSeq = 0;
     async function achievements() {
-        if (typeof db === 'undefined' || document.querySelector('.badge-grid')) return;
         const right = document.querySelector('.profile-right');
-        if (!right) return;
+        if (!right || typeof db === 'undefined') return;
+        const seq = ++achSeq;
 
-        const trades = await db.getAllTrades();
-        const reviews = await db.getAllReviews();
-        const accs = window.tvAccountsList || [];
-        const pl = sum(trades);
-        const fundedHit = accs.some(a => a.type === 'funded' && a.profit_target && pl >= a.profit_target);
+        let trades = [];
+        let reviews = [];
+        let accs = window.tvAccountsList || [];
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (seq !== achSeq) return;
+
+        if (uid && window.tvClient) {
+            try {
+                const [trRes, rvRes, acRes] = await Promise.all([
+                    tvClient.from('trades').select('*').eq('user_id', uid).order('entry_date', { ascending: true }),
+                    tvClient.from('reviews').select('id').eq('user_id', uid),
+                    tvClient.from('trading_accounts').select('id,type,profit_target').eq('user_id', uid)
+                ]);
+                if (Array.isArray(trRes.data)) {
+                    trades = trRes.data.map(r => Object.assign({}, r, {
+                        profitLoss: Number(r.profit_loss != null ? r.profit_loss : (r.profitLoss || 0)),
+                        entryDate: r.entry_date || r.entryDate || r.created_at
+                    }));
+                }
+                reviews = rvRes.data || [];
+                if (Array.isArray(acRes.data)) accs = acRes.data;
+            } catch (e) {
+                trades = await db.getAllTrades().catch(() => []);
+                reviews = await db.getAllReviews().catch(() => []);
+            }
+        } else {
+            trades = await db.getAllTrades().catch(() => []);
+            reviews = await db.getAllReviews().catch(() => []);
+        }
+        if (seq !== achSeq) return;
+
+        const fundedHit = accs.some(a => {
+            if (a.type !== 'funded' || !a.profit_target) return false;
+            const accTrades = trades.filter(t => String(t.account_id) === String(a.id));
+            return sum(accTrades.length ? accTrades : trades) >= a.profit_target;
+        });
         const weeks = {};
         trades.forEach(t => {
-            const d = new Date(t.entryDate); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+            const d = parseDate(t.entryDate);
+            if (isNaN(d.getTime())) return;
+            const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
             const k = mon.toDateString(); weeks[k] = (weeks[k] || 0) + (t.profitLoss || 0);
         });
         const ctx = { trades, reviews, fundedHit, greenWeek: Object.values(weeks).some(v => v > 0) };
 
-        const seen = JSON.parse(localStorage.getItem('tv_ach') || '[]');
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem('tv_ach') || '[]'); } catch (e) {}
         const unlocked = ACH.filter(a => a.c(ctx));
+        const unlockedIds = unlocked.map(a => a.id);
         const fresh = unlocked.filter(a => !seen.includes(a.id));
+        if (JSON.stringify(seen) !== JSON.stringify(unlockedIds)) {
+            localStorage.setItem('tv_ach', JSON.stringify(unlockedIds));
+        }
         if (fresh.length) {
-            localStorage.setItem('tv_ach', JSON.stringify(unlocked.map(a => a.id)));
             fresh.forEach(a => showToast(`🏆 Achievement unlocked: ${a.t}!`));
         }
 
+        document.querySelectorAll('.badge-grid-wrap').forEach(el => el.remove());
+        const existingGrid = document.querySelector('.badge-grid');
+        if (existingGrid && existingGrid.parentElement) existingGrid.parentElement.remove();
+
         const wrap = document.createElement('div');
+        wrap.className = 'badge-grid-wrap';
         wrap.innerHTML = `<h3 style="margin:0 0 1rem;font-size:1.05rem;">Achievements</h3>
             <div class="badge-grid">` + ACH.map(a => `
-                <div class="ach ${unlocked.includes(a) ? 'unlocked' : ''}" title="${a.d}">
-                    <div class="ico">${a.ico}</div><span>${a.t}</span>
+                <div class="ach ${unlocked.includes(a) ? 'unlocked' : ''}" title="${esc(a.d)}">
+                    <div class="ico">${a.ico}</div><span>${esc(a.t)}</span>
                 </div>`).join('') + `</div>`;
         right.querySelector('.edit-card').before(wrap);
     }
@@ -99,7 +145,7 @@
         const sow = new Date(); sow.setDate(sow.getDate() - ((sow.getDay() + 6) % 7)); sow.setHours(0, 0, 0, 0);
         const eow = new Date(sow); eow.setDate(eow.getDate() + 7);
         const prev = new Date(sow); prev.setDate(prev.getDate() - 7);
-        const inR = (t, a, b) => { const d = new Date(t.entryDate); return d >= a && d < b; };
+        const inR = (t, a, b) => { const d = parseDate(t.entryDate); return d >= a && d < b; };
         const tw = trades.filter(t => inR(t, sow, eow));
         const lw = trades.filter(t => inR(t, prev, sow));
 
@@ -138,7 +184,7 @@
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `
-            <div class="modal-header"><h2>⭐ ${name}</h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
+            <div class="modal-header"><h2>⭐ ${esc(name)}</h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
             <div class="modal-body">
                 <div class="trade-detail">
                     <div class="trade-detail-section">
@@ -153,9 +199,9 @@
                     </div>
                     <div class="trade-detail-section">
                         <h4>Trade History</h4>
-                        ${trades.sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate)).slice(0, 10).map(t => `
+                        ${trades.sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).slice(0, 10).map(t => `
                             <div class="trade-detail-grid" style="margin-bottom:.5rem;">
-                                <div><strong>${formatDate(t.entryDate)}</strong> ${t.symbol}</div>
+                                <div><strong>${formatDate(t.entryDate)}</strong> ${esc(t.symbol)}</div>
                                 <div class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</div>
                             </div>`).join('')}
                     </div>
@@ -177,10 +223,13 @@
             dashboard.loadDashboard = async function () { const r = await orig(); weekReview(); return r; };
         }
     }
+    window.addEventListener('tv-client-ready', () => { achievements(); });
+    window.addEventListener('tv-profile-loaded', () => { achievements(); });
     window.addEventListener('tv-scope-changed', () => {
         const old = document.getElementById('weekCard');
         if (old) old.remove();
         weekReview();
+        achievements();
     });
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));

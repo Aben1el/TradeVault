@@ -108,7 +108,8 @@
                 grid: 'rgba(217,224,231,0.06)'
             };
 
-        const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let run = 0;
         const data = sorted.map(t => run += t.profitLoss || 0);
         const labels = sorted.map(t => formatDate(t.entryDate));
@@ -175,7 +176,8 @@
         const wins = trades.filter(t => (t.profitLoss || 0) > 0).length;
         const wr = trades.length ? Math.round((wins / trades.length) * 100) : 0;
         const pl = sum(trades);
-        const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let maxStreak = 0, cur = 0;
         sorted.forEach(t => { cur = (t.profitLoss || 0) > 0 ? cur + 1 : 0; maxStreak = Math.max(maxStreak, cur); });
 

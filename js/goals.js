@@ -45,7 +45,7 @@ class Goals {
                     <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
                     <div class="progress-text"><span>${current} / ${target}</span><span>${pct}%</span></div>
                 </div>
-                <div class="goal-meta"><span>Type: ${esc(g.type)}</span><span>Deadline: ${esc(g.deadline || 'None')}</span></div>
+                <div class="goal-meta"><span>Type: ${esc(g.type)}</span><span>Deadline: ${esc(g.deadline ? formatDate(g.deadline) : 'None')}</span></div>
                 ${g.type === 'custom' ? `<div style="display:flex;gap:.5rem;margin-top:.75rem;">
                     <button type="button" class="btn btn-secondary" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, 1)">+1</button>
                     <button type="button" class="btn btn-text" style="min-height:32px;padding:.25rem .7rem;font-size:.78rem;" onclick="goals.stepGoal(${qid}, -1)">-1</button>
@@ -72,6 +72,8 @@ class Goals {
 
     showGoalModal() {
         const overlay = document.getElementById('modalOverlay');
+        if (!overlay || overlay.classList.contains('active')) return;
+        overlay.innerHTML = '';
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `

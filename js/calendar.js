@@ -40,9 +40,10 @@
         const monthName = view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
         const byDay = {};
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         trades.forEach(t => {
-            const d = new Date(t.entryDate);
-            if (d.getFullYear() === y && d.getMonth() === m) {
+            const d = parseDate(t.entryDate);
+            if (!isNaN(d.getTime()) && d.getFullYear() === y && d.getMonth() === m) {
                 const k = d.getDate();
                 byDay[k] = byDay[k] || { pl: 0, n: 0 };
                 byDay[k].pl += t.profitLoss || 0;

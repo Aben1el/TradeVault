@@ -57,7 +57,7 @@ class Reviews {
         if (!card) return;
         const fields = REVIEW_FIELDS[this.currentType];
         const titles = { daily: 'Daily Review', weekly: 'Weekly Review', monthly: 'Monthly Review' };
-        const today = new Date().toISOString().split('T')[0];
+        const today = typeof getLocalDateKey === 'function' ? getLocalDateKey(new Date()) : new Date().toISOString().split('T')[0];
 
         card.innerHTML = `
             <h3>${titles[this.currentType]}</h3>
@@ -99,8 +99,9 @@ class Reviews {
         if (!list) return;
         const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         const all = await db.getAllReviews();
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const items = all.filter(r => r.type === this.currentType)
-            .sort((a, b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0));
+            .sort((a, b) => parseDate(b.createdAt || b.date || 0) - parseDate(a.createdAt || a.date || 0));
 
         if (items.length === 0) {
             list.innerHTML = `<div class="empty-state"><h3>No reviews yet</h3><p>Write your first review using the form.</p></div>`;

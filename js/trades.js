@@ -55,8 +55,11 @@
                 if (f.session && f.session !== 'all' && t.session !== f.session) return false;
                 if (f.dir && f.dir !== 'all' && t.direction !== f.dir) return false;
                 if (f.grade && f.grade !== 'all' && (t.tradeGrade || '') !== f.grade) return false;
-                if (f.from && new Date(t.entryDate) < new Date(f.from)) return false;
-                if (f.to && new Date(t.entryDate) > new Date(f.to + 'T23:59:59')) return false;
+                if (f.from || f.to) {
+                    const dk = typeof getLocalDateKey === 'function' ? getLocalDateKey(t.entryDate) : String(t.entryDate || '').split('T')[0];
+                    if (f.from && (!dk || dk < f.from)) return false;
+                    if (f.to && (!dk || dk > f.to)) return false;
+                }
                 return true;
             });
         },
@@ -66,7 +69,8 @@
             this.ensureHeader();
             const rawAll = await this.all();
             await this.populateFilterOptions(rawAll);
-            const list = this.applyFilters(rawAll).sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            const list = this.applyFilters(rawAll).sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate));
             const jg = document.getElementById('journalGrid');
             if (jg) jg.innerHTML = list.length ? list.slice(0, 12).map(t => this.cardHTML(t)).join('') : '<div class="empty-state"><h3>No trades yet</h3><p>Start building your trading history and your performance insights will appear here.</p></div>';
             const tb = document.querySelector('#tradesTableBody') || document.querySelector('.trades-table tbody');
@@ -90,22 +94,28 @@
         cardHTML(t) {
             const g = t.tradeGrade ? `<span class="grade-badge grade-${esc(t.tradeGrade)}">${esc(t.tradeGrade)}</span>` : '';
             const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
-            return `<div class="trade-card ${t.profitLoss >= 0 ? 'win' : 'loss'}" onclick="trades.showTradeDetail(${qid})">
-                <div class="trade-card-header"><span class="trade-symbol">${esc(t.symbol)} ${g}</span><span class="trade-pl ${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span></div>
+            const pl = Number(t.profitLoss) || 0;
+            const resText = pl > 0 ? 'WIN' : pl < 0 ? 'LOSS' : 'BE';
+            const resCls = pl > 0 ? 'text-success' : pl < 0 ? 'text-danger' : 'text-secondary';
+            return `<div class="trade-card ${pl >= 0 ? 'win' : 'loss'}" onclick="trades.showTradeDetail(${qid})">
+                <div class="trade-card-header"><span class="trade-symbol">${esc(t.symbol)} ${g}</span><span class="trade-pl ${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</span></div>
                 <div class="trade-card-body"><div class="trade-meta"><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span><span>${esc(t.strategy) || 'No strategy'}</span><span>${esc(t.session) || ''}</span></div></div>
-                <div class="trade-card-footer"><span>${formatDate(t.entryDate)}</span><span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${t.profitLoss >= 0 ? 'WIN' : 'LOSS'}</span></div></div>`;
+                <div class="trade-card-footer"><span>${formatDate(t.entryDate)}</span><span class="${resCls}">${resText}</span></div></div>`;
         },
         rowHTML(t) {
             const g = t.tradeGrade || '';
             const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
+            const pl = Number(t.profitLoss) || 0;
+            const resText = pl > 0 ? 'WIN' : pl < 0 ? 'LOSS' : 'BE';
+            const resBadge = pl > 0 ? 'badge-long' : pl < 0 ? 'badge-short' : '';
             return `<tr style="cursor:pointer" onclick="trades.showTradeDetail(${qid})">
                 <td>${formatDate(t.entryDate)}</td><td><strong>${esc(t.symbol)}</strong></td>
                 <td><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span></td>
                 <td>${t.entryPrice ?? '—'}</td><td>${t.exitPrice ?? '—'}</td>
-                <td class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</td>
+                <td class="${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</td>
                 <td>${t.rMultiple ?? '—'}R</td><td>${esc(t.strategy) || '—'}</td>
                 <td>${g ? `<span class="grade-badge grade-${esc(g)}">${esc(g)}</span>` : '—'}</td>
-                <td><span class="badge ${t.profitLoss >= 0 ? 'badge-long' : 'badge-short'}">${t.profitLoss >= 0 ? 'WIN' : 'LOSS'}</span></td>
+                <td><span class="badge ${resBadge}">${resText}</span></td>
                 <td><button class="table-action-btn" title="Edit" onclick="event.stopPropagation();trades.showTradeModal(${qid})">✎</button> <button class="table-action-btn" title="Delete" onclick="event.stopPropagation();trades.deleteTrade(${qid})">🗑</button></td></tr>`;
         },
 
@@ -182,8 +192,7 @@
                     if (fromEl) fromEl.value = '';
                     if (toEl) toEl.value = '';
                     this.page = 1;
-                    if (typeof app !== 'undefined' && typeof app.init === 'function') app.init();
-                    else this.loadTrades();
+                    this.loadTrades();
                 };
             }
         },
@@ -197,6 +206,7 @@
             const opt = (arr, cur) => `<option value=""></option>` + arr.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
             const v = k => t && t[k] != null ? esc(t[k]) : '';
             const hasMore = !!(t && ((t.mistakes || '').trim() || t.ruleBroken || t.confidence != null || t.checklist != null));
+            const todayKey = typeof getLocalDateKey === 'function' ? getLocalDateKey(new Date()) : new Date().toISOString().split('T')[0];
 
             ov.innerHTML = `<div class="modal modal-compact"><div class="modal-header"><h2>${t ? 'Edit' : 'Add'} Trade</h2><button type="button" class="modal-close" onclick="app.closeModal()">✕</button></div>
             <div class="modal-body"><form id="tradeForm">
@@ -204,7 +214,7 @@
               <div class="tf-grid-4">
                 <div class="form-group"><label>Symbol *</label><input class="form-control" name="symbol" list="tvSymbolList" required value="${v('symbol')}" placeholder="XAUUSD"><datalist id="tvSymbolList"></datalist></div>
                 <div class="form-group"><label>Direction</label><select class="form-control" name="direction"><option value="long" ${!t || t.direction === 'long' ? 'selected' : ''}>Long</option><option value="short" ${t && t.direction === 'short' ? 'selected' : ''}>Short</option></select></div>
-                <div class="form-group"><label>Date *</label><input class="form-control" type="date" name="entryDate" required value="${t && t.entryDate ? esc(String(t.entryDate).split('T')[0]) : new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Date *</label><input class="form-control" type="date" name="entryDate" required value="${t && t.entryDate ? esc(typeof getLocalDateKey === 'function' ? getLocalDateKey(t.entryDate) : String(t.entryDate).split('T')[0]) : todayKey}"></div>
                 <div class="form-group"><label>Session</label><select class="form-control" name="session">${opt(['London', 'New York', 'Asian'], t && t.session)}</select></div>
               </div>
               <div class="tf-grid-3">
@@ -334,18 +344,6 @@
                     symDl.innerHTML = syms.map(s => `<option value="${esc(s)}">`).join('');
                 }
             })();
-
-            if (t && t.checklist > 0) {
-                setTimeout(() => {
-                    const box = form.querySelector('.tv-check');
-                    if (box) {
-                        for (let i = 0; i < Math.min(5, t.checklist); i++) {
-                            const c = box.querySelector(`[name="chk${i}"]`);
-                            if (c) c.checked = true;
-                        }
-                    }
-                }, 40);
-            }
 
             document.getElementById('tfTemplate').onclick = () => {
                 const ta = form.querySelector('[name="notes"]');
@@ -498,13 +496,17 @@
             const list = await this.all();
             const cols = ['entryDate', 'symbol', 'direction', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit', 'positionSize', 'profitLoss', 'rMultiple', 'tradeGrade', 'strategy', 'session', 'emotionBefore', 'discipline', 'tags'];
             const csv = [cols.join(',')].concat(list.map(t => cols.map(c => `"${(t[c] ?? '').toString().replace(/"/g, '""')}"`).join(','))).join('\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = 'tradevault-trades.csv'; a.click();
+            a.href = url;
+            a.download = 'tradevault-trades.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         },
         importCSV() {
             const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv';
             i.onchange = async () => {
+                if (!i.files || !i.files[0]) return;
                 try {
                     await db.ensureActiveAccount();
                     const text = await i.files[0].text();
@@ -521,13 +523,56 @@
                         out.push(cur);
                         return out;
                     };
-                    const head = parseRow(lines[0]).map(h => h.trim());
+                    const normKey = (h) => String(h || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const head = parseRow(lines[0]).map(normKey);
+                    const pick = (row, keys) => {
+                        for (const k of keys) {
+                            if (row[k] !== undefined && row[k] !== '') return row[k];
+                        }
+                        return '';
+                    };
                     let n = 0;
                     for (let r = 1; r < lines.length; r++) {
                         const vals = parseRow(lines[r]);
-                        const o = {}; head.forEach((h, k) => o[h] = (vals[k] || '').trim());
-                        if (!o.symbol || !o.entryDate) continue;
-                        await db.addTrade({ symbol: o.symbol.toUpperCase(), direction: (o.direction || 'long').toLowerCase(), entryDate: o.entryDate, entryPrice: parseFloat(o.entryPrice) || 0, exitPrice: parseFloat(o.exitPrice) || 0, positionSize: parseFloat(o.positionSize) || 1, profitLoss: parseFloat(o.profitLoss) || 0, strategy: o.strategy || '', session: o.session || '', tags: o.tags || '', notes: 'CSV import' });
+                        const o = {};
+                        head.forEach((h, k) => { if (h) o[h] = (vals[k] || '').trim(); });
+                        const sym = pick(o, ['symbol', 'pair', 'ticker', 'instrument', 'asset']);
+                        const dt = pick(o, ['entrydate', 'date', 'closetime', 'time', 'opentime']);
+                        if (!sym || !dt) continue;
+                        const rawDir = pick(o, ['direction', 'side', 'type']).toLowerCase();
+                        const dir = rawDir.includes('short') || rawDir === 'sell' ? 'short' : 'long';
+                        const numOrUndef = (keys) => {
+                            const raw = pick(o, keys);
+                            if (raw === '') return undefined;
+                            const numVal = parseFloat(raw.replace(/[^0-9.-]/g, ''));
+                            return Number.isFinite(numVal) ? numVal : undefined;
+                        };
+                        const trade = {
+                            symbol: sym.toUpperCase(),
+                            direction: dir,
+                            entryDate: dt,
+                            entryPrice: numOrUndef(['entryprice', 'openprice', 'entry', 'price']) ?? 0,
+                            exitPrice: numOrUndef(['exitprice', 'closeprice', 'exit']) ?? 0,
+                            positionSize: numOrUndef(['positionsize', 'size', 'lots', 'volume', 'qty', 'quantity']) ?? 1,
+                            profitLoss: numOrUndef(['profitloss', 'pnl', 'pl', 'profit', 'netpl', 'netprofit']) ?? 0,
+                            strategy: pick(o, ['strategy', 'setup']),
+                            session: pick(o, ['session']),
+                            tags: pick(o, ['tags', 'tag']),
+                            notes: pick(o, ['notes', 'comment']) || 'CSV import'
+                        };
+                        const sl = numOrUndef(['stoploss', 'sl']);
+                        const tp = numOrUndef(['takeprofit', 'tp']);
+                        const rMult = numOrUndef(['rmultiple', 'r']);
+                        const disc = numOrUndef(['discipline']);
+                        const grade = pick(o, ['tradegrade', 'grade']);
+                        const emotion = pick(o, ['emotionbefore', 'emotion']);
+                        if (sl !== undefined) trade.stopLoss = sl;
+                        if (tp !== undefined) trade.takeProfit = tp;
+                        if (rMult !== undefined) trade.rMultiple = rMult;
+                        if (disc !== undefined) trade.discipline = disc;
+                        if (grade) trade.tradeGrade = grade;
+                        if (emotion) trade.emotionBefore = emotion;
+                        await db.addTrade(trade);
                         n++;
                     }
                     showToast(`Imported ${n} trades ✅`);

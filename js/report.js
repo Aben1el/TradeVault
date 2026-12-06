@@ -91,8 +91,8 @@
 
     async function openReport() {
         const trades = await db.getAllTrades();
-        const mk = new Date().toISOString().slice(0, 7);
-        const mt = trades.filter(t => String(t.entryDate).slice(0, 7) === mk);
+        const mk = typeof getMonthKey === 'function' ? getMonthKey(new Date()) : new Date().toISOString().slice(0, 7);
+        const mt = trades.filter(t => (typeof getMonthKey === 'function' ? getMonthKey(t.entryDate) : String(t.entryDate).slice(0, 7)) === mk);
         const sum = a => a.reduce((s, t) => s + (t.profitLoss || 0), 0);
         const wins = mt.filter(t => t.profitLoss > 0);
         const losses = mt.filter(t => t.profitLoss < 0);
@@ -104,13 +104,15 @@
         const topStrat = Object.entries(strat).sort((a, b) => b[1] - a[1])[0];
         const user = (window.tvProfile && window.tvProfile.username) || (document.getElementById('sidebarUserName') || {}).textContent || 'Trader';
         const monthName = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
 
         const ov = document.createElement('div');
         ov.id = 'tvReport';
         ov.innerHTML = `
         <div class="tv-paper">
             <h1>TradeVault — Monthly Report</h1>
-            <div class="sub">${monthName} · @${user} · generated ${new Date().toLocaleDateString()}</div>
+            <div class="sub">${esc(monthName)} · @${esc(user)} · generated ${esc(new Date().toLocaleDateString())}</div>
             <div class="grid">
                 <div class="cell"><b>${mt.length}</b><small>Trades</small></div>
                 <div class="cell"><b class="${sum(mt) >= 0 ? 'pos' : 'neg'}">${formatCurrency(sum(mt))}</b><small>Net P&L</small></div>
@@ -118,18 +120,18 @@
                 <div class="cell"><b>${wins.length}W / ${losses.length}L</b><small>Record</small></div>
                 <div class="cell"><b class="pos">${formatCurrency(best)}</b><small>Best trade</small></div>
                 <div class="cell"><b class="neg">${formatCurrency(worst)}</b><small>Worst trade</small></div>
-                <div class="cell"><b>${topStrat ? topStrat[0] : '—'}</b><small>Top strategy</small></div>
+                <div class="cell"><b>${topStrat ? esc(topStrat[0]) : '—'}</b><small>Top strategy</small></div>
                 <div class="cell"><b>${formatCurrency(topStrat ? topStrat[1] : 0)}</b><small>Its P&L</small></div>
             </div>
             <h2>All trades this month</h2>
             <table>
                 <tr><th>Date</th><th>Symbol</th><th>Direction</th><th>Strategy</th><th>P/L</th></tr>
-                ${mt.length ? mt.sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate)).map(t => `
+                ${mt.length ? mt.sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).map(t => `
                     <tr>
                         <td>${formatDate(t.entryDate)}</td>
-                        <td>${t.symbol}</td>
-                        <td>${t.direction || '—'}</td>
-                        <td>${t.strategy || '—'}</td>
+                        <td>${esc(t.symbol)}</td>
+                        <td>${esc(t.direction || '—')}</td>
+                        <td>${esc(t.strategy || '—')}</td>
                         <td class="${t.profitLoss >= 0 ? 'pos' : 'neg'}">${formatCurrency(t.profitLoss)}</td>
                     </tr>`).join('') : '<tr><td colspan="5">No trades recorded this month.</td></tr>'}
             </table>

@@ -40,24 +40,24 @@ class Analytics {
                 startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
                 break;
             case 'week':
-                startDate = new Date(now); startDate.setDate(now.getDate() - 7);
+                startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
                 break;
             case 'month':
-                startDate = new Date(now); startDate.setMonth(now.getMonth() - 1);
+                startDate = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
                 break;
             case 'year':
-                startDate = new Date(now); startDate.setFullYear(now.getFullYear() - 1);
+                startDate = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
                 break;
             default:
                 return trades || [];
         }
-        return (trades || []).filter(t => new Date(t.entryDate) >= startDate);
+        return (trades || []).filter(t => parseLocalDate(t.entryDate) >= startDate);
     }
 
     getTodayStats(trades) {
         const t = trades || [];
-        const todayKey = new Date().toDateString();
-        const today = t.filter(x => new Date(x.entryDate).toDateString() === todayKey);
+        const todayKey = getLocalDateKey(new Date());
+        const today = t.filter(x => getLocalDateKey(x.entryDate) === todayKey);
         const totalPL = calculateSum(t, 'profitLoss');
         const savedBal = parseFloat(localStorage.getItem('tv_starting_balance'));
         const starting = (typeof window.tvGetStartingBalance === 'function')
@@ -81,7 +81,8 @@ class Analytics {
         const losses = mt.filter(t => t.profitLoss < 0);
         const dayMap = {};
         mt.forEach(t => {
-            const k = String(t.entryDate).split('T')[0];
+            const k = getLocalDateKey(t.entryDate);
+            if (!k) return;
             dayMap[k] = (dayMap[k] || 0) + (t.profitLoss || 0);
         });
         const days = Object.entries(dayMap).map(([k, pl]) => ({ k, pl }));
@@ -100,7 +101,7 @@ class Analytics {
 
     getEquityCurveData(trades) {
         if (!trades || trades.length === 0) return { labels: [], data: [] };
-        const sorted = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const sorted = [...trades].sort((a, b) => parseLocalDate(a.entryDate) - parseLocalDate(b.entryDate));
         const labels = [], data = [];
         let cumulative = 0;
         for (const trade of sorted) {
@@ -114,7 +115,8 @@ class Analytics {
     getDailyPL(trades) {
         const map = {};
         (trades || []).forEach(t => {
-            const k = String(t.entryDate).split('T')[0];
+            const k = getLocalDateKey(t.entryDate);
+            if (!k) return;
             map[k] = (map[k] || 0) + (t.profitLoss || 0);
         });
         const keys = Object.keys(map).sort().slice(-30);
@@ -180,7 +182,9 @@ class Analytics {
         const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const map = {};
         (trades || []).forEach(t => {
-            const d = days[new Date(t.entryDate).getDay()];
+            const dt = parseLocalDate(t.entryDate);
+            if (isNaN(dt.getTime())) return;
+            const d = days[dt.getDay()];
             map[d] = (map[d] || 0) + (t.profitLoss || 0);
         });
         const data = days.map(d => map[d] || 0);
@@ -274,7 +278,7 @@ class Analytics {
         if (stratList.length) {
             stratList.sort((a, b) => b[1].pl - a[1].pl);
             const [name, s] = stratList[0];
-            if (s.pl > 0) out.push({ type: 'positive', text: `Your best-performing strategy is <strong>${name}</strong> with ${formatCurrency(s.pl)} net P/L across ${s.trades} trades.` });
+            if (s.pl > 0) out.push({ type: 'positive', text: `Your best-performing strategy is <strong>${escapeHtml(name)}</strong> with ${formatCurrency(s.pl)} net P/L across ${s.trades} trades.` });
         }
 
         // Session performance
@@ -286,7 +290,7 @@ class Analytics {
             const [bn, barr] = sesList[0];
             const [wn, warr] = sesList[sesList.length - 1];
             const bpl = calculateSum(barr, 'profitLoss'), wpl = calculateSum(warr, 'profitLoss');
-            if (bpl > wpl) out.push({ type: 'positive', text: `You perform better during the <strong>${bn}</strong> session (${formatCurrency(bpl)} vs ${formatCurrency(wpl)} in ${wn}).` });
+            if (bpl > wpl) out.push({ type: 'positive', text: `You perform better during the <strong>${escapeHtml(bn)}</strong> session (${formatCurrency(bpl)} vs ${formatCurrency(wpl)} in ${escapeHtml(wn)}).` });
         }
 
         // Long vs short win rate
@@ -300,7 +304,7 @@ class Analytics {
         }
 
         // Revenge trading detection
-        const sorted = [...t].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const sorted = [...t].sort((a, b) => parseLocalDate(a.entryDate) - parseLocalDate(b.entryDate));
         let consec = 0;
         const revenge = [];
         sorted.forEach(x => {
@@ -323,7 +327,9 @@ class Analytics {
         // Best day of week
         const dayMap = {};
         t.forEach(x => {
-            const d = new Date(x.entryDate).toLocaleDateString('en-US', { weekday: 'long' });
+            const dt = parseLocalDate(x.entryDate);
+            if (isNaN(dt.getTime())) return;
+            const d = dt.toLocaleDateString('en-US', { weekday: 'long' });
             (dayMap[d] = dayMap[d] || []).push(x);
         });
         const dayList = Object.entries(dayMap).filter(([n, a]) => a.length >= 3);

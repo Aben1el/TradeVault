@@ -227,6 +227,8 @@ class Dashboard {
     renderRecent(trades) {
         const el = document.getElementById('recentTradesList');
         if (!el) return;
+        const viewAll = document.getElementById('viewAllTradesBtn');
+        if (viewAll) viewAll.onclick = () => app.navigateTo('trades');
         if (!trades || trades.length === 0) {
             el.innerHTML = `<div class="empty-state">
                 <h3>No trades yet</h3>
@@ -235,20 +237,20 @@ class Dashboard {
             </div>`;
             return;
         }
-        const recent = [...trades].sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate)).slice(0, 5);
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s ?? ''));
+        const recent = [...trades].sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).slice(0, 5);
         el.innerHTML = recent.map(t => `
             <div class="recent-row" onclick="trades.showTradeDetail('${String(t.id).replace(/'/g, "\\'")}')">
                 <div class="recent-left">
-                    <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${t.direction || 'N/A'}</span>
+                    <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
                     <div>
-                        <div class="recent-symbol">${t.symbol || 'Unknown'}</div>
-                        <div class="recent-meta">${formatDate(t.entryDate)} · ${t.strategy || 'No strategy'} · ${formatNumber(t.rMultiple, 2)}R</div>
+                        <div class="recent-symbol">${esc(t.symbol || 'Unknown')}</div>
+                        <div class="recent-meta">${formatDate(t.entryDate)} · ${esc(t.strategy || 'No strategy')} · ${formatNumber(t.rMultiple, 2)}R</div>
                     </div>
                 </div>
                 <div class="recent-pl ${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</div>
             </div>`).join('');
-        const viewAll = document.getElementById('viewAllTradesBtn');
-        if (viewAll) viewAll.onclick = () => app.navigateTo('trades');
     }
 
     renderInsights(trades) {
@@ -322,7 +324,24 @@ class Dashboard {
         const trades = await db.getAllTrades();
         Object.values(this.analyticsCharts).forEach(c => c && c.destroy());
         this.analyticsCharts = {};
-        if (!trades || trades.length === 0) return;
+        const grid = document.querySelector('#analytics .analytics-full-grid');
+        const oldEmpty = document.getElementById('analyticsEmptyState');
+        if (oldEmpty) oldEmpty.remove();
+        if (!trades || trades.length === 0) {
+            if (grid) {
+                grid.querySelectorAll('.chart-container').forEach(c => { c.style.display = 'none'; });
+                const empty = document.createElement('div');
+                empty.id = 'analyticsEmptyState';
+                empty.className = 'empty-state';
+                empty.style.gridColumn = '1 / -1';
+                empty.innerHTML = `<h3>No analytics yet</h3><p>Add your first trade to unlock monthly P&amp;L, session, R-multiple, and grade analytics.</p><button class="btn btn-primary" onclick="trades.showTradeModal()">+ Add Your First Trade</button>`;
+                grid.prepend(empty);
+            }
+            return;
+        }
+        if (grid) {
+            grid.querySelectorAll('.chart-container').forEach(c => { c.style.display = ''; });
+        }
         const pal = tvChartPalette();
         const mo = document.getElementById('monthlyChart');
         if (mo) {

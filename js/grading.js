@@ -109,11 +109,15 @@
     }
 
     // 3. Cost of Mistakes Chart in Analytics
+    let costSeq = 0;
     async function costOfMistakes() {
         const grid = document.querySelector('.analytics-full-grid');
-        if (!grid || document.getElementById('costCard') || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const seq = ++costSeq;
+        const existingCost0 = document.getElementById('costCard');
+        if (existingCost0) existingCost0.remove();
         const trades = await db.getAllTrades();
-        if (!trades.length) return;
+        if (seq !== costSeq || !trades.length) return;
 
         const mistakes = {};
         trades.forEach(t => {

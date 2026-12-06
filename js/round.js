@@ -63,7 +63,8 @@
         if (existing) existing.remove();
         const trades = await db.getAllTrades();
         if (seq !== streakSeq || !trades.length) return;
-        const s = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const s = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
         let cur = 0;
         for (const t of s) { cur = t.profitLoss > 0 ? cur + 1 : 0; }
         const stale = document.getElementById('streakChip');

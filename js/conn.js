@@ -137,10 +137,12 @@ void Sync() {
         };
         card.querySelector('#connEA').onclick = () => {
             const blob = new Blob([eaFile(key.token)], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
+            a.href = url;
             a.download = 'TradeVaultSync.mq5';
             a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('EA downloaded ✅');
         };
         card.querySelector('#connRegen').onclick = async () => {
@@ -162,10 +164,11 @@ void Sync() {
             const { data } = await tvClient.from('broker_trades').select('*').eq('user_id', curUid).eq('imported', false);
             if (!data || data.length === 0) return showToast('No pending syncs');
             let n = 0;
+            const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => new Date(d).toISOString().split('T')[0]);
             for (const r of data) {
                 await db.addTrade({
                     symbol: r.symbol, direction: r.direction, profitLoss: parseFloat(r.profit),
-                    entryDate: r.closed_at ? new Date(r.closed_at * 1000).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+                    entryDate: r.closed_at ? dateKey(new Date(r.closed_at * 1000)) : dateKey(new Date()),
                     entryPrice: 0, exitPrice: 0, strategy: 'Broker Sync', notes: 'Auto-synced from broker', tags: 'SYNC'
                 });
                 await tvClient.from('broker_trades').update({ imported: true }).eq('id', r.id).eq('user_id', curUid);
