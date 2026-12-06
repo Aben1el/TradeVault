@@ -105,14 +105,15 @@
     }
 
     function injectButton() {
-        const dashHeader = document.querySelector('.dash-header');
+        const dashHeader = document.querySelector('#dashboard .dash-header') || document.querySelector('.dash-header');
         if (!dashHeader || document.getElementById('weeklyReviewBtn')) return;
         const btn = document.createElement('button');
         btn.id = 'weeklyReviewBtn'; btn.className = 'btn btn-secondary';
-        btn.style.marginLeft = '0.5rem'; btn.textContent = 'Weekly Review';
+        btn.textContent = 'Weekly Review';
         btn.onclick = generateReview;
-        const monthlyBtn = document.getElementById('monthlyReportBtn');
-        if (monthlyBtn) monthlyBtn.after(btn); else dashHeader.appendChild(btn);
+        const host = dashHeader.querySelector('.dash-header-tools') || dashHeader.querySelector('.dash-header-right') || dashHeader;
+        const reportBtn = document.getElementById('reportBtn') || document.getElementById('monthlyReportBtn');
+        if (reportBtn && reportBtn.parentElement === host) reportBtn.after(btn); else host.appendChild(btn);
     }
 
     function boot() {

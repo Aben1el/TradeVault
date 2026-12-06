@@ -4,7 +4,8 @@
     st.textContent = `
         .grade-badge { padding: .2rem .7rem; border-radius: 100px; font-size: .75rem; font-weight: 800; margin-left: .8rem; vertical-align: middle; }
         .grade-A { background: rgba(46,189,133,.15); color: #2ebd85; border: 1px solid rgba(46,189,133,.4); }
-        .grade-B { background: rgba(99,102,241,.15); color: #7c7ff2; border: 1px solid rgba(99,102,241,.4); }
+        .grade-B { background: rgba(217,224,231,.14); color: #D9E0E7; border: 1px solid rgba(217,224,231,.35); }
+        html[data-theme="light"] .grade-B { background: rgba(15,23,42,.08); color: #1E293B; border-color: rgba(15,23,42,.25); }
         .grade-C { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.4); }
         .grade-D { background: rgba(249,115,22,.15); color: #f97316; border: 1px solid rgba(249,115,22,.4); }
         .grade-F { background: rgba(229,83,107,.15); color: #e5536b; border: 1px solid rgba(229,83,107,.4); }

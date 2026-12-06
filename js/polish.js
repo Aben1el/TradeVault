@@ -2,13 +2,13 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        ::selection { background: rgba(99, 102, 241, 0.35); }
+        ::selection { background: rgba(217, 224, 231, 0.25); }
         /* ONE modal visible — forever */
         .modal-overlay { flex-direction: column !important; }
         .modal-overlay > .modal:not(:last-child) { display: none !important; }
         .tv-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 500;
-            background: linear-gradient(90deg, #6366f1, #8b5cf6);
-            box-shadow: 0 0 12px rgba(99,102,241,.6); }
+            background: linear-gradient(90deg, #E2E8EE, #99A3AE);
+            box-shadow: 0 0 12px rgba(217,224,231,.45); }
         .tv-lightbox { position: fixed; inset: 0; z-index: 600; background: rgba(5,5,8,.9);
             backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
             padding: 2rem; cursor: zoom-out; animation: tvFade .25s ease; }
@@ -108,7 +108,7 @@
     function confetti() {
         if (reduced || sessionStorage.getItem('tv_confetti')) return;
         sessionStorage.setItem('tv_confetti', '1');
-        const colors = ['#6366f1', '#8b5cf6', '#2ebd85', '#f59e0b', '#e5536b', '#ffffff'];
+        const colors = ['#D9E0E7', '#AEB6BF', '#2ebd85', '#f59e0b', '#e5536b', '#ffffff'];
         for (let i = 0; i < 26; i++) {
             const c = document.createElement('div');
             c.className = 'tv-confetti';

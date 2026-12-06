@@ -14,7 +14,8 @@
         .score-bars { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem 1.6rem; margin-top: .9rem; }
         .sbar small { display: flex; justify-content: space-between; font-size: .68rem; color: var(--text-secondary); margin-bottom: .3rem; }
         .sbar .track { height: 6px; border-radius: 100px; background: rgba(255,255,255,.07); overflow: hidden; }
-        .sbar .fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#6366f1,#8b5cf6); transition: width .8s cubic-bezier(.22,1,.36,1); }
+        .sbar .fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#E2E8EE,#99A3AE); transition: width .8s cubic-bezier(.22,1,.36,1); }
+        html[data-theme="light"] .sbar .fill { background: linear-gradient(90deg,#1E293B,#0F172A); }
         @media (max-width: 640px) { .score-bars { grid-template-columns: 1fr; } }
         .tv-keys { position: fixed; inset: 0; z-index: 750; background: rgba(5,5,8,.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: tvFade .2s ease; }
         .tv-keys-box { width: min(420px, 92vw); background: rgba(22,22,28,.97); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 1.6rem; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
@@ -47,17 +48,17 @@
         const dayArr = Object.values(days);
         const control = Math.round(dayArr.filter(n => n <= 4).length / dayArr.length * 100);
 
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         const score = Math.round(discipline * .3 + winRate * .3 + journaling * .2 + control * .2);
-        const grade = score >= 85 ? ['S', '#2ebd85'] : score >= 70 ? ['A', '#2ebd85'] : score >= 55 ? ['B', '#7c7ff2'] : score >= 40 ? ['C', '#f59e0b'] : ['D', '#e5536b'];
+        const grade = score >= 85 ? ['S', '#2ebd85'] : score >= 70 ? ['A', '#2ebd85'] : score >= 55 ? ['B', isLight ? '#334155' : '#D9E0E7'] : score >= 40 ? ['C', '#f59e0b'] : ['D', '#e5536b'];
 
         const C = 2 * Math.PI * 52;
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         const card = document.createElement('div');
         card.id = 'scoreCard'; card.className = 'score-card';
         card.innerHTML = `
             <div class="score-gauge">
                 <svg viewBox="0 0 120 120">
-                    <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+                    <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${isLight ? '#1E293B' : '#E2E8EE'}"/><stop offset="1" stop-color="${isLight ? '#0F172A' : '#99A3AE'}"/></linearGradient></defs>
                     <circle cx="60" cy="60" r="52" stroke="${isLight ? 'rgba(15,23,42,.10)' : 'rgba(255,255,255,.08)'}" stroke-width="10" fill="none"/>
                     <circle cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - score / 100)}"/>
                 </svg>
@@ -74,8 +75,8 @@
                 </div>
             </div>`;
         document.querySelectorAll('#scoreCard').forEach(el => el.remove());
-        const today = document.getElementById('todayGrid');
-        if (today) today.before(card); else dash.querySelector('.dash-header').after(card);
+        const anchor = document.getElementById('weekCard') || document.getElementById('quoteCard') || document.getElementById('todayGrid');
+        if (anchor) anchor.before(card); else dash.querySelector('.dash-header').after(card);
     }
 
     let keysBox = null;

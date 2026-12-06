@@ -28,9 +28,8 @@
         #sidebarProfile { cursor: pointer; transition: opacity 0.2s ease; }
         #sidebarProfile:hover { opacity: 0.85; }
         .user-avatar-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.12); }
-        .back-btn { top: auto !important; bottom: 1.25rem !important; right: 1.25rem !important; z-index: 95 !important; }
         #addTradeBtn { transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-        #addTradeBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45) !important; }
+        #addTradeBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 24px rgba(217, 224, 231, 0.22) !important; }
         #addTradeBtn:active { transform: translateY(0) scale(0.97) !important; }
         .filter-btn, .month-btn, .nav-btn-menu { transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
         .filter-btn:hover { transform: translateY(-1px); }
@@ -44,18 +43,7 @@
         @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
         .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card, .section.active .chart-container { animation: cardIn 0.55s var(--ease-smooth) backwards; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .chart-container { height: auto !important; }
-        .chart-container canvas { width: 100% !important; height: 260px !important; flex: 0 0 auto !important; }
-        .chart-container.tall canvas { height: 320px !important; }
-        .dash-two-col .chart-container { min-height: 0 !important; }
         @media (max-width: 900px) { .grid-column, .col-2 { animation-duration: 25s !important; } }
-        @media (max-width: 560px) {
-            .chart-container canvas { height: 220px !important; }
-            .chart-container.tall canvas { height: 260px !important; }
-            .monthly-grid { grid-template-columns: 1fr 1fr !important; }
-            .today-value { font-size: 1.25rem !important; }
-            .today-card { padding: 1rem 1.125rem !important; }
-        }
         @media (max-width: 768px) {
             .table-action-btn { width: 40px !important; height: 40px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
             .search-input, .filter-select, .form-control { font-size: 1rem !important; }
@@ -245,12 +233,15 @@
                     <h1 id="greetingTitle">Welcome back, Trader</h1>
                     <p class="dash-subtitle">Here's your trading performance overview</p>
                 </div>
-                <div class="date-filter">
-                    <button class="filter-btn active" data-filter="all">All Time</button>
-                    <button class="filter-btn" data-filter="year">This Year</button>
-                    <button class="filter-btn" data-filter="month">This Month</button>
-                    <button class="filter-btn" data-filter="week">This Week</button>
-                    <button class="filter-btn" data-filter="today">Today</button>
+                <div class="dash-header-right">
+                    <div class="dash-header-tools"></div>
+                    <div class="date-filter">
+                        <button class="filter-btn active" data-filter="all">All Time</button>
+                        <button class="filter-btn" data-filter="year">This Year</button>
+                        <button class="filter-btn" data-filter="month">This Month</button>
+                        <button class="filter-btn" data-filter="week">This Week</button>
+                        <button class="filter-btn" data-filter="today">Today</button>
+                    </div>
                 </div>
             </div>
             <div class="today-grid" id="todayGrid"></div>

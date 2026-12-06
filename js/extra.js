@@ -2,7 +2,7 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        .onb-card { margin: 0 0 1.5rem; padding: 1.25rem 1.5rem; border-radius: 14px; border: 1px solid rgba(99,102,241,.35); background: linear-gradient(90deg, rgba(99,102,241,.12), rgba(139,92,246,.06)); animation: cardIn .5s ease backwards; }
+        .onb-card { margin: 0 0 1.5rem; padding: 1.25rem 1.5rem; border-radius: 14px; border: 1px solid rgba(217,224,231,.2); background: linear-gradient(90deg, rgba(217,224,231,.07), rgba(217,224,231,.02)); animation: cardIn .5s ease backwards; }
         .onb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
         .onb-head strong { font-size: .95rem; }
         #onbX { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: .9rem; }
@@ -143,8 +143,12 @@
         card.id = 'onbCard'; card.className = 'onb-card';
         card.innerHTML = `<div class="onb-head"><strong>🚀 Get started with TradeVault</strong><button id="onbX" title="Dismiss">✕</button></div>` +
             steps.map(s => `<div class="onb-step ${s.ok ? 'done' : ''}">${s.ok ? '✅' : '○'} ${s.t}</div>`).join('');
+        const funded = document.getElementById('fundedPanel');
+        const today = document.getElementById('todayGrid');
         const hdr = dash.querySelector('.dash-header');
-        if (hdr) hdr.after(card);
+        if (funded) funded.after(card);
+        else if (today) today.before(card);
+        else if (hdr) hdr.after(card);
         card.querySelector('#onbX').onclick = () => { localStorage.setItem('tv_onb_dismissed', '1'); card.remove(); };
     }
 

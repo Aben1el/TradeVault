@@ -35,7 +35,7 @@
 
 .trade-card:hover {
     transform: translateY(-4px) scale(1.01);
-    border-color: rgba(99, 102, 241, 0.2);
+    border-color: rgba(217, 224, 231, 0.22);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
     background: rgba(26, 26, 30, 0.8);
 }
@@ -139,12 +139,12 @@
     border-radius: 100px;
     font-weight: 600;
     font-size: 0.9375rem;
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     transition: all 0.3s ease;
 }
 
 #addTradeBtn:hover {
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 24px rgba(217, 224, 231, 0.22);
     transform: translateY(-2px);
 }
 
@@ -208,9 +208,9 @@
 }
 .search-input:focus { 
     outline: none; 
-    border-color: rgba(99, 102, 241, 0.4); 
+    border-color: rgba(217, 224, 231, 0.4); 
     background: rgba(26, 26, 30, 0.8);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 3px rgba(217, 224, 231, 0.12);
 }
 .search-input::placeholder { color: rgba(255, 255, 255, 0.3); }
 
@@ -226,7 +226,7 @@
     backdrop-filter: blur(8px);
 }
 .filter-select:hover { border-color: rgba(255, 255, 255, 0.15); }
-.filter-select:focus { outline: none; border-color: rgba(99, 102, 241, 0.4); }
+.filter-select:focus { outline: none; border-color: rgba(217, 224, 231, 0.4); }
 
 .filters-bar { 
     display: flex; 
@@ -256,7 +256,7 @@
 
 .strategy-card:hover, .goal-card:hover { 
     transform: translateY(-4px); 
-    border-color: rgba(99, 102, 241, 0.2);
+    border-color: rgba(217, 224, 231, 0.22);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
     background: rgba(26, 26, 30, 0.8);
 }
@@ -308,7 +308,7 @@
 }
 .insight-item { 
     padding: 1.25rem; 
-    background: rgba(99, 102, 241, 0.05); 
+    background: rgba(217, 224, 231, 0.05); 
     border-radius: 12px; 
     margin-bottom: 0.75rem; 
     border-left: 3px solid var(--accent-primary); 
@@ -470,4 +470,22 @@
     .btn { min-height: 44px; }
     .pagination-btn { min-height: 40px; }
     .filter-btn { min-height: 38px; }
+}
+
+/* =========================================
+   FORM GRID & PRO CALCULATOR SPACING
+   ========================================= */
+#proCalcCard {
+    margin-bottom: 1.5rem;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+.form-grid .full {
+    grid-column: 1 / -1;
+}
+@media (max-width: 680px) {
+    .form-grid { grid-template-columns: 1fr; }
 }

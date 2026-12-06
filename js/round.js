@@ -47,18 +47,27 @@
         el.id = 'quoteCard'; el.className = 'quote-card';
         el.innerHTML = `“${QUOTES[idx][0]}” — <b>${QUOTES[idx][1]}</b>`;
         const week = document.getElementById('weekCard');
-        if (week) week.after(el); else dash.querySelector('.dash-header').after(el);
+        const today = document.getElementById('todayGrid');
+        if (week) week.after(el);
+        else if (today) today.before(el);
+        else dash.querySelector('.dash-header').after(el);
     }
 
     // ---------- 3. streak flame in sidebar ----------
+    let streakSeq = 0;
     async function streakChip() {
         const nameEl = document.getElementById('sidebarUserName');
-        if (!nameEl || document.getElementById('streakChip') || typeof db === 'undefined') return;
+        if (!nameEl || typeof db === 'undefined') return;
+        const seq = ++streakSeq;
+        const existing = document.getElementById('streakChip');
+        if (existing) existing.remove();
         const trades = await db.getAllTrades();
-        if (!trades.length) return;
+        if (seq !== streakSeq || !trades.length) return;
         const s = [...trades].sort((a, b) => new Date(a.entryDate) - new Date(b.entryDate));
         let cur = 0;
         for (const t of s) { cur = t.profitLoss > 0 ? cur + 1 : 0; }
+        const stale = document.getElementById('streakChip');
+        if (stale) stale.remove();
         if (cur >= 2) {
             const c = document.createElement('span');
             c.id = 'streakChip'; c.className = 'streak-chip';
@@ -70,6 +79,7 @@
     function boot() { fixAch(); quoteCard(); streakChip(); }
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
+    window.addEventListener('tv-scope-changed', () => streakChip());
 
     const mc = document.getElementById('mainContent');
     if (mc) new MutationObserver(() => { if (mc.style.display === 'block') { quoteCard(); streakChip(); } }).observe(mc, { attributes: true, attributeFilter: ['style'] });

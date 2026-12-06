@@ -85,7 +85,8 @@
         b.className = 'btn btn-secondary';
         b.textContent = '📄 Monthly Report';
         b.onclick = openReport;
-        header.appendChild(b);
+        const host = header.querySelector('.dash-header-tools') || header.querySelector('.dash-header-right') || header;
+        host.appendChild(b);
     }
 
     async function openReport() {

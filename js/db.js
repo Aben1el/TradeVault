@@ -517,6 +517,7 @@ const db = new Database();
     ['js/accounts.js?v=2', 'js/funded.js?v=2', 'js/calendar.js', 'js/polish.js', 'js/share.js', 'js/palette.js?v=9', 'js/extra.js', 'js/momentum.js', 'js/report.js', 'js/level.js', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=2', 'js/sync.js', 'js/conn.js', 'js/score.js'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
+        s.async = false;
         document.body.appendChild(s);
     });
 })();

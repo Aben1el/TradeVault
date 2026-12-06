@@ -2,12 +2,12 @@
 .acc-switcher { position: relative; padding: 0.875rem 1rem; border-bottom: 1px solid var(--border-color); }
 .acc-current {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-    background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);
+    background: rgba(217, 224, 231, 0.07); border: 1px solid rgba(217, 224, 231, 0.2);
     color: var(--text-primary); border-radius: 12px; padding: 0.625rem 0.875rem;
     font-size: 0.8125rem; font-weight: 600; cursor: pointer; font-family: inherit;
     transition: all 0.2s ease;
 }
-.acc-current:hover { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); }
+.acc-current:hover { background: rgba(217, 224, 231, 0.13); border-color: rgba(217, 224, 231, 0.34); }
 .acc-menu {
     position: absolute; left: 1rem; right: 1rem; top: calc(100% - 0.4rem); z-index: 60;
     background: rgba(18, 18, 22, 0.97); border: 1px solid rgba(255, 255, 255, 0.1);
@@ -22,7 +22,7 @@
     cursor: pointer; font-family: inherit; transition: all 0.15s ease;
 }
 .acc-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.acc-item.active { background: rgba(99, 102, 241, 0.15); color: #fff; }
+.acc-item.active { background: rgba(217, 224, 231, 0.14); color: #fff; }
 .acc-add { color: #E6ECF2; font-weight: 600; border-top: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0 0 10px 10px; }
 
 /* ============ ACCOUNT MODAL ============ */
@@ -118,7 +118,7 @@ html[data-theme="light"] .acc-type.selected {
 .funded-panel { margin: 0 0 1.75rem; }
 .funded-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
 .funded-firm { font-size: 1.125rem; font-weight: 800; letter-spacing: -0.01em; }
-.funded-phase { margin-left: 0.625rem; padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35); }
+.funded-phase { margin-left: 0.625rem; padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(217, 224, 231, 0.12); color: #E6ECF2; border: 1px solid rgba(217, 224, 231, 0.28); }
 .funded-type { font-size: 0.75rem; color: var(--text-secondary); }
 .funded-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
 .funded-card {
@@ -127,15 +127,16 @@ html[data-theme="light"] .acc-type.selected {
     padding: 1.1rem 1.25rem; position: relative; overflow: hidden;
     transition: all 0.25s ease; animation: cardIn 0.55s var(--ease-smooth) backwards;
 }
-.funded-card:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.3); }
+.funded-card:hover { transform: translateY(-2px); border-color: rgba(217, 224, 231, 0.24); }
 .funded-card.wide { grid-column: span 2; }
-.funded-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #8b5cf6, #6366f1); opacity: 0.7; }
+.funded-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 224, 231, 0.28), transparent); opacity: 0.9; }
+html[data-theme="light"] .funded-card::before { display: none; }
 .f-label { font-size: 0.6875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.4rem; }
 .f-value { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
 .f-of { font-size: 0.875rem; color: var(--text-tertiary); font-weight: 600; }
 .f-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.35rem; }
 .f-bar { height: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 100px; overflow: hidden; margin: 0.625rem 0 0.375rem; }
-.f-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #6366f1); border-radius: 100px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.f-fill { height: 100%; background: linear-gradient(90deg, #E2E8EE, #99A3AE); border-radius: 100px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
 .funded-alert { margin-top: 0.875rem; padding: 0.875rem 1.1rem; border-radius: 12px; font-size: 0.8125rem; line-height: 1.5; animation: cardIn 0.5s ease backwards; }
 .funded-alert.warn { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); color: #fcd34d; }
 .funded-alert.danger { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }

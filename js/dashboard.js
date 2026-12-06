@@ -1,10 +1,3 @@
-// Load the Moonstone runtime patcher
-(function () {
-    var s = document.createElement('script');
-    s.src = 'js/palette.js?v=6';
-    document.head.appendChild(s);
-})();
-
 // Dashboard Module — professional chart system (Moonstone palette)
 const CHART_COLORS = {
     green: '#3FA87A',

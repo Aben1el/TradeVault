@@ -77,7 +77,7 @@
                     <span class="funded-firm">${acc.firm_name || 'Prop Firm'}</span>
                     <span class="funded-phase">${acc.phase || 'Funded'}</span>
                 </div>
-                <span class="funded-type">🟣 Funded Account</span>
+                <span class="funded-type">◆ Funded Account</span>
             </div>
             <div class="funded-grid">
                 <div class="funded-card">

@@ -2,7 +2,7 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        .acc-sum { padding: .7rem .9rem; margin-bottom: .5rem; border-radius: 12px; background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.25); font-size: .72rem; color: var(--text-secondary); display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+        .acc-sum { padding: .7rem .9rem; margin-bottom: .5rem; border-radius: 12px; background: rgba(217,224,231,.06); border: 1px solid rgba(217,224,231,.16); font-size: .72rem; color: var(--text-secondary); display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
         .acc-sum b { color: var(--text-primary); }
         .pf-btnrow { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; }
         .plan-view { margin-top: .6rem; padding: .7rem .9rem; border-radius: 12px; background: rgba(46,189,133,.07); border: 1px solid rgba(46,189,133,.3); font-size: .75rem; color: var(--text-secondary); white-space: pre-wrap; display: none; }
@@ -194,10 +194,13 @@
         const agg = days.map(() => ({ n: 0, pl: 0 }));
         trades.forEach(t => { const d = new Date(t.entryDate).getDay(); agg[d].n++; agg[d].pl += t.profitLoss || 0; });
         grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Performance by Day of Week</h3><canvas id="dowCanvas"></canvas></div>');
+        const pal = typeof tvChartPalette === 'function' ? tvChartPalette() : {
+            green: '#3FA87A', red: '#D66A6A', text: '#A6AEB6', grid: 'rgba(217,224,231,0.06)'
+        };
         new Chart(document.getElementById('dowCanvas'), {
             type: 'bar',
-            data: { labels: days, datasets: [{ data: agg.map(a => a.n ? +(a.pl / a.n).toFixed(2) : 0), backgroundColor: agg.map(a => (a.n && a.pl >= 0) ? 'rgba(46,189,133,.6)' : 'rgba(229,83,107,.6)'), borderRadius: 6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#8a8a93' } }, y: { ticks: { color: '#8a8a93', callback: v => '$' + v } } } }
+            data: { labels: days, datasets: [{ data: agg.map(a => a.n ? +(a.pl / a.n).toFixed(2) : 0), backgroundColor: agg.map(a => (a.n && a.pl >= 0) ? pal.green : pal.red), borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: pal.text } }, y: { grid: { color: pal.grid }, ticks: { color: pal.text, callback: v => '$' + v } } } }
         });
     }
 

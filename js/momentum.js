@@ -14,7 +14,8 @@
         .week-item { text-align: center; }
         .week-item b { display: block; font-size: 1.05rem; }
         .week-item small { color: var(--text-secondary); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
-        :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgba(99,102,241,.7); outline-offset: 2px; border-radius: 8px; }
+        :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgba(217,224,231,.65); outline-offset: 2px; border-radius: 8px; }
+        html[data-theme="light"] :is(button, a, input, select, textarea):focus-visible { outline-color: rgba(15,23,42,.55); }
     `;
     document.head.appendChild(st);
 
@@ -109,8 +110,15 @@
             <div class="week-item"><b>${tw.length}</b><small>Trades</small></div>
             <div class="week-item"><b>${wr(tw)}%</b><small>Win rate</small></div>
             <div class="week-item"><b class="${sum(tw) >= sum(lw) ? 'text-success' : 'text-danger'}">${lw.length === 0 ? '—' : (sum(tw) >= sum(lw) ? '▲ better' : '▼ worse')}</b><small>vs last week</small></div>`;
+        const quote = document.getElementById('quoteCard');
+        const today = document.getElementById('todayGrid');
+        const scoreEl = document.getElementById('scoreCard');
         const onb = document.getElementById('onbCard');
-        if (onb) onb.after(card); else dash.querySelector('.dash-header').after(card);
+        if (quote) quote.before(card);
+        else if (today) today.before(card);
+        else if (scoreEl) scoreEl.after(card);
+        else if (onb) onb.after(card);
+        else dash.querySelector('.dash-header').after(card);
     }
 
     // ================= STRATEGY DEEP-DIVE =================

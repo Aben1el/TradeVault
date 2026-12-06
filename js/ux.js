@@ -23,7 +23,7 @@
         .skel.calc .title { height: 18px; width: 70%; margin-bottom: .5rem; }
         .skel.calc .lbl { height: 10px; width: 30%; }
         .skel.calc .inp { height: 42px; width: 100%; border-radius: 10px; }
-        .skel.calc .btn { height: 38px; width: 100px; margin-top: auto; border-radius: 10px; background: rgba(99,102,241,.15); }
+        .skel.calc .btn { height: 38px; width: 100px; margin-top: auto; border-radius: 10px; background: rgba(217,224,231,.12); }
 
         /* Journal Card Skeleton */
         .skel.jcard { height: 140px; padding: 1rem; border-radius: 14px; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }

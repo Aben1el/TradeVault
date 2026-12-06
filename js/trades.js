@@ -19,7 +19,6 @@
         .tf-shot-chip { position: relative; width: 62px; height: 46px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
         .tf-shot-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .tf-shot-del { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: none; background: rgba(10,12,16,.8); color: #fff; font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
         .tf-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-bottom: .5rem; }
         .tf-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
         .modal.modal-compact { max-width: 780px; }
@@ -32,8 +31,8 @@
         .modal.modal-compact #tradeForm .form-control { padding: .46rem .68rem; font-size: .84rem; }
         .modal.modal-compact #tradeForm textarea.form-control { min-height: 52px; padding: .48rem .68rem; }
         .modal.modal-compact #tradeForm .tf-top-bar #planPeek { margin-bottom: .35rem !important; }
-        @media (max-width: 680px) { .form-grid, .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 460px) { .form-grid, .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr; } }
+        @media (max-width: 680px) { .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 460px) { .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr; } }
     `;
     document.head.appendChild(st);
 

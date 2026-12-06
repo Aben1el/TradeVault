@@ -67,59 +67,69 @@
         const user = (window.tvProfile && window.tvProfile.username) ||
             (document.getElementById('sidebarUserName') || {}).textContent || 'Trader';
 
-        // ---- draw ----
+        // ---- draw (Moonstone + Liquid Glass) ----
         const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
         const x = c.getContext('2d');
 
-        x.fillStyle = '#0a0a0a'; x.fillRect(0, 0, 1080, 1080);
-        let g = x.createRadialGradient(160, 140, 0, 160, 140, 760);
-        g.addColorStop(0, 'rgba(99,102,241,0.28)'); g.addColorStop(1, 'rgba(99,102,241,0)');
+        const bgGrad = x.createLinearGradient(0, 0, 0, 1080);
+        bgGrad.addColorStop(0, '#080A0D'); bgGrad.addColorStop(0.5, '#0C0F14'); bgGrad.addColorStop(1, '#090B0E');
+        x.fillStyle = bgGrad; x.fillRect(0, 0, 1080, 1080);
+
+        let g = x.createRadialGradient(170, 150, 0, 170, 150, 760);
+        g.addColorStop(0, 'rgba(217,224,231,0.14)'); g.addColorStop(1, 'rgba(217,224,231,0)');
         x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+        let g2 = x.createRadialGradient(900, 920, 0, 900, 920, 680);
+        g2.addColorStop(0, 'rgba(107,115,125,0.14)'); g2.addColorStop(1, 'rgba(107,115,125,0)');
+        x.fillStyle = g2; x.fillRect(0, 0, 1080, 1080);
+
         x.save(); x.translate(300, -100); x.rotate(0.4);
         const rg = x.createLinearGradient(0, 0, 420, 0);
-        rg.addColorStop(0, 'rgba(255,255,255,0.10)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
         x.fillStyle = rg; x.fillRect(-260, -200, 460, 1700); x.restore();
 
-        x.strokeStyle = 'rgba(146,156,176,0.55)'; x.lineWidth = 3;
-        rr(x, 28, 28, 1024, 1024, 40); x.stroke();
+        x.fillStyle = 'rgba(217,224,231,0.032)';
+        rr(x, 32, 32, 1016, 1016, 42); x.fill();
+        x.strokeStyle = 'rgba(217,224,231,0.20)'; x.lineWidth = 2;
+        rr(x, 32, 32, 1016, 1016, 42); x.stroke();
 
-        drawBrandBadge(x, 66, 74);
-        x.fillStyle = '#ffffff'; x.font = '700 44px Inter, Arial, sans-serif';
-        x.fillText('TradeVault', 196, 144);
+        drawBrandBadge(x, 80, 76);
+        x.fillStyle = '#F1F5F9'; x.font = '700 42px Inter, Arial, sans-serif';
+        x.fillText('TradeVault', 208, 142);
 
-        x.fillStyle = '#8a8a93'; x.font = '500 34px Inter, Arial, sans-serif';
-        x.textAlign = 'right'; x.fillText(cells['Date'] || '', 1000, 140); x.textAlign = 'left';
+        x.fillStyle = '#8B949E'; x.font = '500 32px Inter, Arial, sans-serif';
+        x.textAlign = 'right'; x.fillText(cells['Date'] || '', 1000, 138); x.textAlign = 'left';
 
-        x.fillStyle = '#ffffff'; x.font = '800 116px Inter, Arial, sans-serif';
-        x.fillText(symbol, 80, 400);
+        x.fillStyle = '#F1F5F9'; x.font = '800 112px Inter, Arial, sans-serif';
+        x.fillText(symbol, 80, 396);
 
         const long = dir.includes('LONG');
-        x.fillStyle = long ? 'rgba(46,189,133,0.15)' : 'rgba(229,83,107,0.15)';
+        x.fillStyle = long ? 'rgba(63,168,122,0.14)' : 'rgba(214,106,106,0.14)';
         rr(x, 80, 440, 240, 76, 38); x.fill();
-        x.strokeStyle = long ? 'rgba(46,189,133,0.5)' : 'rgba(229,83,107,0.5)'; x.lineWidth = 2; rr(x, 80, 440, 240, 76, 38); x.stroke();
-        x.fillStyle = long ? '#2ebd85' : '#e5536b'; x.font = '700 40px Inter, Arial, sans-serif';
+        x.strokeStyle = long ? 'rgba(63,168,122,0.45)' : 'rgba(214,106,106,0.45)'; x.lineWidth = 2; rr(x, 80, 440, 240, 76, 38); x.stroke();
+        x.fillStyle = long ? '#3FA87A' : '#D66A6A'; x.font = '700 38px Inter, Arial, sans-serif';
         x.textAlign = 'center'; x.fillText(dir, 200, 492); x.textAlign = 'left';
 
-        x.fillStyle = '#a0a0a0'; x.font = '500 40px Inter, Arial, sans-serif';
+        x.fillStyle = '#AEB6BF'; x.font = '500 38px Inter, Arial, sans-serif';
         x.fillText(`Entry ${cells['Entry'] || '—'}   →   Exit ${cells['Exit'] || '—'}`, 80, 610);
 
         x.save();
-        x.shadowColor = positive ? 'rgba(46,189,133,0.55)' : 'rgba(229,83,107,0.55)';
-        x.shadowBlur = 60;
-        x.fillStyle = positive ? '#2ebd85' : '#e5536b';
-        x.font = '800 168px Inter, Arial, sans-serif';
-        x.fillText(pl || '$0.00', 80, 810);
+        x.shadowColor = positive ? 'rgba(63,168,122,0.42)' : 'rgba(214,106,106,0.42)';
+        x.shadowBlur = 52;
+        x.fillStyle = positive ? '#3FA87A' : '#D66A6A';
+        x.font = '800 162px Inter, Arial, sans-serif';
+        x.fillText(pl || '$0.00', 80, 806);
         x.restore();
 
-        x.fillStyle = '#8a8a93'; x.font = '500 36px Inter, Arial, sans-serif';
-        x.fillText(`${rVal ? rVal + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' && cells['Strategy'] !== '—' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`, 80, 900);
+        x.fillStyle = '#8B949E'; x.font = '500 34px Inter, Arial, sans-serif';
+        x.fillText(`${rVal ? rVal + '  •  ' : ''}${cells['Strategy'] && cells['Strategy'] !== 'N/A' && cells['Strategy'] !== '—' ? cells['Strategy'] + '  •  ' : ''}Discipline of a pro`, 80, 896);
 
-        x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2;
-        x.beginPath(); x.moveTo(80, 960); x.lineTo(1000, 960); x.stroke();
-        x.fillStyle = '#a78bfa'; x.font = '600 36px Inter, Arial, sans-serif';
-        x.fillText('@' + user, 80, 1016);
-        x.fillStyle = '#5b5b66'; x.textAlign = 'right';
-        x.fillText('Master Your Trading Edge', 1000, 1016); x.textAlign = 'left';
+        x.strokeStyle = 'rgba(217,224,231,0.12)'; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(80, 956); x.lineTo(1000, 956); x.stroke();
+        x.fillStyle = '#D9E0E7'; x.font = '600 34px Inter, Arial, sans-serif';
+        x.fillText('@' + user, 80, 1008);
+        x.fillStyle = '#6B737D'; x.font = '500 30px Inter, Arial, sans-serif';
+        x.textAlign = 'right';
+        x.fillText('Master Your Trading Edge', 1000, 1008); x.textAlign = 'left';
 
         c.toBlob(b => {
             const url = URL.createObjectURL(b);

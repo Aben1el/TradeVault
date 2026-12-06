@@ -5,7 +5,7 @@
 
     // ---- 0. Load plans + upgrade + mobile packs ----
     ['js/plans.js', 'js/upgrade.js', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
-        var s = document.createElement('script'); s.src = src; document.head.appendChild(s);
+        var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
     });
 
     // ---- 1. Favicon sync (relative path) ----
@@ -21,7 +21,10 @@
     gl.dataset.tvPalette = '1';
     gl.textContent = `
         /* cloud artwork as fixed backdrop (smooth on iOS — no background-attachment) */
+        html:not([data-theme="light"]) { color-scheme: dark; }
         body { background: #0B0D10 !important; }
+        select option, select optgroup { background-color: #15181C; color: #E6ECF2; }
+        html[data-theme="light"] select option, html[data-theme="light"] select optgroup { background-color: #F8FAFC; color: #0B111E; }
         body::after { content: ''; position: fixed; inset: 0; z-index: -3; pointer-events: none;
           background: url('Images/bg-clouds.jpg') center / cover no-repeat; }
         /* readability veil between clouds and glass */
@@ -97,10 +100,10 @@
 
         /* glass inputs */
         input, select, textarea, .form-control {
-          background: rgba(217,224,231,.04) !important; border: 1px solid rgba(217,224,231,.10) !important;
+          background-color: rgba(217,224,231,.04) !important; border: 1px solid rgba(217,224,231,.10) !important;
           backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 12px; }
         input:focus, select:focus, textarea:focus, .form-control:focus {
-          background: rgba(217,224,231,.08) !important; border-color: rgba(217,224,231,.28) !important;
+          background-color: rgba(217,224,231,.08) !important; border-color: rgba(217,224,231,.28) !important;
           box-shadow: 0 0 0 3px rgba(217,224,231,.12), inset 0 1px 0 rgba(255,255,255,.06); }
 
         /* glass scrollbar */
@@ -518,7 +521,7 @@
         html[data-theme="light"] #trades .filters-bar input[type="text"],
         html[data-theme="light"] #trades .filters-bar select,
         html[data-theme="light"] #trades .filters-bar input[type="date"] {
-          background: rgba(255, 255, 255, 0.44) !important;
+          background-color: rgba(255, 255, 255, 0.44) !important;
           backdrop-filter: blur(12px) saturate(150%) !important;
           -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
           color: #0B111E !important;
@@ -530,7 +533,7 @@
         html[data-theme="light"] textarea:focus,
         html[data-theme="light"] .form-control:focus,
         html[data-theme="light"] .search-input:focus {
-          background: rgba(255, 255, 255, 0.72) !important;
+          background-color: rgba(255, 255, 255, 0.72) !important;
           border-color: rgba(15, 23, 42, 0.28) !important;
           box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), inset 0 1px 0 #FFFFFF !important;
         }
