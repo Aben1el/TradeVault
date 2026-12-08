@@ -17,12 +17,15 @@
         .sbar .fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#E2E8EE,#99A3AE); transition: width .8s cubic-bezier(.22,1,.36,1); }
         html[data-theme="light"] .sbar .fill { background: linear-gradient(90deg,#1E293B,#0F172A); }
         @media (max-width: 640px) { .score-bars { grid-template-columns: 1fr; } }
-        .tv-keys { position: fixed; inset: 0; z-index: 750; background: rgba(5,5,8,.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: tvFade .2s ease; }
+        .tv-keys { position: fixed; inset: 0; z-index: 1070; background: rgba(5,5,8,.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: tvFade .2s ease; }
         .tv-keys-box { width: min(420px, 92vw); background: rgba(22,22,28,.97); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 1.6rem; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
         html[data-theme="light"] .tv-keys-box { background: rgba(240,242,247,.97); border-color: rgba(146,156,176,.5); }
         .tv-keys-box h3 { margin-bottom: 1rem; }
+        html[data-theme="light"] .tv-keys-box h3 { color: #0B111E; }
         .tv-key-row { display: flex; justify-content: space-between; padding: .5rem 0; font-size: .85rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,.06); }
+        html[data-theme="light"] .tv-key-row { color: #1E293B; border-bottom-color: rgba(15,23,42,.12); }
         .tv-key-row kbd { background: rgba(255,255,255,.08); border: 1px solid var(--border-color); border-radius: 6px; padding: .1rem .5rem; font-size: .72rem; font-family: ui-monospace, monospace; color: var(--text-primary); }
+        html[data-theme="light"] .tv-key-row kbd { background: rgba(15,23,42,.08); color: #0B111E; }
     `;
     document.head.appendChild(st);
 
@@ -30,27 +33,50 @@
     async function scorecard() {
         const dash = document.getElementById('dashboard');
         const main = document.getElementById('mainContent');
-        if (!dash || document.getElementById('scoreCard') || typeof db === 'undefined') return;
+        if (!dash || typeof db === 'undefined') return;
         if (!(main && main.style.display === 'block')) return;
         const seq = ++scoreSeq;
         const trades = await db.getAllTrades();
-        if (seq !== scoreSeq || document.getElementById('scoreCard')) return;
-        if (trades.length < 3) return;
+        if (seq !== scoreSeq) return;
+        if (trades.length < 3) {
+            document.querySelectorAll('#scoreCard').forEach(el => el.remove());
+            return;
+        }
 
         const wins = trades.filter(t => t.profitLoss > 0).length;
         const winRate = Math.round(wins / trades.length * 100);
-        const disc = trades.filter(t => t.discipline);
-        const discipline = disc.length ? Math.round(disc.reduce((s, t) => s + t.discipline, 0) / disc.length / 10 * 100) : 0;
+        const discScores = trades.map(t => {
+            if (t.discipline !== '' && t.discipline !== null && t.discipline !== undefined) {
+                const n = Number(t.discipline);
+                if (Number.isFinite(n)) return Math.max(0, Math.min(10, n));
+                const ds = String(t.discipline).trim().toLowerCase();
+                if (ds) {
+                    if (ds.includes('follow') || ds.includes('plan') || ds.includes('good') || ds.includes('clean') || ds.includes('patien') || ds.includes('calm')) return 9;
+                    if (ds.includes('chase') || ds.includes('move') || ds.includes('revenge') || ds.includes('broke') || ds.includes('fomo') || ds.includes('over')) return 4;
+                    return 7;
+                }
+            }
+            return null;
+        }).filter(v => v !== null);
+        const discipline = discScores.length ? Math.round(discScores.reduce((s, v) => s + v, 0) / discScores.length / 10 * 100) : 0;
         const journaled = trades.filter(t => t.notes || t.emotionBefore).length;
         const journaling = Math.round(journaled / trades.length * 100);
         const days = {};
         trades.forEach(t => { const k = String(t.entryDate).split('T')[0]; days[k] = (days[k] || 0) + 1; });
         const dayArr = Object.values(days);
-        const control = Math.round(dayArr.filter(n => n <= 4).length / dayArr.length * 100);
+        const control = dayArr.length ? Math.round(dayArr.filter(n => n <= 4).length / dayArr.length * 100) : 0;
 
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         const score = Math.round(discipline * .3 + winRate * .3 + journaling * .2 + control * .2);
-        const grade = score >= 85 ? ['S', '#2ebd85'] : score >= 70 ? ['A', '#2ebd85'] : score >= 55 ? ['B', isLight ? '#334155' : '#D9E0E7'] : score >= 40 ? ['C', '#f59e0b'] : ['D', '#e5536b'];
+        const grade = score >= 85
+            ? ['S', isLight ? '#047857' : '#2ebd85']
+            : score >= 70
+                ? ['A', isLight ? '#047857' : '#2ebd85']
+                : score >= 55
+                    ? ['B', isLight ? '#1E293B' : '#D9E0E7']
+                    : score >= 40
+                        ? ['C', isLight ? '#92400E' : '#f59e0b']
+                        : ['D', isLight ? '#B91C1C' : '#e5536b'];
 
         const C = 2 * Math.PI * 52;
         const card = document.createElement('div');
@@ -111,6 +137,7 @@
             dashboard.loadDashboard = async function () { const r = await od(); scorecard(); return r; };
         }
     }
+    window.addEventListener('tv-theme-changed', () => scorecard());
     if (document.readyState === 'complete') setTimeout(boot, 300);
     else window.addEventListener('load', () => setTimeout(boot, 300));
     const mc = document.getElementById('mainContent');

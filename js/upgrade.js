@@ -17,7 +17,7 @@
             const w = ts.filter(t => t.profitLoss > 0).length;
             return { g, n: ts.length, wr: ts.length ? Math.round(w / ts.length * 100) : 0 };
         });
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><canvas id="gradeCanvas"></canvas></div>');
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><div class="tv-chart-wrap"><canvas id="gradeCanvas"></canvas></div></div>');
         const light = document.documentElement.getAttribute('data-theme') === 'light';
         new Chart(document.getElementById('gradeCanvas'), {
             type: 'bar',

@@ -7,10 +7,15 @@ const HOST = '0.0.0.0';
 
 app.disable('x-powered-by');
 
+app.get(['/healthz', '/health'], (req, res) => {
+  res.status(200).json({ ok: true });
+});
+
 const BLOCKED_BASENAMES = new Set([
   'server.js',
   'package.json',
   'package-lock.json',
+  'bun.lock',
   'metadata.json'
 ]);
 
@@ -25,10 +30,13 @@ app.use((req, res, next) => {
   const segments = normalized.split('/').filter(Boolean);
   const base = segments.length ? segments[segments.length - 1].toLowerCase() : '';
   const hasDotSegment = segments.some(seg => seg.startsWith('.'));
+  const hasBlockedDir = segments.some(seg => seg.toLowerCase() === 'node_modules');
 
   if (
     hasDotSegment ||
+    hasBlockedDir ||
     BLOCKED_BASENAMES.has(base) ||
+    base.startsWith('.env') ||
     base.endsWith('.md') ||
     base.endsWith('.ts')
   ) {

@@ -4,11 +4,15 @@
     st.textContent = `
         .grade-badge { padding: .2rem .7rem; border-radius: 100px; font-size: .75rem; font-weight: 800; margin-left: .8rem; vertical-align: middle; }
         .grade-A { background: rgba(46,189,133,.15); color: #2ebd85; border: 1px solid rgba(46,189,133,.4); }
+        html[data-theme="light"] .grade-A { background: rgba(4,120,87,.12); color: #047857; border-color: rgba(4,120,87,.34); }
         .grade-B { background: rgba(217,224,231,.14); color: #D9E0E7; border: 1px solid rgba(217,224,231,.35); }
         html[data-theme="light"] .grade-B { background: rgba(15,23,42,.08); color: #1E293B; border-color: rgba(15,23,42,.25); }
         .grade-C { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.4); }
+        html[data-theme="light"] .grade-C { background: rgba(180,83,9,.12); color: #92400E; border-color: rgba(180,83,9,.34); }
         .grade-D { background: rgba(249,115,22,.15); color: #f97316; border: 1px solid rgba(249,115,22,.4); }
+        html[data-theme="light"] .grade-D { background: rgba(194,65,12,.12); color: #9A3412; border-color: rgba(194,65,12,.34); }
         .grade-F { background: rgba(229,83,107,.15); color: #e5536b; border: 1px solid rgba(229,83,107,.4); }
+        html[data-theme="light"] .grade-F { background: rgba(185,28,28,.10); color: #B91C1C; border-color: rgba(185,28,28,.32); }
         .grade-live { position: absolute; top: 1rem; right: 1rem; }
     `;
     document.head.appendChild(st);
@@ -122,7 +126,8 @@
         const mistakes = {};
         trades.forEach(t => {
             if (t.profitLoss < 0) { // Only count losses
-                const ms = (t.mistakes || '').split(',').map(s => s.trim()).filter(Boolean);
+                const rawMs = Array.isArray(t.mistakes) ? t.mistakes : String(t.mistakes || '').split(',');
+                const ms = rawMs.map(s => String(s || '').trim()).filter(Boolean);
                 ms.forEach(m => { mistakes[m] = (mistakes[m] || 0) + Math.abs(t.profitLoss); });
             }
             // Also count bad emotions as "mistakes"
@@ -140,7 +145,7 @@
         grid.insertAdjacentHTML('beforeend', `
             <div class="chart-container" id="costCard">
                 <h3>💸 Cost of Mistakes (Top 5)</h3>
-                <canvas id="costCanvas"></canvas>
+                <div class="tv-chart-wrap"><canvas id="costCanvas"></canvas></div>
             </div>`);
         const light = document.documentElement.getAttribute('data-theme') === 'light';
         
@@ -161,8 +166,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: light ? '#64748B' : '#8a8a93', callback: v => '$' + v }, grid: { color: light ? 'rgba(15,23,42,.08)' : 'rgba(255,255,255,.05)' } },
-                    y: { ticks: { color: light ? '#334155' : '#c9c9d2' }, grid: { display: false } }
+                    x: { ticks: { color: light ? '#334155' : '#8a8a93', callback: v => '$' + v }, grid: { color: light ? 'rgba(15,23,42,.12)' : 'rgba(255,255,255,.05)' } },
+                    y: { ticks: { color: light ? '#0F172A' : '#c9c9d2' }, grid: { display: false } }
                 }
             }
         });

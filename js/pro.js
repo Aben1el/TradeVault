@@ -2,7 +2,7 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        .tv-find { position: fixed; inset: 0; z-index: 700; background: rgba(5,5,8,.7); backdrop-filter: blur(6px); display: flex; justify-content: center; padding-top: 12vh; animation: tvFade .2s ease; }
+        .tv-find { position: fixed; inset: 0; z-index: 1060; background: rgba(5,5,8,.7); backdrop-filter: blur(6px); display: flex; justify-content: center; padding-top: 12vh; animation: tvFade .2s ease; }
         .tv-find-box { width: min(520px, 92vw); height: fit-content; background: rgba(22,22,28,.96); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
         html[data-theme="light"] .tv-find-box { background: rgba(240,242,247,.97); border-color: rgba(146,156,176,.5); }
         .tv-find input { width: 100%; padding: 1rem 1.2rem; background: transparent; border: none; outline: none; color: #fff; font-size: .95rem; font-family: inherit; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -29,9 +29,9 @@
     /* ---------- 1. review auto-summarize ---------- */
     function reviewSummarize() {
         const card = document.getElementById('reviewFormCard');
-        if (!card || card.__sum || typeof db === 'undefined') return;
-        card.__sum = true;
+        if (!card || document.getElementById('tvAutoSumBtn') || typeof db === 'undefined') return;
         const b = document.createElement('button');
+        b.id = 'tvAutoSumBtn';
         b.type = 'button'; b.className = 'btn btn-secondary';
         b.style.marginBottom = '1rem';
         b.textContent = '✨ Auto-summarize this period';
@@ -190,6 +190,15 @@
     /* ---------- boot ---------- */
     function boot() {
         reviewSummarize();
+        if (typeof reviews !== 'undefined' && typeof reviews.renderForm === 'function' && !reviews.__sumHooked) {
+            reviews.__sumHooked = true;
+            const origRender = reviews.renderForm.bind(reviews);
+            reviews.renderForm = function (...args) {
+                const res = origRender(...args);
+                reviewSummarize();
+                return res;
+            };
+        }
         const ha = document.querySelector('#trades .header-actions');
         if (ha && !document.getElementById('findBtn')) {
             const b = document.createElement('button');

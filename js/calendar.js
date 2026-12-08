@@ -1,7 +1,7 @@
 // ============ TradeVault P&L Calendar (heatmap) ============
 (function () {
     const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'css/calendar.css';
+    css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=2';
     document.head.appendChild(css);
 
     let view = new Date(); view.setDate(1);
@@ -62,6 +62,7 @@
 
         for (let i = 0; i < firstDow; i++) html += '<div class="tv-cal-cell empty"></div>';
 
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         let dow = firstDow, wPl = 0, wN = 0, rowHas = false;
         for (let day = 1; day <= dim; day++) {
             const info = byDay[day];
@@ -70,7 +71,8 @@
                 wPl += info.pl; wN += info.n; rowHas = true;
                 const cls = info.pl > 0 ? 'win' : info.pl < 0 ? 'loss' : '';
                 const t = Math.abs(info.pl) / maxAbs;
-                html += `<div class="tv-cal-cell ${cls}" style="${cls ? `opacity:${0.75 + 0.25 * t}` : ''}">
+                const op = isLight ? (0.90 + 0.10 * t).toFixed(2) : (0.75 + 0.25 * t).toFixed(2);
+                html += `<div class="tv-cal-cell ${cls}" style="${cls ? `opacity:${op}` : ''}">
                     <div class="tv-cal-day">${day}</div>
                     <div class="tv-cal-pl">${compact(info.pl)}</div>
                     <div class="tv-cal-n">${info.n} trade${info.n === 1 ? '' : 's'}</div>
@@ -116,4 +118,5 @@
     if (document.readyState === 'complete') boot();
     else window.addEventListener('load', boot);
     window.addEventListener('tv-client-ready', () => setTimeout(boot, 600));
+    window.addEventListener('tv-theme-changed', () => render());
 })();

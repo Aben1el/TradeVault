@@ -132,4 +132,5 @@
     if (document.readyState === 'complete') boot();
     else window.addEventListener('load', boot);
     window.addEventListener('tv-client-ready', () => setTimeout(boot, 600));
+    window.addEventListener('tv-theme-changed', () => renderFunded());
 })();

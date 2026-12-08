@@ -200,3 +200,22 @@ test('per-account equity high watermarks (tv_eq_high_*) isolate cleanly between 
     assert.equal(storage.getItem('tv_eq_high_acc-1'), null);
 });
 
+test('preferred currency and timezone isolate cleanly across users', () => {
+    const storage = createMemoryStorage();
+    const doc = createFakeDoc();
+    const scope = scopeMod.createScopeManager(storage, doc);
+    scope.ensureCleanBoot();
+
+    scope.syncUser('user-a');
+    storage.setItem('tv_currency', 'EUR');
+    storage.setItem('tv_timezone', 'Europe/London');
+
+    scope.syncUser('user-b');
+    assert.equal(storage.getItem('tv_currency'), null);
+    assert.equal(storage.getItem('tv_timezone'), null);
+
+    scope.syncUser('user-a');
+    assert.equal(storage.getItem('tv_currency'), 'EUR');
+    assert.equal(storage.getItem('tv_timezone'), 'Europe/London');
+});
+

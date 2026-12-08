@@ -57,8 +57,8 @@
         const prev = document.getElementById('tvBgPrev');
         const has = !!state.url && state.url !== 'none';
         if (prev) {
-            const nextVis = has ? 'visible' : 'hidden';
-            if (prev.style.visibility !== nextVis) prev.style.visibility = nextVis;
+            const nextDisp = has ? 'block' : 'none';
+            if (prev.style.display !== nextDisp) prev.style.display = nextDisp;
             if (has) {
                 if (prev.getAttribute('src') !== state.url) prev.src = state.url;
             } else if (prev.hasAttribute('src')) {

@@ -10,9 +10,10 @@
         .ach.unlocked .ico { filter: none; opacity: 1; }
         .ach:hover { transform: translateY(-3px); }
         .week-card { margin: 0 0 1.5rem; padding: 1.2rem 1.5rem; border-radius: 14px; border: 1px solid rgba(46,189,133,.3); background: linear-gradient(90deg, rgba(46,189,133,.1), rgba(46,189,133,.03)); display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; animation: cardIn .5s ease backwards; }
+        html[data-theme="light"] .week-card { border-color: rgba(4,120,87,.34); background: linear-gradient(90deg, rgba(4,120,87,.10), rgba(4,120,87,.03)); }
         .week-card h4 { font-size: .9rem; margin-right: auto; }
         .week-item { text-align: center; }
-        .week-item b { display: block; font-size: 1.05rem; }
+        .week-item b { display: block; font-size: 1.05rem; color: var(--text-primary); }
         .week-item small { color: var(--text-secondary); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
         :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgba(217,224,231,.65); outline-offset: 2px; border-radius: 8px; }
         html[data-theme="light"] :is(button, a, input, select, textarea):focus-visible { outline-color: rgba(15,23,42,.55); }

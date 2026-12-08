@@ -3,10 +3,12 @@
     if (window.__tvPaletteLoaded) return;   // never run twice
     window.__tvPaletteLoaded = 1;
 
-    // ---- 0. Load plans + upgrade + mobile packs ----
-    ['js/plans.js', 'js/upgrade.js', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
-        var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
-    });
+    // ---- 0. Load plans + upgrade + mobile packs (journal app only) ----
+    if (document.getElementById('mainContent')) {
+        ['js/plans.js?v=2', 'js/upgrade.js?v=2', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
+            var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
+        });
+    }
 
     // ---- 1. Favicon sync (relative path) ----
     (function fixFavicon() {
@@ -141,6 +143,8 @@
           --success: #047857;
           --danger: #B91C1C;
           --warning: #B45309;
+          --success-bg: rgba(4, 120, 87, 0.12);
+          --danger-bg: rgba(185, 28, 28, 0.10);
           --shadow-md: 0 10px 32px rgba(15, 23, 42, 0.10);
         }
         html[data-theme="light"]:not(.tv-has-bg) body {
@@ -392,9 +396,17 @@
         html[data-theme="light"] .trades-table th {
           border-bottom-color: rgba(15, 23, 42, 0.12) !important;
         }
-        html[data-theme="light"] .trades-table td {
+        html[data-theme="light"] .trades-table td:not(.text-success):not(.text-danger) {
           color: #0F172A !important;
+        }
+        html[data-theme="light"] .trades-table td {
           border-bottom-color: rgba(15, 23, 42, 0.10) !important;
+        }
+        html[data-theme="light"] .trades-table td.text-success {
+          color: #047857 !important;
+        }
+        html[data-theme="light"] .trades-table td.text-danger {
+          color: #B91C1C !important;
         }
         html[data-theme="light"] .trades-table tbody tr:hover {
           background: rgba(255, 255, 255, 0.26) !important;
@@ -542,6 +554,94 @@
         html[data-theme="light"] .search-input::placeholder {
           color: #475569 !important;
         }
+        html[data-theme="light"] .badge,
+        html[data-theme="light"] .badge-neutral {
+          background: rgba(15, 23, 42, 0.08) !important;
+          color: #1E293B !important;
+          border: 1px solid rgba(15, 23, 42, 0.14) !important;
+        }
+        html[data-theme="light"] .badge-long,
+        html[data-theme="light"] .badge-success {
+          background: rgba(4, 120, 87, 0.12) !important;
+          color: #047857 !important;
+          border: 1px solid rgba(4, 120, 87, 0.28) !important;
+        }
+        html[data-theme="light"] .badge-short,
+        html[data-theme="light"] .badge-danger {
+          background: rgba(185, 28, 28, 0.10) !important;
+          color: #B91C1C !important;
+          border: 1px solid rgba(185, 28, 28, 0.26) !important;
+        }
+        html[data-theme="light"] .btn-danger {
+          background: #B91C1C !important;
+          color: #FFFFFF !important;
+          border-color: #B91C1C !important;
+        }
+        html[data-theme="light"] .btn-danger:hover {
+          background: #991B1B !important;
+          border-color: #991B1B !important;
+        }
+        html[data-theme="light"] .modal-header,
+        html[data-theme="light"] .modal-footer {
+          border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-theme="light"] .modal-close {
+          color: #1E293B !important;
+        }
+        html[data-theme="light"] .modal-body p {
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .trade-card-footer {
+          border-top-color: rgba(15, 23, 42, 0.10) !important;
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .trade-meta {
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .streak-chip {
+          background: rgba(180, 83, 9, 0.12) !important;
+          border-color: rgba(180, 83, 9, 0.34) !important;
+          color: #92400E !important;
+        }
+        html[data-theme="light"] .conn-ico {
+          background: rgba(15, 23, 42, 0.06) !important;
+          border-color: rgba(15, 23, 42, 0.16) !important;
+          color: #0F172A !important;
+        }
+        html[data-theme="light"] .conn-block-head strong {
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .conn-block-head small {
+          color: #334155 !important;
+        }
+        html[data-theme="light"] .conn-cred code {
+          color: #0F172A !important;
+        }
+        html[data-theme="light"] .conn-mini {
+          background: rgba(15, 23, 42, 0.06) !important;
+          border-color: rgba(15, 23, 42, 0.16) !important;
+          color: #0F172A !important;
+        }
+        html[data-theme="light"] .conn-mini:hover {
+          background: rgba(15, 23, 42, 0.12) !important;
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .conn-stat strong {
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .conn-stat em.ok {
+          background: rgba(4, 120, 87, 0.12) !important;
+          color: #047857 !important;
+          border-color: rgba(4, 120, 87, 0.34) !important;
+        }
+        html[data-theme="light"] .conn-stat em.warn {
+          background: rgba(180, 83, 9, 0.12) !important;
+          color: #92400E !important;
+          border-color: rgba(180, 83, 9, 0.34) !important;
+        }
+        html[data-theme="light"] .conn-stat small {
+          color: #334155 !important;
+        }
     `;
     document.head.appendChild(gl);
 
@@ -639,7 +739,7 @@
     // ---- 5. Chart defaults ----
     if (window.Chart) {
         var isLightInit = document.documentElement.getAttribute('data-theme') === 'light';
-        Chart.defaults.color = isLightInit ? '#475569' : '#A6AEB6';
+        Chart.defaults.color = isLightInit ? '#334155' : '#A6AEB6';
         Chart.defaults.borderColor = isLightInit ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
     }
 })();

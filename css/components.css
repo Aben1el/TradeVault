@@ -36,7 +36,7 @@ select.form-control { cursor: pointer; }
 .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem;
+    display: none; align-items: center; justify-content: center; z-index: 1050; padding: 1rem;
 }
 .modal-overlay.active { display: flex; }
 .modal {
@@ -68,8 +68,8 @@ select.form-control { cursor: pointer; }
 
 /* Badges */
 .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
-.badge-success { background: var(--success-bg); color: var(--success); }
-.badge-danger { background: var(--danger-bg); color: var(--danger); }
+.badge-success, .badge-long { background: var(--success-bg); color: var(--success); border: 1px solid rgba(63, 168, 122, 0.28); }
+.badge-danger, .badge-short { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(214, 106, 106, 0.28); }
 .badge-neutral { background: var(--bg-tertiary); color: var(--text-secondary); }
 
 /* Empty State */
@@ -93,3 +93,27 @@ select.form-control { cursor: pointer; }
     .filters-bar { flex-direction: column; align-items: stretch; }
     .filter-select, .search-input { width: 100%; }
 }
+
+html[data-theme="light"] .badge,
+html[data-theme="light"] .badge-neutral {
+    background: rgba(15, 23, 42, 0.08);
+    color: #1E293B;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+}
+html[data-theme="light"] .badge-long,
+html[data-theme="light"] .badge-success {
+    background: rgba(4, 120, 87, 0.12);
+    color: #047857;
+    border: 1px solid rgba(4, 120, 87, 0.28);
+}
+html[data-theme="light"] .badge-short,
+html[data-theme="light"] .badge-danger {
+    background: rgba(185, 28, 28, 0.10);
+    color: #B91C1C;
+    border: 1px solid rgba(185, 28, 28, 0.26);
+}
+html[data-theme="light"] .modal-header,
+html[data-theme="light"] .modal-footer { border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .modal-close { color: #1E293B; }
+html[data-theme="light"] .modal-body p { color: #334155; }
+html[data-theme="light"] .form-group label { color: #1E293B; }

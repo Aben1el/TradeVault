@@ -5,9 +5,11 @@
         .tf-sec { margin: .65rem 0 .4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
         .tf-sec small { color: var(--text-tertiary); text-transform: none; letter-spacing: 0; }
         .tf-calc { padding: .45rem .75rem; border-radius: 10px; background: rgba(217,224,231,.06); border: 1px solid rgba(107,115,125,.35); font-size: .76rem; color: var(--text-secondary); margin: .45rem 0; }
+        html[data-theme="light"] .tf-calc { background: rgba(15,23,42,.04); border-color: rgba(15,23,42,.14); color: #1E293B; }
         .tf-mistakes { display: flex; gap: .6rem .9rem; flex-wrap: wrap; margin: .4rem 0 .2rem; }
         .tf-mk { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--text-secondary); cursor: pointer; }
         .tf-mk input { accent-color: #D9E0E7; }
+        html[data-theme="light"] .tf-mk input { accent-color: #0F172A; }
         .tf-more { margin: .5rem 0 .15rem; border: 1px solid var(--border-color); border-radius: 10px; padding: .45rem .75rem; background: rgba(255,255,255,.02); }
         html[data-theme="light"] .tf-more { background: rgba(15,23,42,.025); }
         .tf-more summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--text-secondary); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
@@ -99,7 +101,7 @@
             const resCls = pl > 0 ? 'text-success' : pl < 0 ? 'text-danger' : 'text-secondary';
             return `<div class="trade-card ${pl >= 0 ? 'win' : 'loss'}" onclick="trades.showTradeDetail(${qid})">
                 <div class="trade-card-header"><span class="trade-symbol">${esc(t.symbol)} ${g}</span><span class="trade-pl ${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</span></div>
-                <div class="trade-card-body"><div class="trade-meta"><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span><span>${esc(t.strategy) || 'No strategy'}</span><span>${esc(t.session) || ''}</span></div></div>
+                <div class="trade-card-body"><div class="trade-meta"><span class="badge ${String(t.direction || '').toLowerCase() === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span><span>${esc(t.strategy) || 'No strategy'}</span><span>${esc(t.session) || ''}</span></div></div>
                 <div class="trade-card-footer"><span>${formatDate(t.entryDate)}</span><span class="${resCls}">${resText}</span></div></div>`;
         },
         rowHTML(t) {
@@ -110,7 +112,7 @@
             const resBadge = pl > 0 ? 'badge-long' : pl < 0 ? 'badge-short' : '';
             return `<tr style="cursor:pointer" onclick="trades.showTradeDetail(${qid})">
                 <td>${formatDate(t.entryDate)}</td><td><strong>${esc(t.symbol)}</strong></td>
-                <td><span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span></td>
+                <td><span class="badge ${String(t.direction || '').toLowerCase() === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction)}</span></td>
                 <td>${t.entryPrice ?? '—'}</td><td>${t.exitPrice ?? '—'}</td>
                 <td class="${pl >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(pl)}</td>
                 <td>${t.rMultiple ?? '—'}R</td><td>${esc(t.strategy) || '—'}</td>
@@ -184,6 +186,7 @@
                     this.filters = { search: '', asset: 'all', strategy: 'all', result: 'all', session: 'all', dir: 'all', grade: 'all', from: '', to: '' };
                     window.tvTagFilter = null;
                     window.tvTradeFilterFn = null;
+                    document.querySelectorAll('#pfTradeQuickRow .pf-chip.active').forEach(c => c.classList.remove('active'));
                     if (searchEl) searchEl.value = '';
                     ['filterAsset', 'filterStrategy', 'filterResult', 'filterGrade', 'filterSession', 'filterDirection'].forEach(id => {
                         const el = document.getElementById(id);
@@ -205,7 +208,9 @@
             const em = ['Confident', 'Calm', 'Patient', 'Disciplined', 'FOMO', 'Fear', 'Greedy', 'Anxious'];
             const opt = (arr, cur) => `<option value=""></option>` + arr.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
             const v = k => t && t[k] != null ? esc(t[k]) : '';
-            const hasMore = !!(t && ((t.mistakes || '').trim() || t.ruleBroken || t.confidence != null || t.checklist != null));
+            const mistakesStr = t ? (Array.isArray(t.mistakes) ? t.mistakes.join(', ') : String(t.mistakes || '')) : '';
+            const dirLow = t ? String(t.direction || '').toLowerCase() : 'long';
+            const hasMore = !!(t && (mistakesStr.trim() || t.ruleBroken || t.confidence != null || t.checklist != null));
             const todayKey = typeof getLocalDateKey === 'function' ? getLocalDateKey(new Date()) : new Date().toISOString().split('T')[0];
 
             ov.innerHTML = `<div class="modal modal-compact"><div class="modal-header"><h2>${t ? 'Edit' : 'Add'} Trade</h2><button type="button" class="modal-close" onclick="app.closeModal()">✕</button></div>
@@ -213,7 +218,7 @@
               <div class="tf-top-bar"></div>
               <div class="tf-grid-4">
                 <div class="form-group"><label>Symbol *</label><input class="form-control" name="symbol" list="tvSymbolList" required value="${v('symbol')}" placeholder="XAUUSD"><datalist id="tvSymbolList"></datalist></div>
-                <div class="form-group"><label>Direction</label><select class="form-control" name="direction"><option value="long" ${!t || t.direction === 'long' ? 'selected' : ''}>Long</option><option value="short" ${t && t.direction === 'short' ? 'selected' : ''}>Short</option></select></div>
+                <div class="form-group"><label>Direction</label><select class="form-control" name="direction"><option value="long" ${dirLow !== 'short' ? 'selected' : ''}>Long</option><option value="short" ${dirLow === 'short' ? 'selected' : ''}>Short</option></select></div>
                 <div class="form-group"><label>Date *</label><input class="form-control" type="date" name="entryDate" required value="${t && t.entryDate ? esc(typeof getLocalDateKey === 'function' ? getLocalDateKey(t.entryDate) : String(t.entryDate).split('T')[0]) : todayKey}"></div>
                 <div class="form-group"><label>Session</label><select class="form-control" name="session">${opt(['London', 'New York', 'Asian'], t && t.session)}</select></div>
               </div>

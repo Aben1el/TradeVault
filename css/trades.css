@@ -489,3 +489,26 @@
 @media (max-width: 680px) {
     .form-grid { grid-template-columns: 1fr; }
 }
+
+html[data-theme="light"] .trade-symbol,
+html[data-theme="light"] .trade-info-value,
+html[data-theme="light"] .result-value,
+html[data-theme="light"] .strategy-name,
+html[data-theme="light"] .goal-title,
+html[data-theme="light"] .strategy-stat-value { color: #0B111E; }
+html[data-theme="light"] .trade-info-label,
+html[data-theme="light"] .trade-meta,
+html[data-theme="light"] .trade-date,
+html[data-theme="light"] .result-label,
+html[data-theme="light"] .insight-text,
+html[data-theme="light"] .strategy-stat-label,
+html[data-theme="light"] .goal-meta,
+html[data-theme="light"] .progress-text,
+html[data-theme="light"] .about-info p { color: #334155; }
+html[data-theme="light"] .trade-card-footer { border-top-color: rgba(15, 23, 42, 0.10); color: #334155; }
+html[data-theme="light"] .trade-pl.positive { color: #047857; }
+html[data-theme="light"] .trade-pl.negative { color: #B91C1C; }
+html[data-theme="light"] .trade-direction.long { background: rgba(4, 120, 87, 0.12); color: #047857; border-color: rgba(4, 120, 87, 0.28); }
+html[data-theme="light"] .trade-direction.short { background: rgba(185, 28, 28, 0.10); color: #B91C1C; border-color: rgba(185, 28, 28, 0.26); }
+html[data-theme="light"] .result-item { border-bottom-color: rgba(15, 23, 42, 0.10); }
+html[data-theme="light"] .insight-item { background: rgba(15, 23, 42, 0.05); border-left-color: #0F172A; }

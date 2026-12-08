@@ -15,7 +15,10 @@
         'tv_weekly_reviews',
         'tv_sb_collapsed',
         'tv_trading_plan',
-        'tv_chapa_tx'
+        'tv_chapa_tx',
+        'tv_currency',
+        'tv_timezone',
+        'tv_profile_meta'
     ];
     const SCOPED_PREFIXES = ['tv_plan_', 'tv_notif_', 'tv_eq_high_'];
     const ARCHIVE_PREFIX = 'tv_u:';

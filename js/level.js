@@ -76,10 +76,10 @@
 
     function fitFont(ctx, text, weight, startSize, maxWidth, family) {
         let size = startSize;
-        while (size > 26) {
+        while (size > 16) {
             ctx.font = `${weight} ${size}px ${family}`;
             if (ctx.measureText(text).width <= maxWidth) break;
-            size -= 3;
+            size -= 2;
         }
         return `${weight} ${size}px ${family}`;
     }
@@ -113,7 +113,7 @@
         let run = 0;
         const data = sorted.map(t => run += t.profitLoss || 0);
         const labels = sorted.map(t => formatDate(t.entryDate));
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container large" id="eqCard"><h3>Equity Curve (All Time)</h3><canvas id="eqCanvas"></canvas></div>');
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container large" id="eqCard"><h3>Equity Curve (All Time)</h3><div class="tv-chart-wrap"><canvas id="eqCanvas"></canvas></div></div>');
         const canvas = document.getElementById('eqCanvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -253,10 +253,10 @@
         tg.addColorStop(0.6, '#D9E0E7');
         tg.addColorStop(1, '#848C95');
         x.fillStyle = tg;
-        x.font = '800 40px Syne, Inter, Arial, sans-serif';
+        x.font = fitFont(x, 'TrV', '800', 30, 72, 'Syne, Inter, Arial, sans-serif');
         x.textAlign = 'center';
         x.textBaseline = 'middle';
-        x.fillText('TrV', 130, 128);
+        x.fillText('TrV', 130, 127);
         x.restore();
 
         x.fillStyle = '#F1F5F9';
@@ -410,6 +410,9 @@
             try { storedAch = JSON.parse(localStorage.getItem('tv_ach') || '[]').length; } catch (e) {}
             const ach = Math.max(storedAch, document.querySelectorAll('.ach.unlocked').length);
 
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (e) {}
+            }
             const cv = renderProfileCardCanvas({ trades, user, fullName, memberSince, currency, ach });
             cv.toBlob(bl => {
                 if (!bl) return;

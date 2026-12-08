@@ -6,7 +6,7 @@
 
     const st = document.createElement('style');
     st.textContent = `
-        #tvReport { position: fixed; inset: 0; z-index: 800; overflow-y: auto; background: rgba(5,5,8,.8); backdrop-filter: blur(6px); padding: 2rem 1rem; }
+        #tvReport { position: fixed; inset: 0; z-index: 1080; overflow-y: auto; background: rgba(5,5,8,.8); backdrop-filter: blur(6px); padding: 2rem 1rem; }
         .tv-paper { max-width: 760px; margin: 0 auto; background: #fdfdfc; color: #17181c; border-radius: 14px; padding: 2.5rem; box-shadow: 0 40px 120px rgba(0,0,0,.6); font-family: Inter, Arial, sans-serif; }
         .tv-paper h1 { font-size: 1.6rem; margin: 0; }
         .tv-paper .sub { color: #7a7c85; font-size: .85rem; margin: .3rem 0 1.6rem; }
@@ -38,7 +38,12 @@
         const t = localStorage.getItem('tv_theme') || 'dark';
         const resolved = t === 'auto' ? (sysLight() ? 'light' : 'dark') : t;
         document.documentElement.dataset.theme = resolved;
-        if (typeof Chart !== 'undefined') Chart.defaults.color = resolved === 'light' ? '#5b6070' : '#8a8a93';
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = resolved === 'light' ? '#334155' : '#A6AEB6';
+            Chart.defaults.borderColor = resolved === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+        }
+        if (typeof window.tvUpdateThemeIcon === 'function') window.tvUpdateThemeIcon();
+        window.dispatchEvent(new CustomEvent('tv-theme-changed', { detail: { theme: resolved } }));
         return resolved;
     }
     function refreshCharts() {

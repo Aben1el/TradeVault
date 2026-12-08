@@ -187,3 +187,25 @@ html[data-theme="light"] .settings-acc-name { color: #0B111E; }
 html[data-theme="light"] .settings-acc-meta,
 html[data-theme="light"] .settings-acc-empty { color: #334155; }
 
+html[data-theme="light"] .funded-firm { color: #0B111E; }
+html[data-theme="light"] .funded-phase { background: rgba(15, 23, 42, 0.08); color: #1E293B; border-color: rgba(15, 23, 42, 0.22); }
+html[data-theme="light"] .funded-type { color: #334155; }
+html[data-theme="light"] .funded-card { background: rgba(255, 255, 255, 0.72); border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .f-label { color: #1E293B; }
+html[data-theme="light"] .f-value { color: #0B111E; }
+html[data-theme="light"] .f-of,
+html[data-theme="light"] .f-sub { color: #334155; }
+html[data-theme="light"] .f-bar { background: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .f-fill { background: linear-gradient(90deg, #1E293B, #0F172A); }
+html[data-theme="light"] .funded-alert.warn { background: rgba(180, 83, 9, 0.12); border-color: rgba(180, 83, 9, 0.34); color: #92400E; }
+html[data-theme="light"] .funded-alert.danger { background: rgba(185, 28, 28, 0.10); border-color: rgba(185, 28, 28, 0.34); color: #991B1B; }
+html[data-theme="light"] .funded-alert.success { background: rgba(4, 120, 87, 0.10); border-color: rgba(4, 120, 87, 0.34); color: #065F46; }
+html[data-theme="light"] .acc-current { background: rgba(255, 255, 255, 0.72); border-color: rgba(15, 23, 42, 0.22); color: #0B111E; }
+html[data-theme="light"] .acc-menu { background: rgba(248, 250, 252, 0.96); border-color: rgba(15, 23, 42, 0.14); }
+html[data-theme="light"] .acc-item { color: #1E293B; }
+html[data-theme="light"] .acc-item:hover,
+html[data-theme="light"] .acc-item.active { background: rgba(15, 23, 42, 0.08); color: #0B111E; }
+html[data-theme="light"] .acc-add { color: #0F172A; border-top-color: rgba(15, 23, 42, 0.10); }
+html[data-theme="light"] .acc-del { color: #475569; }
+html[data-theme="light"] .acc-del:hover { color: #B91C1C; background: rgba(185, 28, 28, 0.10); }
+

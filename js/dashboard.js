@@ -11,22 +11,22 @@ function tvChartPalette() {
     const light = document.documentElement.getAttribute('data-theme') === 'light';
     return {
         light,
-        green: light ? '#059669' : CHART_COLORS.green,
-        red: light ? '#DC2626' : CHART_COLORS.red,
-        gray: light ? '#94A3B8' : CHART_COLORS.gray,
+        green: light ? '#047857' : CHART_COLORS.green,
+        red: light ? '#B91C1C' : CHART_COLORS.red,
+        gray: light ? '#64748B' : CHART_COLORS.gray,
         accent: light ? '#0F172A' : CHART_COLORS.accent,
         indigo: light
             ? ['#1E293B', '#334155', '#475569', '#64748B', '#94A3B8', '#CBD5E1']
             : CHART_COLORS.indigo,
         text: light ? '#1E293B' : '#A6AEB6',
-        muted: light ? '#1E293B' : '#6B737D',
+        muted: light ? '#334155' : '#6B737D',
         grid: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217,224,231,0.06)',
         eqTop: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217, 224, 231, 0.22)',
         eqBottom: light ? 'rgba(15, 23, 42, 0)' : 'rgba(217, 224, 231, 0)',
         tooltipBg: light ? 'rgba(255, 255, 255, 0.96)' : 'rgba(11, 13, 16, 0.95)',
-        tooltipTitle: light ? '#0F172A' : '#D9E0E7',
-        tooltipBody: light ? '#475569' : '#A6AEB6',
-        tooltipBorder: light ? 'rgba(15, 23, 42, 0.12)' : 'rgba(217, 224, 231, 0.12)'
+        tooltipTitle: light ? '#0B111E' : '#D9E0E7',
+        tooltipBody: light ? '#1E293B' : '#A6AEB6',
+        tooltipBorder: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217, 224, 231, 0.12)'
     };
 }
 
@@ -243,7 +243,7 @@ class Dashboard {
         el.innerHTML = recent.map(t => `
             <div class="recent-row" onclick="trades.showTradeDetail('${String(t.id).replace(/'/g, "\\'")}')">
                 <div class="recent-left">
-                    <span class="badge ${t.direction === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
+                    <span class="badge ${String(t.direction || '').toLowerCase() === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
                     <div>
                         <div class="recent-symbol">${esc(t.symbol || 'Unknown')}</div>
                         <div class="recent-meta">${formatDate(t.entryDate)} · ${esc(t.strategy || 'No strategy')} · ${formatNumber(t.rMultiple, 2)}R</div>

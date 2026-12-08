@@ -68,12 +68,47 @@ html[data-theme="light"] .today-card::before { display: none; }
     display: flex; flex-direction: column;
 }
 .chart-container.tall { height: auto; }
-.chart-container h3 { font-size: 0.9375rem; font-weight: 600; color: #d6d6de; letter-spacing: -0.01em; margin-bottom: 1rem; }
-.chart-container canvas { flex: 0 0 auto; min-height: 0; width: 100%; height: 260px; }
-.chart-container.tall canvas { height: 320px; }
+.chart-container:has(canvas) { overflow: hidden; }
+.chart-container h3 { font-size: 0.9375rem; font-weight: 600; color: #d6d6de; letter-spacing: -0.01em; margin-bottom: 1rem; flex: 0 0 auto; }
+.tv-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    max-height: 260px;
+    flex: 0 0 260px;
+    overflow: hidden;
+}
+.chart-container.tall .tv-chart-wrap {
+    height: 320px;
+    max-height: 320px;
+    flex: 0 0 320px;
+}
+.chart-container.large .tv-chart-wrap {
+    height: 290px;
+    max-height: 290px;
+    flex: 0 0 290px;
+}
+.tv-chart-wrap > canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+}
+.chart-container > canvas {
+    flex: 0 0 260px;
+    min-height: 0;
+    width: 100% !important;
+    height: 260px !important;
+    max-height: 260px !important;
+}
+.chart-container.tall > canvas {
+    flex: 0 0 320px;
+    height: 320px !important;
+    max-height: 320px !important;
+}
 .chart-header {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; flex: 0 0 auto;
 }
 .chart-header h2 { font-size: 1.25rem; font-weight: 600; }
 
@@ -101,7 +136,7 @@ html[data-theme="light"] .today-card::before { display: none; }
 .monthly-item .m-value { font-size: 1.0625rem; font-weight: 600; }
 
 /* Two Column Layout */
-.dash-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.dash-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
 .dash-two-col .chart-container { height: auto; min-height: 0; margin-bottom: 1.5rem; }
 
 /* Recent Trades */
@@ -130,9 +165,9 @@ html[data-theme="light"] .today-card::before { display: none; }
 .smart-insight:last-child { margin-bottom: 0; }
 
 /* Analytics Grids */
-.analytics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+.analytics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; align-items: start; }
 .analytics-grid .chart-container { margin-bottom: 0; height: auto; }
-.analytics-full-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr)); gap: 1.5rem; }
+.analytics-full-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr)); gap: 1.5rem; align-items: start; }
 .analytics-full-grid .chart-container { margin-bottom: 0; }
 .analytics-full-grid .chart-container.large { grid-column: span 2; }
 
@@ -191,8 +226,11 @@ html[data-theme="light"] .today-card::before { display: none; }
     .dash-header h1 { font-size: 1.6rem; }
     .dash-subtitle { font-size: 0.8125rem; }
     .chart-container { padding: 1.25rem; }
-    .chart-container canvas { height: 220px; }
-    .chart-container.tall canvas { height: 260px; }
+    .tv-chart-wrap { height: 220px; max-height: 220px; flex-basis: 220px; }
+    .chart-container.tall .tv-chart-wrap { height: 260px; max-height: 260px; flex-basis: 260px; }
+    .chart-container.large .tv-chart-wrap { height: 240px; max-height: 240px; flex-basis: 240px; }
+    .chart-container > canvas { flex-basis: 220px; height: 220px !important; max-height: 220px !important; }
+    .chart-container.tall > canvas { flex-basis: 260px; height: 260px !important; max-height: 260px !important; }
     .monthly-grid { grid-template-columns: 1fr 1fr; }
     .stat-card { padding: 1rem; }
     .stat-value { font-size: 1.125rem; }

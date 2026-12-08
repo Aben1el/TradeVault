@@ -12,10 +12,10 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=6">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=2">
-    <link rel="stylesheet" href="css/trades.css?v=2">
+    <link rel="stylesheet" href="css/main.css?v=8">
+    <link rel="stylesheet" href="css/components.css?v=3">
+    <link rel="stylesheet" href="css/dashboard.css?v=4">
+    <link rel="stylesheet" href="css/trades.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -246,7 +246,7 @@
             </div>
             <div class="today-grid" id="todayGrid"></div>
             <div class="stats-grid" id="statsGrid"></div>
-            <div class="chart-container tall"><div class="chart-header"><h2>Equity Curve</h2></div><canvas id="equityChart"></canvas></div>
+            <div class="chart-container tall"><div class="chart-header"><h2>Equity Curve</h2></div><div class="tv-chart-wrap"><canvas id="equityChart"></canvas></div></div>
             <div class="chart-container">
                 <div class="chart-header">
                     <h2>Monthly Performance</h2>
@@ -269,10 +269,10 @@
                 </div>
             </div>
             <div class="analytics-grid">
-                <div class="chart-container"><h3>Win/Loss Distribution</h3><canvas id="winLossChart"></canvas></div>
-                <div class="chart-container"><h3>Performance by Strategy</h3><canvas id="strategyChart"></canvas></div>
-                <div class="chart-container"><h3>Profit by Day of Week</h3><canvas id="dayOfWeekChart"></canvas></div>
-                <div class="chart-container"><h3>Long vs Short</h3><canvas id="longShortChart"></canvas></div>
+                <div class="chart-container"><h3>Win/Loss Distribution</h3><div class="tv-chart-wrap"><canvas id="winLossChart"></canvas></div></div>
+                <div class="chart-container"><h3>Performance by Strategy</h3><div class="tv-chart-wrap"><canvas id="strategyChart"></canvas></div></div>
+                <div class="chart-container"><h3>Profit by Day of Week</h3><div class="tv-chart-wrap"><canvas id="dayOfWeekChart"></canvas></div></div>
+                <div class="chart-container"><h3>Long vs Short</h3><div class="tv-chart-wrap"><canvas id="longShortChart"></canvas></div></div>
             </div>
         </section>
         
@@ -343,10 +343,10 @@
         <section class="section" id="analytics">
             <div class="section-header"><h1>Analytics</h1></div>
             <div class="analytics-full-grid">
-                <div class="chart-container large"><h3>Monthly P&L</h3><canvas id="monthlyChart"></canvas></div>
-                <div class="chart-container"><h3>Daily P&L</h3><canvas id="dailyPLChart"></canvas></div>
-                <div class="chart-container"><h3>Session Performance</h3><canvas id="sessionChart"></canvas></div>
-                <div class="chart-container"><h3>Risk/Reward Distribution</h3><canvas id="rrDistributionChart"></canvas></div>
+                <div class="chart-container large"><h3>Monthly P&L</h3><div class="tv-chart-wrap"><canvas id="monthlyChart"></canvas></div></div>
+                <div class="chart-container"><h3>Daily P&L</h3><div class="tv-chart-wrap"><canvas id="dailyPLChart"></canvas></div></div>
+                <div class="chart-container"><h3>Session Performance</h3><div class="tv-chart-wrap"><canvas id="sessionChart"></canvas></div></div>
+                <div class="chart-container"><h3>Risk/Reward Distribution</h3><div class="tv-chart-wrap"><canvas id="rrDistributionChart"></canvas></div></div>
             </div>
         </section>
         
@@ -420,15 +420,9 @@
                     <div id="settingsAccountsList" class="settings-acc-list"></div>
                 </div>
                 <div class="settings-card">
-                    <h3>Profile</h3>
-                    <div class="form-group"><label>Your Name</label><input type="text" class="form-control" id="settingsName" placeholder="Trader"></div>
-                    <div class="form-group"><label>Starting Balance ($)</label><input type="number" class="form-control" id="settingsBalance" step="0.01" placeholder="10000"></div>
-                    <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
-                </div>
-                <div class="settings-card">
                     <h3>Broker & Platform Connections</h3>
                     <div class="broker-status"><span class="broker-chip">Architecture ready · integrations pending backend</span></div>
-                    <p class="broker-note">MT4/MT5, Exness and cTrader require a <strong>server-side bridge</strong> (OAuth / EA webhook) with encrypted credentials. GitHub Pages can't store secrets safely, so real sync will run on <strong>Supabase Edge Functions</strong> in a future phase. Today, the supported sync path is <strong>CSV import</strong> (Trades → Import CSV).</p>
+                    <p class="broker-note">MT4/MT5, Exness and cTrader require a <strong>server-side bridge</strong> (OAuth / EA webhook) with encrypted credentials, which will run via <strong>Supabase Edge Functions</strong>. Today, the supported sync path is <strong>CSV import</strong> (Trades → Import CSV).</p>
                 </div>
                 <div class="settings-card">
                     <h3>Data Management</h3>
@@ -464,31 +458,31 @@
         }
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
-    <script src="js/session-scope.js?v=1"></script>
+    <script src="js/session-scope.js?v=3"></script>
     <script src="js/config.js?v=2"></script>
     <script src="js/trades-logic.js?v=1"></script>
-    <script src="js/db.js?v=5"></script>
-    <script src="js/utils.js"></script>
+    <script src="js/db.js?v=8"></script>
+    <script src="js/utils.js?v=3"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js"></script>
-    <script src="js/dashboard.js?v=5"></script> 
+    <script src="js/dashboard.js?v=6"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js?v=6"></script>
+    <script src="js/trades.js?v=8"></script>
     <script src="js/strategies.js"></script>
     <script src="js/psychology.js"></script>
     <script src="js/goals.js"></script>
     <script src="js/reviews.js"></script>
-    <script src="js/app.js"></script>     
-    <script src="js/ux.js"></script> 
-    <script src="js/platform.js"></script>
-    <script src="js/grading.js"></script>
+    <script src="js/app.js?v=2"></script>     
+    <script src="js/ux.js?v=2"></script> 
+    <script src="js/platform.js?v=4"></script>
+    <script src="js/grading.js?v=3"></script>
     <script src="js/lightbox.js"></script>
-    <script src="js/weekly.js"></script>
+    <script src="js/weekly.js?v=2"></script>
     
     <script>
         const tvBootApp = () => {
@@ -582,6 +576,9 @@ if (typeof dashboard === 'undefined') {
                         } catch (seedErr) {}
                     }
 
+                    const meta = tvUser.user_metadata || {};
+                    if (!prof.primary_markets && meta.primary_markets) prof.primary_markets = meta.primary_markets;
+
                     window.tvProfile = prof;
                     const liveName = (prof.full_name || prof.username || '').trim();
                     const emailPrefix = tvUser.email ? tvUser.email.split('@')[0] : '';
@@ -591,6 +588,8 @@ if (typeof dashboard === 'undefined') {
                     } else if (!localStorage.getItem('tv_name') && emailPrefix) {
                         localStorage.setItem('tv_name', emailPrefix);
                     }
+                    if (prof.preferred_currency) localStorage.setItem('tv_currency', prof.preferred_currency);
+                    if (prof.timezone) localStorage.setItem('tv_timezone', prof.timezone);
                     const nameEl = document.getElementById('sidebarUserName');
                     if (nameEl) nameEl.textContent = displayName;
                     const statusEl = sidebarProfile ? sidebarProfile.querySelector('.user-status') : null;

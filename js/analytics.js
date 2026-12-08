@@ -193,8 +193,8 @@ class Analytics {
 
     getLongVsShortPerformance(trades) {
         const t = trades || [];
-        const longPL = calculateSum(t.filter(x => x.direction === 'long'), 'profitLoss');
-        const shortPL = calculateSum(t.filter(x => x.direction === 'short'), 'profitLoss');
+        const longPL = calculateSum(t.filter(x => String(x.direction || '').toLowerCase() === 'long'), 'profitLoss');
+        const shortPL = calculateSum(t.filter(x => String(x.direction || '').toLowerCase() === 'short'), 'profitLoss');
         return { labels: ['Long', 'Short'], data: [longPL, shortPL], colors: ['#10b981', '#ef4444'] };
     }
 
@@ -294,8 +294,8 @@ class Analytics {
         }
 
         // Long vs short win rate
-        const longs = t.filter(x => x.direction === 'long');
-        const shorts = t.filter(x => x.direction === 'short');
+        const longs = t.filter(x => String(x.direction || '').toLowerCase() === 'long');
+        const shorts = t.filter(x => String(x.direction || '').toLowerCase() === 'short');
         if (longs.length >= 3 && shorts.length >= 3) {
             const lw = calculateWinRate(longs), sw = calculateWinRate(shorts);
             if (Math.abs(lw - sw) >= 10) {

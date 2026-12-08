@@ -14,27 +14,25 @@ Track performance, analyze psychology, and improve consistently.
 - **Psychology** — Discipline bands, emotion analysis, and mindset insights connected to real performance
 - **Calculators** — Position size, risk/reward, and risk calculators
 - **Goals** — Visual progress tracking
-- **Data Safety** — Everything stored locally in your browser (IndexedDB). JSON backup & restore included.
+- **Data Safety** — Multi-user cloud storage powered by Supabase Row-Level Security with local fallback, JSON backup & restore included.
 
 ## Technology
 
-- Pure HTML / CSS / JavaScript (no frameworks, no build step)
-- IndexedDB for local storage
-- Chart.js for visualizations
-- Hosted on GitHub Pages
+- Pure HTML / CSS / JavaScript front-end served via Express (`server.js`)
+- Supabase Auth & PostgreSQL (with local-storage session fallback)
+- Chart.js for performance and equity visualizations
+- Service Worker & Web App Manifest for PWA support
 
 ## Getting Started
 
-1. Clone or download this repository
-2. Open `index.html` in your browser
-3. Or deploy to GitHub Pages (Settings → Pages → Deploy from branch `main`)
+1. Install dependencies: `npm install`
+2. Run locally: `npm start`
+3. Open `http://localhost:3000` in your browser
 
 ## Your Data
 
-- All data lives **only in your browser** — private by default.
+- Account data is scoped per authenticated user via Supabase Row-Level Security.
 - Use **Settings → Export All Data** for a full JSON backup.
 - Use **Trades → Export CSV** to open your trades in Excel/Sheets.
 - Use **Trades → Import CSV** to bring trades from a broker or another journal.
   (Recognized columns: date, symbol, direction/side, entry, exit, stop loss, size, P&L, R, strategy, session, notes…)
-
-## Project Structure

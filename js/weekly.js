@@ -22,9 +22,12 @@
             const bestGrade = ['A', 'B', 'C', 'D', 'F'].find(g => gradeCounts[g]) || 'N/A';
             const mistakes = {};
             weekTrades.forEach(t => {
-                if (t.profitLoss < 0 && t.mistakes) t.mistakes.split(',').forEach(m => {
-                    const c = m.trim(); if (c) mistakes[c] = (mistakes[c] || 0) + Math.abs(t.profitLoss);
-                });
+                if (t.profitLoss < 0 && t.mistakes) {
+                    const rawMs = Array.isArray(t.mistakes) ? t.mistakes : String(t.mistakes).split(',');
+                    rawMs.forEach(m => {
+                        const c = String(m || '').trim(); if (c) mistakes[c] = (mistakes[c] || 0) + Math.abs(t.profitLoss);
+                    });
+                }
             });
             const topMistake = Object.entries(mistakes).sort((a, b) => b[1] - a[1])[0];
 
@@ -85,7 +88,7 @@
         const arr = JSON.parse(localStorage.getItem(getKey()) || '[]');
         const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         el.innerHTML = arr.length ? arr.map((r, i) =>
-            `<div class="wk-hist-item" data-wk-idx="${i}" style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:rgba(217,224,231,.04);">
+            `<div class="wk-hist-item" data-wk-idx="${i}" style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:var(--bg-glass);color:var(--text-primary);border:1px solid var(--border-color);">
                 📝 ${esc(new Date(r.ts).toLocaleDateString())} — ${esc(r.text.split('\n')[2] || 'Weekly review')}
             </div>`).join('') : '<div style="color:var(--text-tertiary);">No saved reviews yet.</div>';
         el.querySelectorAll('.wk-hist-item').forEach(item => {

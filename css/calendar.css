@@ -50,3 +50,14 @@
     .tv-cal-n { display: none; }
     .tv-cal-dow { font-size: 0.6rem; padding: 0.4rem 0; }
 }
+
+html[data-theme="light"] .tv-cal-title,
+html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-pl { color: #0B111E; }
+html[data-theme="light"] .tv-cal-dow { background: rgba(15, 23, 42, 0.06); color: #1E293B; }
+html[data-theme="light"] .tv-cal-cell { background: rgba(255, 255, 255, 0.52); border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .tv-cal-day,
+html[data-theme="light"] .tv-cal-n { color: #334155; }
+html[data-theme="light"] .tv-cal-cell.win { background: linear-gradient(150deg, #047857, #065F46); border-color: #065F46; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.20); }
+html[data-theme="light"] .tv-cal-cell.loss { background: linear-gradient(150deg, #B91C1C, #991B1B); border-color: #991B1B; box-shadow: 0 4px 12px rgba(185, 28, 28, 0.20); }
+html[data-theme="light"] .tv-cal-cell.win *,
+html[data-theme="light"] .tv-cal-cell.loss * { color: #FFFFFF; }

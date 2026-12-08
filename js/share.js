@@ -36,14 +36,22 @@
         tg.addColorStop(0, '#ffffff');
         tg.addColorStop(1, '#94a3b8');
         x.fillStyle = tg;
-        x.font = '800 44px Syne, Inter, Arial, sans-serif';
+        let badgeSize = 33;
+        while (badgeSize > 20) {
+            x.font = `800 ${badgeSize}px Syne, Inter, Arial, sans-serif`;
+            if (x.measureText('TrV').width <= 78) break;
+            badgeSize -= 2;
+        }
         x.textAlign = 'center';
         x.textBaseline = 'middle';
-        x.fillText('TrV', cx + 54, cy + 56);
+        x.fillText('TrV', cx + 54, cy + 55);
         x.restore();
     }
 
     async function buildCard(modal) {
+        if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch (e) {}
+        }
         // ---- parse trade from modal ----
         const head = (modal.querySelector('.modal-header h2') || {}).textContent || 'TRADE';
         const parts = head.split(/[·\-]/).map(s => s.trim()).filter(Boolean);

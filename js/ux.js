@@ -139,14 +139,6 @@
         setTimeout(() => hideSkeleton(sec), 700); // 700ms feels premium
     }
 
-    document.addEventListener('click', (e) => {
-        const nav = e.target.closest('.nav-item');
-        if (nav) {
-            const sec = document.getElementById(nav.dataset.section);
-            if (sec) triggerSkeleton(sec);
-        }
-    }, true);
-
     /* ================= BOOT ================= */
     function boot() {
         syncBalance();

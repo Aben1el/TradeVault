@@ -9,13 +9,7 @@
         .tv-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 500;
             background: linear-gradient(90deg, #E2E8EE, #99A3AE);
             box-shadow: 0 0 12px rgba(217,224,231,.45); }
-        .tv-lightbox { position: fixed; inset: 0; z-index: 600; background: rgba(5,5,8,.9);
-            backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
-            padding: 2rem; cursor: zoom-out; animation: tvFade .25s ease; }
-        .tv-lightbox img { max-width: 95%; max-height: 95%; border-radius: 14px;
-            box-shadow: 0 40px 120px rgba(0,0,0,.6); animation: tvZoom .3s cubic-bezier(.22,1,.36,1); }
         @keyframes tvFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes tvZoom { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
         .tv-confetti { position: fixed; top: -14px; z-index: 650; width: 8px; height: 14px; border-radius: 2px;
             pointer-events: none; animation: tvFall linear forwards; }
         @keyframes tvFall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
@@ -91,20 +85,7 @@
         });
     }
 
-    // ---- 4. screenshot lightbox ----
-    document.addEventListener('click', (e) => {
-        const img = e.target.closest('.trade-screenshot-container img');
-        if (!img) return;
-        const lb = document.createElement('div');
-        lb.className = 'tv-lightbox';
-        const big = document.createElement('img');
-        big.src = img.src;
-        lb.appendChild(big);
-        lb.onclick = () => lb.remove();
-        document.body.appendChild(lb);
-    });
-
-    // ---- 5. confetti on funded target hit ----
+    // ---- 4. confetti on funded target hit ----
     function confetti() {
         if (reduced || sessionStorage.getItem('tv_confetti')) return;
         sessionStorage.setItem('tv_confetti', '1');

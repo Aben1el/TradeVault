@@ -8,15 +8,16 @@
     <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
-    <link rel="stylesheet" href="css/main.css?v=6">
-    <link rel="stylesheet" href="css/profile.css?v=2">
-    <link rel="stylesheet" href="css/theme-light.css?v=3">
+    <link rel="stylesheet" href="css/main.css?v=8">
+    <link rel="stylesheet" href="css/profile.css?v=7">
+    <link rel="stylesheet" href="css/theme-light.css?v=4">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="profile-body">
     <div class="ambient-rays"><i class="ray ray-1"></i><i class="ray ray-2"></i><i class="ray ray-3"></i></div>
 
     <div class="profile-top">
+        <a href="index.html" class="tv-brand-mark profile-brand" aria-label="TradeVault">TrV</a>
         <a href="index.html" class="profile-back">← Home</a>
         <a href="index.html#journal" class="profile-back">Open Journal</a>
         <div class="spacer"></div>
@@ -52,7 +53,9 @@
             </div>
             <h2 id="profUsername">@trader</h2>
             <p id="profName" class="prof-name"></p>
+            <p id="profTradingMeta" class="prof-meta" style="display:none;"></p>
             <p id="profEmail" class="prof-email"></p>
+            <p id="profRegional" class="prof-regional"></p>
             <p id="profSince" class="prof-since"></p>
         </div>
 
@@ -61,16 +64,94 @@
             <div class="stats-row" id="profStats"></div>
 
             <div class="edit-card">
-                <h3>Edit Profile</h3>
-                <form id="profileForm">
-                    <div class="edit-grid">
-                        <div class="form-group"><label for="editName">Display Name</label><input class="form-control" id="editName" type="text" placeholder="Your display name" autocomplete="name"></div>
-                        <div class="form-group"><label for="editUsername">Username</label><input class="form-control" id="editUsername" type="text" placeholder="Trader01" autocomplete="username"></div>
-                        <div class="form-group"><label for="editTimezone">Timezone</label><input class="form-control" id="editTimezone" type="text" placeholder="UTC"></div>
-                        <div class="form-group"><label for="editCurrency">Currency</label><input class="form-control" id="editCurrency" type="text" placeholder="USD" maxlength="3"></div>
-                        <div class="form-group" style="grid-column:1/-1;"><label for="editPassword">New Password (leave empty to keep current)</label><input class="form-control" id="editPassword" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+                <div class="edit-card-head">
+                    <div>
+                        <h3>Edit Profile</h3>
+                        <p class="edit-sub">Update your trader identity, session timezone, display currency, and password.</p>
                     </div>
-                    <button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Changes</button>
+                    <span class="edit-status" id="editDirtyStatus" aria-live="polite">Saved</span>
+                </div>
+
+                <form id="profileForm" novalidate>
+                    <div class="edit-section">
+                        <div class="edit-section-title">Identity &amp; Trading Profile</div>
+                        <div class="edit-grid">
+                            <div class="form-group">
+                                <label for="editName">Display Name</label>
+                                <input class="form-control" id="editName" type="text" placeholder="Your display name" maxlength="60" autocomplete="name">
+                                <div class="field-error" id="errName"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editUsername">Username</label>
+                                <input class="form-control" id="editUsername" type="text" placeholder="Trader01" maxlength="30" autocomplete="username">
+                                <div class="field-hint" id="usernameHandleHint">Appears as @trader</div>
+                                <div class="field-error" id="errUsername"></div>
+                            </div>
+                            <div class="form-group edit-span-full">
+                                <label for="editMarkets">Primary Markets</label>
+                                <input class="form-control" id="editMarkets" type="text" placeholder="e.g. XAUUSD, EURUSD, US100" maxlength="80">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-section">
+                        <div class="edit-section-title">Regional &amp; Display Preferences</div>
+                        <div class="edit-grid">
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label for="editTimezone">Session Timezone</label>
+                                    <span class="tz-clock" id="tzClockPreview"></span>
+                                </div>
+                                <div class="tz-input-row">
+                                    <select class="form-control" id="editTimezone"></select>
+                                    <button type="button" class="btn btn-secondary btn-small tz-detect-btn" id="detectTimezoneBtn" title="Use browser timezone">Detect</button>
+                                </div>
+                                <div class="field-error" id="errTimezone"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCurrency">Display Currency</label>
+                                <select class="form-control" id="editCurrency"></select>
+                                <div class="field-hint">Applies to P&amp;L and balance formatting across TradeVault.</div>
+                                <div class="field-error" id="errCurrency"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-section">
+                        <div class="edit-section-title">Security &amp; Password</div>
+                        <div class="edit-grid">
+                            <div class="form-group">
+                                <label for="editPassword">New Password</label>
+                                <div class="pw-input-wrap">
+                                    <input class="form-control" id="editPassword" type="password" placeholder="Enter new password" autocomplete="new-password">
+                                    <button type="button" class="pw-eye-btn" id="togglePwBtn" aria-label="Show password">Show</button>
+                                </div>
+                                <div class="field-error" id="errPassword"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPasswordConfirm">Confirm New Password</label>
+                                <div class="pw-input-wrap">
+                                    <input class="form-control" id="editPasswordConfirm" type="password" placeholder="Re-enter new password" autocomplete="new-password">
+                                    <button type="button" class="pw-eye-btn" id="togglePwConfirmBtn" aria-label="Show confirm password">Show</button>
+                                </div>
+                                <div class="field-error" id="errPasswordConfirm"></div>
+                            </div>
+                        </div>
+                        <div class="pw-rules" id="pwRulesBox" style="display:none;">
+                            <span class="pw-rule" id="pwRuleLen">8+ characters</span>
+                            <span aria-hidden="true">·</span>
+                            <span class="pw-rule" id="pwRuleNum">Contains a number</span>
+                            <span aria-hidden="true">·</span>
+                            <span class="pw-rule" id="pwRuleMatch">Passwords match</span>
+                        </div>
+                    </div>
+
+                    <div class="edit-feedback" id="profileFormFeedback" role="status" style="display:none;"></div>
+
+                    <div class="edit-actions">
+                        <button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Changes</button>
+                        <button class="btn btn-secondary" id="resetProfileBtn" type="button" disabled>Discard Changes</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -88,10 +169,11 @@
         }
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
-    <script src="js/session-scope.js?v=2"></script>
+    <script src="js/session-scope.js?v=3"></script>
     <script src="js/config.js?v=3"></script>
-    <script src="js/utils.js?v=2"></script>
-    <script src="js/db.js?v=3"></script>
-    <script src="js/profile.js?v=3"></script>
+    <script src="js/utils.js?v=3"></script>
+    <script src="js/db.js?v=8"></script>
+    <script src="js/profile-logic.js?v=3"></script>
+    <script src="js/profile.js?v=6"></script>
 </body>
 </html>

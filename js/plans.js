@@ -110,13 +110,6 @@
         },
         hookIdentity() {
             document.addEventListener('click', (e) => {
-                if (e.target.closest('#settings .btn-primary, #saveSettingsBtn')) {
-                    setTimeout(() => {
-                        const inp = document.getElementById('settingsName');
-                        const val = inp && inp.value.trim();
-                        if (val) { localStorage.setItem('tv_name', val); this.paintName(val); }
-                    }, 700);
-                }
                 if (e.target.closest('.acc-menu, .acc-option, .account-switcher, #accCurrentBtn')) {
                     setTimeout(() => this.syncSwitcher(), 500);
                 }

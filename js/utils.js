@@ -16,10 +16,14 @@ function tvSafeAvatarUrl(url) {
     return '';
 }
 
-function formatCurrency(amount, currency = 'USD') {
+function formatCurrency(amount, currency) {
     if (amount === null || amount === undefined || isNaN(amount)) amount = 0;
-    const code = (typeof currency === 'string' && /^[A-Z]{3}$/.test(currency.trim().toUpperCase()))
-        ? currency.trim().toUpperCase()
+    const prefCur = (typeof window !== 'undefined' && window.tvProfile && window.tvProfile.preferred_currency)
+        || (typeof localStorage !== 'undefined' ? localStorage.getItem('tv_currency') : '')
+        || 'USD';
+    const rawCur = (currency === undefined || currency === null || currency === '') ? prefCur : currency;
+    const code = (typeof rawCur === 'string' && /^[A-Z]{3}$/.test(rawCur.trim().toUpperCase()))
+        ? rawCur.trim().toUpperCase()
         : 'USD';
     try {
         return new Intl.NumberFormat('en-US', {

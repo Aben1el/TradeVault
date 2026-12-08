@@ -4,7 +4,7 @@
     link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=2';
     document.head.appendChild(link);
 
-    const EMO = { live: '🟢', funded: '🟣', demo: '🔵' };
+    const EMO = { live: '🟢', funded: '🟡', demo: '🔵' };
     const LBL = { live: 'Live Account', funded: 'Funded Account', demo: 'Demo Account' };
     const LOCAL_KEY = 'tv_local_accounts';
 
@@ -264,7 +264,7 @@
             </div>
             <div class="acc-types">
                 <button type="button" class="acc-type" data-type="live"><span class="acc-emo">🟢</span><strong>Live Account</strong><small>Trade with your own capital.</small></button>
-                <button type="button" class="acc-type" data-type="funded"><span class="acc-emo">🟣</span><strong>Funded Account</strong><small>Track a prop-firm challenge or funded account.</small></button>
+                <button type="button" class="acc-type" data-type="funded"><span class="acc-emo">🟡</span><strong>Funded Account</strong><small>Track a prop-firm challenge or funded account.</small></button>
                 <button type="button" class="acc-type" data-type="demo"><span class="acc-emo">🔵</span><strong>Demo Account</strong><small>Practice and analyze simulated trading.</small></button>
             </div>
             <form id="accForm" style="display:none">
