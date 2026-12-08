@@ -4,15 +4,15 @@
     st.textContent = `
         .grade-badge { padding: .2rem .7rem; border-radius: 100px; font-size: .75rem; font-weight: 800; margin-left: .8rem; vertical-align: middle; }
         .grade-A { background: rgba(46,189,133,.15); color: #2ebd85; border: 1px solid rgba(46,189,133,.4); }
-        html[data-theme="light"] .grade-A { background: rgba(4,120,87,.12); color: #047857; border-color: rgba(4,120,87,.34); }
+        html[data-theme="light"] .grade-A { background: rgba(4,120,87,.14); color: #047857; border-color: rgba(4,120,87,.36); }
         .grade-B { background: rgba(217,224,231,.14); color: #D9E0E7; border: 1px solid rgba(217,224,231,.35); }
-        html[data-theme="light"] .grade-B { background: rgba(15,23,42,.08); color: #1E293B; border-color: rgba(15,23,42,.25); }
+        html[data-theme="light"] .grade-B { background: rgba(15,23,42,.09); color: #0B111E; border-color: rgba(15,23,42,.26); }
         .grade-C { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.4); }
-        html[data-theme="light"] .grade-C { background: rgba(180,83,9,.12); color: #92400E; border-color: rgba(180,83,9,.34); }
+        html[data-theme="light"] .grade-C { background: rgba(180,83,9,.14); color: #78350F; border-color: rgba(180,83,9,.36); }
         .grade-D { background: rgba(249,115,22,.15); color: #f97316; border: 1px solid rgba(249,115,22,.4); }
-        html[data-theme="light"] .grade-D { background: rgba(194,65,12,.12); color: #9A3412; border-color: rgba(194,65,12,.34); }
+        html[data-theme="light"] .grade-D { background: rgba(194,65,12,.14); color: #9A3412; border-color: rgba(194,65,12,.36); }
         .grade-F { background: rgba(229,83,107,.15); color: #e5536b; border: 1px solid rgba(229,83,107,.4); }
-        html[data-theme="light"] .grade-F { background: rgba(185,28,28,.10); color: #B91C1C; border-color: rgba(185,28,28,.32); }
+        html[data-theme="light"] .grade-F { background: rgba(185,28,28,.12); color: #991B1B; border-color: rgba(185,28,28,.36); }
         .grade-live { position: absolute; top: 1rem; right: 1rem; }
     `;
     document.head.appendChild(st);
@@ -115,19 +115,24 @@
     // 3. Cost of Mistakes Chart in Analytics
     let costSeq = 0;
     async function costOfMistakes() {
-        const grid = document.querySelector('.analytics-full-grid');
-        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const sec = document.getElementById('analytics');
+        const grid = sec ? sec.querySelector('.analytics-full-grid') : null;
+        if (!sec || !sec.classList.contains('active') || !grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
         const seq = ++costSeq;
+        const prevCanvas = document.getElementById('costCanvas');
+        if (prevCanvas && typeof Chart.getChart === 'function') {
+            const prevChart = Chart.getChart(prevCanvas);
+            if (prevChart) prevChart.destroy();
+        }
         const existingCost0 = document.getElementById('costCard');
         if (existingCost0) existingCost0.remove();
         const trades = await db.getAllTrades();
-        if (seq !== costSeq || !trades.length) return;
+        if (seq !== costSeq || !trades.length || !sec.classList.contains('active')) return;
 
         const mistakes = {};
         trades.forEach(t => {
             if (t.profitLoss < 0) { // Only count losses
-                const rawMs = Array.isArray(t.mistakes) ? t.mistakes : String(t.mistakes || '').split(',');
-                const ms = rawMs.map(s => String(s || '').trim()).filter(Boolean);
+                const ms = (t.mistakes || '').split(',').map(s => s.trim()).filter(Boolean);
                 ms.forEach(m => { mistakes[m] = (mistakes[m] || 0) + Math.abs(t.profitLoss); });
             }
             // Also count bad emotions as "mistakes"
@@ -145,18 +150,19 @@
         grid.insertAdjacentHTML('beforeend', `
             <div class="chart-container" id="costCard">
                 <h3>💸 Cost of Mistakes (Top 5)</h3>
-                <div class="tv-chart-wrap"><canvas id="costCanvas"></canvas></div>
+                <div class="chart-canvas-wrap"><canvas id="costCanvas"></canvas></div>
             </div>`);
         const light = document.documentElement.getAttribute('data-theme') === 'light';
-        
-        new Chart(document.getElementById('costCanvas'), {
+        const canvas = document.getElementById('costCanvas');
+        if (!canvas) return;
+        new Chart(canvas, {
             type: 'bar',
             data: {
                 labels: entries.map(e => e[0]),
                 datasets: [{
                     label: 'Cost ($)',
                     data: entries.map(e => e[1]),
-                    backgroundColor: light ? 'rgba(220,38,38,.78)' : 'rgba(229,83,107,.7)',
+                    backgroundColor: light ? 'rgba(185,28,28,.82)' : 'rgba(229,83,107,.7)',
                     borderRadius: 6
                 }]
             },
@@ -166,8 +172,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: light ? '#334155' : '#8a8a93', callback: v => '$' + v }, grid: { color: light ? 'rgba(15,23,42,.12)' : 'rgba(255,255,255,.05)' } },
-                    y: { ticks: { color: light ? '#0F172A' : '#c9c9d2' }, grid: { display: false } }
+                    x: { ticks: { color: light ? '#1E293B' : '#8a8a93', callback: v => '$' + Math.abs(v) }, grid: { color: light ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.05)' } },
+                    y: { ticks: { color: light ? '#0B111E' : '#c9c9d2' }, grid: { display: false } }
                 }
             }
         });

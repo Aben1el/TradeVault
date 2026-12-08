@@ -9,7 +9,7 @@
         
         /* Base shimmer */
         .skel { background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.04) 75%); background-size: 200% 100%; animation: skelShimmer 1.2s linear infinite; border-radius: 8px; }
-        html[data-theme="light"] .skel { background: linear-gradient(90deg, rgba(20,22,40,.04) 25%, rgba(20,22,40,.08) 50%, rgba(20,22,40,.04) 75%); }
+        html[data-theme="light"] .skel { background: linear-gradient(90deg, rgba(15,23,42,.06) 25%, rgba(15,23,42,.12) 50%, rgba(15,23,42,.06) 75%); }
         @keyframes skelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
         /* Stat Card Skeleton */

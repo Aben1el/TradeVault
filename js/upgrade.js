@@ -2,13 +2,19 @@
 (function () {
     let gradeSeq = 0;
     async function gradeChart() {
-        const grid = document.querySelector('.analytics-full-grid') || (document.querySelector('#analytics .chart-container') || {}).parentElement;
-        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const sec = document.getElementById('analytics');
+        const grid = sec ? sec.querySelector('.analytics-full-grid') : null;
+        if (!sec || !sec.classList.contains('active') || !grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
         const seq = ++gradeSeq;
+        const prevCanvas = document.getElementById('gradeCanvas');
+        if (prevCanvas && typeof Chart.getChart === 'function') {
+            const prevChart = Chart.getChart(prevCanvas);
+            if (prevChart) prevChart.destroy();
+        }
         const existingGrade = document.getElementById('gradeChartCard');
         if (existingGrade) existingGrade.remove();
         const trades = (await db.getAllTrades()).filter(t => t.tradeGrade);
-        if (seq !== gradeSeq || !trades.length) return;
+        if (seq !== gradeSeq || !trades.length || !sec.classList.contains('active')) return;
         const stale = document.getElementById('gradeChartCard');
         if (stale) stale.remove();
         const grades = ['A', 'B', 'C', 'D', 'F'];
@@ -17,20 +23,22 @@
             const w = ts.filter(t => t.profitLoss > 0).length;
             return { g, n: ts.length, wr: ts.length ? Math.round(w / ts.length * 100) : 0 };
         });
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><div class="tv-chart-wrap"><canvas id="gradeCanvas"></canvas></div></div>');
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><div class="chart-canvas-wrap"><canvas id="gradeCanvas"></canvas></div></div>');
         const light = document.documentElement.getAttribute('data-theme') === 'light';
-        new Chart(document.getElementById('gradeCanvas'), {
+        const canvas = document.getElementById('gradeCanvas');
+        if (!canvas) return;
+        new Chart(canvas, {
             type: 'bar',
             data: {
                 labels: stats.map(s => 'Grade ' + s.g),
-                datasets: [{ data: stats.map(s => s.wr), backgroundColor: light ? ['#0F172A', '#334155', '#475569', '#64748B', '#94A3B8'] : ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#6B737D'], borderRadius: 8 }]
+                datasets: [{ data: stats.map(s => s.wr), backgroundColor: light ? ['#0F172A', '#1E293B', '#334155', '#475569', '#526071'] : ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#6B737D'], borderRadius: 8 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y}% win rate · ${stats[c.dataIndex].n} trades` } } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: light ? '#64748B' : '#6B737D' } },
-                    y: { max: 100, ticks: { color: light ? '#64748B' : '#6B737D', callback: v => v + '%' }, grid: { color: light ? 'rgba(15,23,42,0.08)' : 'rgba(217,224,231,0.06)' } }
+                    x: { grid: { display: false }, ticks: { color: light ? '#1E293B' : '#6B737D' } },
+                    y: { beginAtZero: true, max: 100, ticks: { color: light ? '#1E293B' : '#6B737D', callback: v => v + '%' }, grid: { color: light ? 'rgba(15,23,42,0.16)' : 'rgba(217,224,231,0.06)' } }
                 }
             }
         });
@@ -112,7 +120,6 @@
 
     function boot() {
         proCalc();
-        gradeChart();
         if (typeof dashboard !== 'undefined' && !dashboard.__upgradeHooked && dashboard.loadAnalytics) {
             dashboard.__upgradeHooked = true;
             const oa = dashboard.loadAnalytics.bind(dashboard);

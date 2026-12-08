@@ -23,7 +23,7 @@
         .tv-bg-prev { width: 92px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-color);
           background: radial-gradient(60% 60% at 50% 0%, rgba(217,224,231,.10), #0B0D10); }
         html[data-theme="light"] .tv-bg-prev {
-          background: radial-gradient(60% 60% at 50% 0%, rgba(15,23,42,.06), #F1F5F9); }
+          background: radial-gradient(60% 60% at 50% 0%, rgba(255,255,255,.35), #D4DCE6); }
         .tv-studio input[type="range"] { flex: 1; min-width: 140px; accent-color: #D9E0E7; }
         html[data-theme="light"] .tv-studio input[type="range"] { accent-color: #0F172A; }
         .tv-studio-note { font-size: .7rem; color: var(--text-tertiary); }

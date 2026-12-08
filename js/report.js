@@ -39,8 +39,8 @@
         const resolved = t === 'auto' ? (sysLight() ? 'light' : 'dark') : t;
         document.documentElement.dataset.theme = resolved;
         if (typeof Chart !== 'undefined') {
-            Chart.defaults.color = resolved === 'light' ? '#334155' : '#A6AEB6';
-            Chart.defaults.borderColor = resolved === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+            Chart.defaults.color = resolved === 'light' ? '#0B111E' : '#A6AEB6';
+            Chart.defaults.borderColor = resolved === 'light' ? 'rgba(15,23,42,0.16)' : 'rgba(107,115,125,0.25)';
         }
         if (typeof window.tvUpdateThemeIcon === 'function') window.tvUpdateThemeIcon();
         window.dispatchEvent(new CustomEvent('tv-theme-changed', { detail: { theme: resolved } }));

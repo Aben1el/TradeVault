@@ -76,10 +76,10 @@
 
     function fitFont(ctx, text, weight, startSize, maxWidth, family) {
         let size = startSize;
-        while (size > 16) {
+        while (size > 26) {
             ctx.font = `${weight} ${size}px ${family}`;
             if (ctx.measureText(text).width <= maxWidth) break;
-            size -= 2;
+            size -= 3;
         }
         return `${weight} ${size}px ${family}`;
     }
@@ -87,13 +87,19 @@
     // ================= 1. ANALYTICS EQUITY CURVE =================
     let eqSeq = 0;
     async function analyticsEquity() {
-        const grid = document.querySelector('.analytics-full-grid');
-        if (!grid || typeof db === 'undefined' || typeof Chart === 'undefined') return;
+        const sec = document.getElementById('analytics');
+        const grid = sec ? sec.querySelector('.analytics-full-grid') : null;
+        if (!sec || !sec.classList.contains('active') || !grid || typeof db === 'undefined' || typeof Chart === 'undefined') return;
         const seq = ++eqSeq;
+        const prevCanvas = document.getElementById('eqCanvas');
+        if (prevCanvas && typeof Chart.getChart === 'function') {
+            const prevChart = Chart.getChart(prevCanvas);
+            if (prevChart) prevChart.destroy();
+        }
         const old = document.getElementById('eqCard');
         if (old) old.remove();
         const trades = await db.getAllTrades();
-        if (seq !== eqSeq || !trades.length) return;
+        if (seq !== eqSeq || !trades.length || !sec.classList.contains('active')) return;
         const stale = document.getElementById('eqCard');
         if (stale) stale.remove();
 
@@ -113,7 +119,8 @@
         let run = 0;
         const data = sorted.map(t => run += t.profitLoss || 0);
         const labels = sorted.map(t => formatDate(t.entryDate));
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container large" id="eqCard"><h3>Equity Curve (All Time)</h3><div class="tv-chart-wrap"><canvas id="eqCanvas"></canvas></div></div>');
+        const allZero = data.every(v => v === 0);
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container large" id="eqCard"><h3>Equity Curve (All Time)</h3><div class="chart-canvas-wrap"><canvas id="eqCanvas"></canvas></div></div>');
         const canvas = document.getElementById('eqCanvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -130,7 +137,8 @@
                     backgroundColor: g,
                     fill: true,
                     tension: 0.35,
-                    pointRadius: 0,
+                    pointRadius: data.length <= 2 ? 4 : 0,
+                    pointBackgroundColor: pal.accent,
                     borderWidth: 2.5
                 }]
             },
@@ -143,7 +151,12 @@
                 },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: pal.text, maxTicksLimit: 6, font: { size: 10 } } },
-                    y: { grid: { color: pal.grid }, ticks: { color: pal.text, callback: v => '$' + v, font: { size: 10 } } }
+                    y: {
+                        grid: { color: pal.grid },
+                        suggestedMin: allZero ? -10 : undefined,
+                        suggestedMax: allZero ? 10 : undefined,
+                        ticks: { color: pal.text, callback: v => (v < 0 ? '-$' : '$') + Math.abs(v), font: { size: 10 } }
+                    }
                 }
             }
         });
@@ -253,10 +266,10 @@
         tg.addColorStop(0.6, '#D9E0E7');
         tg.addColorStop(1, '#848C95');
         x.fillStyle = tg;
-        x.font = fitFont(x, 'TrV', '800', 30, 72, 'Syne, Inter, Arial, sans-serif');
+        x.font = '800 40px Syne, Inter, Arial, sans-serif';
         x.textAlign = 'center';
         x.textBaseline = 'middle';
-        x.fillText('TrV', 130, 127);
+        x.fillText('TrV', 130, 128);
         x.restore();
 
         x.fillStyle = '#F1F5F9';
@@ -410,9 +423,6 @@
             try { storedAch = JSON.parse(localStorage.getItem('tv_ach') || '[]').length; } catch (e) {}
             const ach = Math.max(storedAch, document.querySelectorAll('.ach.unlocked').length);
 
-            if (document.fonts && document.fonts.ready) {
-                try { await document.fonts.ready; } catch (e) {}
-            }
             const cv = renderProfileCardCanvas({ trades, user, fullName, memberSince, currency, ach });
             cv.toBlob(bl => {
                 if (!bl) return;
@@ -429,7 +439,6 @@
 
     // ================= BOOT =================
     function boot() {
-        analyticsEquity();
         profileShare();
         if (typeof dashboard !== 'undefined' && !dashboard.__lvlHooked) {
             dashboard.__lvlHooked = true;

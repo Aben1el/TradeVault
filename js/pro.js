@@ -4,14 +4,15 @@
     st.textContent = `
         .tv-find { position: fixed; inset: 0; z-index: 1060; background: rgba(5,5,8,.7); backdrop-filter: blur(6px); display: flex; justify-content: center; padding-top: 12vh; animation: tvFade .2s ease; }
         .tv-find-box { width: min(520px, 92vw); height: fit-content; background: rgba(22,22,28,.96); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
-        html[data-theme="light"] .tv-find-box { background: rgba(240,242,247,.97); border-color: rgba(146,156,176,.5); }
+        html[data-theme="light"] .tv-find-box { background: rgba(241,245,250,.96); border-color: rgba(15,23,42,.16); backdrop-filter: blur(20px); }
         .tv-find input { width: 100%; padding: 1rem 1.2rem; background: transparent; border: none; outline: none; color: #fff; font-size: .95rem; font-family: inherit; border-bottom: 1px solid rgba(255,255,255,.08); }
-        html[data-theme="light"] .tv-find input { color: #171a21; }
+        html[data-theme="light"] .tv-find input { color: #0B111E; border-bottom-color: rgba(15,23,42,.14); }
+        html[data-theme="light"] .tv-find input::placeholder { color: #334155; }
         .tv-find-list { max-height: 44vh; overflow-y: auto; padding: .4rem; }
         .tv-find-item { display: flex; justify-content: space-between; gap: .75rem; padding: .65rem .9rem; border-radius: 10px; color: #a0a0a8; font-size: .85rem; cursor: pointer; }
-        html[data-theme="light"] .tv-find-item { color: #4a5060; }
+        html[data-theme="light"] .tv-find-item { color: #1E293B; }
         .tv-find-item:hover { background: rgba(217,224,231,.12); color: #fff; }
-        html[data-theme="light"] .tv-find-item:hover { background: rgba(15,23,42,.08); color: #0B111E; }
+        html[data-theme="light"] .tv-find-item:hover { background: rgba(15,23,42,.10); color: #0B111E; }
         .tv-nav-btn { width: 30px; height: 30px; border-radius: 8px; background: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; margin-right: .4rem; transition: all .2s ease; }
         .tv-nav-btn:hover { color: var(--text-primary); border-color: var(--border-hover); }
         .tv-nav-btn:disabled { opacity: .3; cursor: default; }

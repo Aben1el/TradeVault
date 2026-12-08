@@ -13,20 +13,20 @@ function tvChartPalette() {
         light,
         green: light ? '#047857' : CHART_COLORS.green,
         red: light ? '#B91C1C' : CHART_COLORS.red,
-        gray: light ? '#64748B' : CHART_COLORS.gray,
-        accent: light ? '#0F172A' : CHART_COLORS.accent,
+        gray: light ? '#475569' : CHART_COLORS.gray,
+        accent: light ? '#0B111E' : CHART_COLORS.accent,
         indigo: light
-            ? ['#1E293B', '#334155', '#475569', '#64748B', '#94A3B8', '#CBD5E1']
+            ? ['#0F172A', '#1E293B', '#334155', '#475569', '#3B4A5E', '#526071']
             : CHART_COLORS.indigo,
-        text: light ? '#1E293B' : '#A6AEB6',
-        muted: light ? '#334155' : '#6B737D',
-        grid: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217,224,231,0.06)',
-        eqTop: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217, 224, 231, 0.22)',
+        text: light ? '#0B111E' : '#A6AEB6',
+        muted: light ? '#1E293B' : '#6B737D',
+        grid: light ? 'rgba(15, 23, 42, 0.13)' : 'rgba(217,224,231,0.06)',
+        eqTop: light ? 'rgba(15, 23, 42, 0.20)' : 'rgba(217, 224, 231, 0.22)',
         eqBottom: light ? 'rgba(15, 23, 42, 0)' : 'rgba(217, 224, 231, 0)',
-        tooltipBg: light ? 'rgba(255, 255, 255, 0.96)' : 'rgba(11, 13, 16, 0.95)',
+        tooltipBg: light ? 'rgba(241, 245, 250, 0.96)' : 'rgba(11, 13, 16, 0.95)',
         tooltipTitle: light ? '#0B111E' : '#D9E0E7',
         tooltipBody: light ? '#1E293B' : '#A6AEB6',
-        tooltipBorder: light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(217, 224, 231, 0.12)'
+        tooltipBorder: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(217, 224, 231, 0.12)'
     };
 }
 
@@ -34,7 +34,7 @@ function tvChartPalette() {
 if (window.Chart) {
     const pal = tvChartPalette();
     Chart.defaults.color = pal.text;
-    Chart.defaults.borderColor = pal.light ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+    Chart.defaults.borderColor = pal.light ? 'rgba(15,23,42,0.14)' : 'rgba(107,115,125,0.25)';
 }
 
 // Draws win-rate % in the middle of the doughnut
@@ -65,6 +65,8 @@ class Dashboard {
         this.currentFilter = 'all';
         this.charts = {};
         this.analyticsCharts = {};
+        this._dashSeq = 0;
+        this._analyticsSeq = 0;
         this.viewMonth = getMonthKey(new Date());
         if (window.Chart) {
             Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
@@ -97,14 +99,57 @@ class Dashboard {
         };
     }
 
+    _axisMoney(v) {
+        const n = Number(v) || 0;
+        const abs = Math.abs(n);
+        const clean = Math.abs(abs - Math.round(abs)) < 1e-6 ? String(Math.round(abs)) : abs.toFixed(2);
+        return (n < 0 ? '-$' : '$') + clean;
+    }
+
+    _destroyCanvasChart(el) {
+        if (!el || !window.Chart || typeof Chart.getChart !== 'function') return;
+        const existing = Chart.getChart(el);
+        if (existing) existing.destroy();
+    }
+
+    resizeActiveCharts() {
+        requestAnimationFrame(() => {
+            Object.values(this.charts).forEach(c => c && typeof c.resize === 'function' && c.resize());
+            Object.values(this.analyticsCharts).forEach(c => c && typeof c.resize === 'function' && c.resize());
+            if (window.Chart && Chart.instances) {
+                Object.values(Chart.instances).forEach(c => {
+                    if (c && c.canvas && c.canvas.offsetParent !== null && typeof c.resize === 'function') c.resize();
+                });
+            }
+        });
+    }
+
     _bar(ctx, { labels, data, colors, horizontal = false, money = true, allLabels = false }) {
         const pal = tvChartPalette();
+        const canvas = ctx && ctx.canvas ? ctx.canvas : ctx;
+        this._destroyCanvasChart(canvas);
+        const numeric = (data || []).map(v => Number(v) || 0);
+        const allZero = numeric.length > 0 && numeric.every(v => v === 0);
+        const valueScale = money ? {
+            grid: { color: pal.grid },
+            border: { display: false },
+            grace: allZero ? undefined : '10%',
+            suggestedMin: allZero ? -10 : undefined,
+            suggestedMax: allZero ? 10 : undefined,
+            ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => this._axisMoney(v) }
+        } : {
+            grid: { color: pal.grid },
+            border: { display: false },
+            beginAtZero: true,
+            suggestedMax: Math.max(2, ...numeric),
+            ticks: { color: pal.muted, font: { size: 10 }, precision: 0, stepSize: 1, maxTicksLimit: 5 }
+        };
         return new Chart(ctx, {
             type: 'bar',
             data: {
                 labels,
                 datasets: [{
-                    data, backgroundColor: colors,
+                    data: numeric, backgroundColor: colors,
                     borderRadius: 8, borderSkipped: false,
                     maxBarThickness: horizontal ? 34 : 46,
                     categoryPercentage: 0.7, barPercentage: 0.9
@@ -115,11 +160,11 @@ class Dashboard {
                 indexAxis: horizontal ? 'y' : 'x',
                 plugins: { legend: { display: false }, tooltip: this._tooltip(money, horizontal) },
                 scales: horizontal ? {
-                    x: { grid: { color: pal.grid }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, callback: v => '$' + v, maxTicksLimit: 6 } },
+                    x: { ...valueScale, ticks: { ...valueScale.ticks, maxTicksLimit: 6 } },
                     y: { grid: { display: false }, border: { display: false }, ticks: { color: pal.text, font: { size: 11 } } }
                 } : {
                     x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxRotation: 0, autoSkip: !allLabels } },
-                    y: { grid: { color: pal.grid }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => '$' + v } }
+                    y: valueScale
                 }
             }
         });
@@ -132,7 +177,9 @@ class Dashboard {
 
     // ---------- page rendering ----------
     async loadDashboard() {
+        const seq = ++this._dashSeq;
         const trades = await db.getAllTrades();
+        if (seq !== this._dashSeq) return;
         const filtered = analytics.filterTradesByDate(trades, this.currentFilter);
         this.renderGreeting();
         this.renderToday(trades);
@@ -224,12 +271,12 @@ class Dashboard {
             <div class="monthly-item"><div class="m-label">Worst Day</div><div class="m-value text-danger">${m.worstDay ? formatDate(m.worstDay.k) : '—'}</div></div>`;
     }
 
-    renderRecent(trades) {
+    renderRecent(tradeList) {
         const el = document.getElementById('recentTradesList');
         if (!el) return;
         const viewAll = document.getElementById('viewAllTradesBtn');
         if (viewAll) viewAll.onclick = () => app.navigateTo('trades');
-        if (!trades || trades.length === 0) {
+        if (!tradeList || tradeList.length === 0) {
             el.innerHTML = `<div class="empty-state">
                 <h3>No trades yet</h3>
                 <p>Start building your trading history and your performance insights will appear here.</p>
@@ -239,18 +286,96 @@ class Dashboard {
         }
         const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s ?? ''));
-        const recent = [...trades].sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).slice(0, 5);
-        el.innerHTML = recent.map(t => `
-            <div class="recent-row" onclick="trades.showTradeDetail('${String(t.id).replace(/'/g, "\\'")}')">
-                <div class="recent-left">
-                    <span class="badge ${String(t.direction || '').toLowerCase() === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
-                    <div>
-                        <div class="recent-symbol">${esc(t.symbol || 'Unknown')}</div>
-                        <div class="recent-meta">${formatDate(t.entryDate)} · ${esc(t.strategy || 'No strategy')} · ${formatNumber(t.rMultiple, 2)}R</div>
+        const fmtLevel = (v) => {
+            if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
+            const n = Number(v);
+            return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(5)));
+        };
+        const recent = [...tradeList].sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).slice(0, 5);
+        el.innerHTML = recent.map(t => {
+            const idStr = String(t.id ?? '');
+            const dir = String(t.direction || '').toLowerCase();
+            const levels = [
+                ['Entry', fmtLevel(t.entryPrice)],
+                ['Exit', fmtLevel(t.exitPrice)],
+                ['Stop', fmtLevel(t.stopLoss)],
+                ['Target', fmtLevel(t.takeProfit)],
+                ['Size', fmtLevel(t.positionSize)]
+            ].filter(([, val]) => val !== null);
+            const chips = [
+                t.session ? esc(t.session) : '',
+                t.emotionBefore ? esc(t.emotionBefore) : '',
+                t.tradeGrade ? `Grade ${esc(t.tradeGrade)}` : ''
+            ].filter(Boolean);
+            const note = (t.notes || '').trim();
+            return `
+            <div class="recent-row" role="button" tabindex="0" aria-expanded="false" data-trade-id="${esc(idStr)}">
+                <div class="recent-main">
+                    <div class="recent-left">
+                        <span class="badge ${dir === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
+                        <div class="recent-info">
+                            <div class="recent-symbol">${esc(t.symbol || 'Unknown')}</div>
+                            <div class="recent-meta">${formatDate(t.entryDate)} · ${esc(t.strategy || 'No strategy')} · ${formatNumber(t.rMultiple, 2)}R</div>
+                        </div>
+                    </div>
+                    <div class="recent-right">
+                        <div class="recent-pl ${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</div>
+                        <span class="recent-chevron" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
                     </div>
                 </div>
-                <div class="recent-pl ${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</div>
-            </div>`).join('');
+                <div class="recent-detail">
+                    ${levels.length ? `<div class="recent-detail-grid">${levels.map(([k, v]) => `
+                        <div class="recent-detail-item">
+                            <span class="recent-detail-label">${k}</span>
+                            <span class="recent-detail-val">${esc(v)}</span>
+                        </div>`).join('')}</div>` : ''}
+                    ${note ? `<div class="recent-detail-note">${esc(note)}</div>` : ''}
+                    <div class="recent-detail-foot">
+                        <div class="recent-detail-tags">${chips.map(c => `<span class="recent-detail-chip">${c}</span>`).join('')}</div>
+                        <button type="button" class="recent-full-btn" data-full-id="${esc(idStr)}">Full details →</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+
+        if (!el.__recentBound) {
+            el.__recentBound = true;
+            const toggleRow = (row) => {
+                if (!row) return;
+                const willOpen = !row.classList.contains('is-open');
+                el.querySelectorAll('.recent-row.is-open').forEach(r => {
+                    if (r !== row) {
+                        r.classList.remove('is-open');
+                        r.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                row.classList.toggle('is-open', willOpen);
+                row.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            };
+            el.addEventListener('click', (e) => {
+                const fullBtn = e.target.closest('.recent-full-btn');
+                if (fullBtn) {
+                    e.stopPropagation();
+                    if (window.trades && typeof window.trades.showTradeDetail === 'function') {
+                        window.trades.showTradeDetail(fullBtn.dataset.fullId);
+                    }
+                    return;
+                }
+                const row = e.target.closest('.recent-row');
+                if (row) toggleRow(row);
+            });
+            el.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                if (e.target.closest('.recent-full-btn')) return;
+                const row = e.target.closest('.recent-row');
+                if (row) {
+                    e.preventDefault();
+                    toggleRow(row);
+                }
+            });
+        }
     }
 
     renderInsights(trades) {
@@ -263,31 +388,65 @@ class Dashboard {
     renderCharts(trades) {
         Object.values(this.charts).forEach(c => c && c.destroy());
         this.charts = {};
-        if (!trades || trades.length === 0) return;
-        const pal = tvChartPalette();
         const eq = document.getElementById('equityChart');
+        const eqCard = eq ? eq.closest('.chart-container') : null;
+        const dashGrid = document.querySelector('#dashboard .analytics-grid');
+        if (!trades || trades.length === 0) {
+            if (eqCard) eqCard.style.display = 'none';
+            if (dashGrid) dashGrid.style.display = 'none';
+            return;
+        }
+        if (eqCard) eqCard.style.display = '';
+        if (dashGrid) dashGrid.style.display = '';
+        const pal = tvChartPalette();
         if (eq) {
+            this._destroyCanvasChart(eq);
             const ctx = eq.getContext('2d');
             const { labels, data } = analytics.getEquityCurveData(trades);
-            const gradient = ctx.createLinearGradient(0, 0, 0, 380);
+            const numeric = (data || []).map(v => Number(v) || 0);
+            const allZero = numeric.length > 0 && numeric.every(v => v === 0);
+            const gradient = ctx.createLinearGradient(0, 0, 0, 320);
             gradient.addColorStop(0, pal.eqTop);
             gradient.addColorStop(1, pal.eqBottom);
             this.charts.equity = new Chart(ctx, {
                 type: 'line',
-                data: { labels, datasets: [{ data, borderColor: pal.accent, backgroundColor: gradient, borderWidth: 2.5, fill: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: pal.accent, pointHoverBorderColor: pal.light ? '#0F172A' : '#fff' }] },
+                data: {
+                    labels,
+                    datasets: [{
+                        data: numeric,
+                        borderColor: pal.accent,
+                        backgroundColor: gradient,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: numeric.length <= 2 ? 4 : 0,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: pal.accent,
+                        pointHoverBackgroundColor: pal.accent,
+                        pointHoverBorderColor: pal.light ? '#0F172A' : '#fff'
+                    }]
+                },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     interaction: { intersect: false, mode: 'index' },
                     plugins: { legend: { display: false }, tooltip: this._tooltip() },
                     scales: {
                         x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 } },
-                        y: { grid: { color: pal.grid }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => '$' + v } }
+                        y: {
+                            grid: { color: pal.grid },
+                            border: { display: false },
+                            grace: allZero ? undefined : '10%',
+                            suggestedMin: allZero ? -10 : undefined,
+                            suggestedMax: allZero ? 10 : undefined,
+                            ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => this._axisMoney(v) }
+                        }
                     }
                 }
             });
         }
         const wl = document.getElementById('winLossChart');
         if (wl) {
+            this._destroyCanvasChart(wl);
             const d = analytics.getWinLossDistribution(trades);
             this.charts.wl = new Chart(wl.getContext('2d'), {
                 type: 'doughnut',
@@ -317,11 +476,16 @@ class Dashboard {
             const d = analytics.getLongVsShortPerformance(trades);
             this.charts.ls = this._bar(ls.getContext('2d'), { labels: d.labels, data: d.data, colors: this._signColors(d.data), horizontal: true });
         }
+        this.resizeActiveCharts();
     }
 
     // ---------- ANALYTICS PAGE CHARTS ----------
     async loadAnalytics() {
+        const sec = document.getElementById('analytics');
+        if (!sec || !sec.classList.contains('active')) return;
+        const seq = ++this._analyticsSeq;
         const trades = await db.getAllTrades();
+        if (seq !== this._analyticsSeq) return;
         Object.values(this.analyticsCharts).forEach(c => c && c.destroy());
         this.analyticsCharts = {};
         const grid = document.querySelector('#analytics .analytics-full-grid');
@@ -367,6 +531,7 @@ class Dashboard {
             });
             this.analyticsCharts.rr.options.plugins.tooltip.callbacks = { label: c => ` ${c.parsed.y} trades` };
         }
+        this.resizeActiveCharts();
     }
 }
 

@@ -199,8 +199,8 @@
             localStorage.setItem('tv_theme', next);
             updateThemeIcon();
             if (window.Chart) {
-                Chart.defaults.color = next === 'light' ? '#334155' : '#A6AEB6';
-                Chart.defaults.borderColor = next === 'light' ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+                Chart.defaults.color = next === 'light' ? '#0B111E' : '#A6AEB6';
+                Chart.defaults.borderColor = next === 'light' ? 'rgba(15,23,42,0.16)' : 'rgba(107,115,125,0.25)';
             }
             window.dispatchEvent(new CustomEvent('tv-theme-changed', { detail: { theme: next } }));
             if (typeof dashboard !== 'undefined') {

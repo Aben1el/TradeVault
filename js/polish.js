@@ -13,7 +13,26 @@
         .tv-confetti { position: fixed; top: -14px; z-index: 650; width: 8px; height: 14px; border-radius: 2px;
             pointer-events: none; animation: tvFall linear forwards; }
         @keyframes tvFall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
-        @media (prefers-reduced-motion: reduce) { .tv-confetti, .tv-progress { display: none; } }
+        .tv-scroll-pending {
+            opacity: 0 !important;
+            transform: translate3d(0, 14px, 0) !important;
+            animation: none !important;
+            will-change: transform, opacity;
+        }
+        .tv-scroll-in {
+            opacity: 1 !important;
+            transform: translate3d(0, 0, 0) !important;
+            transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            transition-delay: var(--tv-scroll-delay, 0ms) !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .tv-confetti, .tv-progress { display: none; }
+            .tv-scroll-pending, .tv-scroll-in {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
     `;
     document.head.appendChild(st);
 
@@ -102,7 +121,89 @@
         }
     }
 
-    // ---- hook into dashboard renders ----
+    // ---- 5. chill scroll reveal (in-app cards below the fold) ----
+    const SCROLL_SEL = [
+        '#mainContent .section.active .chart-container',
+        '#mainContent .section.active .tv-cal',
+        '#mainContent .section.active .week-card',
+        '#mainContent .section.active .score-card',
+        '#mainContent .section.active .funded-card',
+        '#mainContent .section.active .trade-card',
+        '#mainContent .section.active .strategy-card',
+        '#mainContent .section.active .calculator-card',
+        '#mainContent .section.active .goal-card',
+        '#mainContent .section.active .settings-card',
+        '#mainContent .section.active .review-form-card',
+        '#mainContent .section.active .review-item',
+        '#mainContent .section.active .insights-container',
+        '#mainContent .section.active .emotion-stats',
+        '#mainContent .section.active .table-container'
+    ].join(',');
+
+    let scrollObs = null;
+    function revealEl(el) {
+        if (!el || el.dataset.tvRevealing) return;
+        el.dataset.tvRevealing = '1';
+        el.dataset.tvScrolled = '1';
+        if (scrollObs) scrollObs.unobserve(el);
+        requestAnimationFrame(() => {
+            el.classList.add('tv-scroll-in');
+            el.classList.remove('tv-scroll-pending');
+            const finish = () => {
+                el.classList.remove('tv-scroll-in');
+                el.style.removeProperty('--tv-scroll-delay');
+            };
+            el.addEventListener('transitionend', (e) => {
+                if (e.target === el && e.propertyName === 'transform') finish();
+            }, { once: true });
+            setTimeout(finish, 720);
+        });
+    }
+
+    if (!reduced && 'IntersectionObserver' in window) {
+        scrollObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight - 12) {
+                    revealEl(entry.target);
+                }
+            });
+        }, { threshold: 0.02, rootMargin: '20px 0px -24px 0px' });
+
+        let scrollTick = 0;
+        window.addEventListener('scroll', () => {
+            if (scrollTick) return;
+            scrollTick = requestAnimationFrame(() => {
+                scrollTick = 0;
+                document.querySelectorAll('.tv-scroll-pending').forEach(el => {
+                    if (el.offsetParent === null) return;
+                    const r = el.getBoundingClientRect();
+                    if (r.top <= window.innerHeight - 12) revealEl(el);
+                });
+            });
+        }, { passive: true });
+    }
+
+    function scanScrollables() {
+        if (reduced || !scrollObs) return;
+        const mc = document.getElementById('mainContent');
+        if (!mc || getComputedStyle(mc).display === 'none') return;
+        const cutoff = window.innerHeight * 0.93;
+        document.querySelectorAll(SCROLL_SEL).forEach(el => {
+            if (el.dataset.tvScrolled || el.classList.contains('tv-scroll-pending') || el.offsetParent === null) return;
+            const r = el.getBoundingClientRect();
+            if (r.height === 0 && r.width === 0) return;
+            if (r.top <= cutoff) {
+                el.dataset.tvScrolled = '1';
+                return;
+            }
+            const colIdx = el.parentElement ? [...el.parentElement.children].indexOf(el) % 2 : 0;
+            if (colIdx > 0) el.style.setProperty('--tv-scroll-delay', '65ms');
+            el.classList.add('tv-scroll-pending');
+            scrollObs.observe(el);
+        });
+    }
+
+    // ---- hook into dashboard renders & section navigation ----
     function hookDash() {
         if (typeof dashboard !== 'undefined' && !dashboard.__polishHooked) {
             dashboard.__polishHooked = true;
@@ -110,20 +211,43 @@
             dashboard.loadDashboard = async function () {
                 const r = await orig();
                 runCountUps();
+                scanScrollables();
                 if (document.querySelector('.funded-alert.success')) confetti();
+                return r;
+            };
+            if (typeof dashboard.loadAnalytics === 'function') {
+                const origAna = dashboard.loadAnalytics.bind(dashboard);
+                dashboard.loadAnalytics = async function () {
+                    const r = await origAna();
+                    scanScrollables();
+                    return r;
+                };
+            }
+        }
+        if (typeof app !== 'undefined' && typeof app.navigateTo === 'function' && !app.__polishNavHooked) {
+            app.__polishNavHooked = true;
+            const origNav = app.navigateTo.bind(app);
+            app.navigateTo = function (...args) {
+                const r = origNav(...args);
+                requestAnimationFrame(scanScrollables);
                 return r;
             };
         }
     }
-    function boot() { guardAll(); hookDash(); runCountUps(); }
+    function boot() { guardAll(); hookDash(); runCountUps(); scanScrollables(); }
     if (document.readyState === 'complete') boot();
     else addEventListener('load', boot);
 
-    // catch late-rendered profile stats
+    // catch late-rendered profile stats & async injected cards
     let queued = false;
-    new MutationObserver(() => {
-        if (queued) return;
+    new MutationObserver((muts) => {
+        const relevant = muts.some(m => {
+            if (m.type === 'childList') return true;
+            const t = m.target;
+            return t && (t.id === 'mainContent' || (t.classList && t.classList.contains('section')));
+        });
+        if (!relevant || queued) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; runCountUps(); });
-    }).observe(document.body, { childList: true, subtree: true });
+        requestAnimationFrame(() => { queued = false; runCountUps(); scanScrollables(); });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
 })();

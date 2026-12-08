@@ -1,5 +1,5 @@
 /* TradeVault service worker — network-first, always fresh, offline-safe */
-const CACHE = 'tv-cache-v15';
+const CACHE = 'tv-cache-v18';
 
 self.addEventListener('install', () => self.skipWaiting());
 

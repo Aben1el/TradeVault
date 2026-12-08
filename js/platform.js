@@ -4,15 +4,8 @@
     st.textContent = `
         .acc-sum { padding: .7rem .9rem; margin-bottom: .5rem; border-radius: 12px; background: rgba(217,224,231,.06); border: 1px solid rgba(217,224,231,.16); font-size: .72rem; color: var(--text-secondary); display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
         .acc-sum b { color: var(--text-primary); }
-        html[data-theme="light"] .acc-sum { background: rgba(15,23,42,.05); border-color: rgba(15,23,42,.12); color: #334155; }
-        .pf-btnrow { display: flex; gap: .45rem; flex-wrap: wrap; margin: 0 0 .9rem; align-items: center; }
-        .pf-chip { padding: .38rem .78rem; border-radius: 100px; font-size: .78rem; font-weight: 500; border: 1px solid var(--border-color); background: rgba(217,224,231,.04); color: var(--text-secondary); cursor: pointer; font-family: inherit; transition: all .18s ease; }
-        .pf-chip:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(217,224,231,.09); }
-        .pf-chip.active { background: rgba(217,224,231,.16); color: var(--text-primary); border-color: rgba(217,224,231,.32); }
-        html[data-theme="light"] .pf-chip { background: rgba(255,255,255,.42); border-color: rgba(255,255,255,.65); color: #1E293B; }
-        html[data-theme="light"] .pf-chip.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+        .pf-btnrow { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; }
         .plan-view { margin-top: .6rem; padding: .7rem .9rem; border-radius: 12px; background: rgba(46,189,133,.07); border: 1px solid rgba(46,189,133,.3); font-size: .75rem; color: var(--text-secondary); white-space: pre-wrap; display: none; }
-        html[data-theme="light"] .plan-view { background: rgba(4,120,87,.08); border-color: rgba(4,120,87,.32); color: #1E293B; }
     `;
     document.head.appendChild(st);
     const wait = () => new Promise(r => { if (window.tvClient) return r(); window.addEventListener('tv-client-ready', () => r(), { once: true }); setTimeout(() => r(), 2500); });
@@ -162,69 +155,85 @@
         };
     }).observe(document.body, { childList: true, subtree: true });
 
-    /* ---- Trades quick filters (placed cleanly inside #trades) ---- */
-    function tradeQuickFilters() {
-        const oldRev = document.getElementById('pfRevRow');
-        if (oldRev) oldRev.remove();
-        const sec = document.getElementById('trades');
-        if (!sec || document.getElementById('pfTradeQuickRow')) return;
-        const bar = sec.querySelector('.filters-bar');
-        const hdr = sec.querySelector('.section-header');
-        if (!bar && !hdr) return;
-        const row = document.createElement('div');
-        row.id = 'pfTradeQuickRow';
-        row.className = 'pf-btnrow';
-        row.innerHTML = `<button type="button" class="pf-chip" data-f="losers">Losers</button><button type="button" class="pf-chip" data-f="rules">Rule breaks</button><button type="button" class="pf-chip" data-f="fomo">FOMO trades</button><button type="button" class="pf-chip" data-f="best">Best strategy</button><button type="button" class="pf-chip" data-f="clear">Reset quick filter</button>`;
-        if (bar) bar.before(row);
-        else hdr.after(row);
+    /* ---- Review quick filters ---- */
+    function reviewFilters() {
+        const sec = document.getElementById('reviews');
+        if (!sec || document.getElementById('pfRevRow')) return;
+        const row = document.createElement('div'); row.id = 'pfRevRow'; row.className = 'pf-btnrow';
+        row.innerHTML = `<button class="btn btn-secondary" data-f="losers">My losers</button><button class="btn btn-secondary" data-f="rules">Rule breaks</button><button class="btn btn-secondary" data-f="fomo">FOMO trades</button><button class="btn btn-secondary" data-f="best">Best strategy</button><button class="btn btn-secondary" data-f="clear">Clear filter</button>`;
+        sec.querySelector('.section-header').after(row);
         row.onclick = async e => {
             const b = e.target.closest('button'); if (!b) return;
             const f = b.dataset.f;
-            row.querySelectorAll('.pf-chip').forEach(c => c.classList.remove('active'));
-            if (f === 'clear') {
-                window.tvTradeFilterFn = null;
-            } else {
-                if (f === 'losers') window.tvTradeFilterFn = t => t.profitLoss < 0;
-                else if (f === 'rules') window.tvTradeFilterFn = t => t.ruleBroken;
-                else if (f === 'fomo') window.tvTradeFilterFn = t => ((t.mistakes || '') + (t.emotionBefore || '')).toLowerCase().includes('fomo');
-                else if (f === 'best') {
-                    const all = await db.getAllTrades(); const by = {};
-                    all.forEach(t => { by[t.strategy || '—'] = (by[t.strategy || '—'] || 0) + (t.profitLoss || 0); });
-                    const top = Object.entries(by).sort((a, b2) => b2[1] - a[1])[0];
-                    if (!top) return showToast('No trades recorded yet', 'warning');
-                    window.tvTradeFilterFn = t => t.strategy === top[0];
-                    showToast('Filtering by ' + top[0]);
-                }
-                b.classList.add('active');
+            if (f === 'clear') window.tvTradeFilterFn = null;
+            else if (f === 'losers') window.tvTradeFilterFn = t => t.profitLoss < 0;
+            else if (f === 'rules') window.tvTradeFilterFn = t => t.ruleBroken;
+            else if (f === 'fomo') window.tvTradeFilterFn = t => ((t.mistakes || '') + (t.emotionBefore || '')).toLowerCase().includes('fomo');
+            else if (f === 'best') {
+                const all = await db.getAllTrades(); const by = {};
+                all.forEach(t => { by[t.strategy || '—'] = (by[t.strategy || '—'] || 0) + (t.profitLoss || 0); });
+                const top = Object.entries(by).sort((a, b2) => b2[1] - a[1])[0];
+                if (!top) return showToast('No trades recorded yet', 'warning');
+                window.tvTradeFilterFn = t => t.strategy === top[0];
+                showToast('Filtering by ' + top[0]);
             }
-            if (typeof trades !== 'undefined') { trades.page = 1; trades.loadTrades(); }
+            if (typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+                app.navigateTo('trades');
+            } else {
+                const nav = document.querySelector('.nav-item[data-section="trades"]');
+                if (nav) nav.click();
+            }
+            setTimeout(() => { if (typeof trades !== 'undefined') trades.loadTrades(); }, 80);
         };
     }
 
     /* ---- day-of-week analytics ---- */
     let dowSeq = 0;
     async function dowChart() {
-        const grid = document.querySelector('.analytics-full-grid');
-        if (!grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
+        const sec = document.getElementById('analytics');
+        const grid = sec ? sec.querySelector('.analytics-full-grid') : null;
+        if (!sec || !sec.classList.contains('active') || !grid || typeof Chart === 'undefined' || typeof db === 'undefined') return;
         const seq = ++dowSeq;
+        const existingCanvas = document.getElementById('dowCanvas');
+        if (existingCanvas && typeof Chart.getChart === 'function') {
+            const prevChart = Chart.getChart(existingCanvas);
+            if (prevChart) prevChart.destroy();
+        }
         const existing = document.getElementById('dowCard');
         if (existing) existing.remove();
         const trades = await db.getAllTrades();
-        if (seq !== dowSeq || !trades.length) return;
+        if (seq !== dowSeq || !trades.length || !sec.classList.contains('active')) return;
         const stale = document.getElementById('dowCard');
         if (stale) stale.remove();
         const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const agg = days.map(() => ({ n: 0, pl: 0 }));
         trades.forEach(t => { const dt = parseDate(t.entryDate); if (!isNaN(dt.getTime())) { const d = dt.getDay(); agg[d].n++; agg[d].pl += t.profitLoss || 0; } });
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Performance by Day of Week</h3><div class="tv-chart-wrap"><canvas id="dowCanvas"></canvas></div></div>');
+        const values = agg.map(a => a.n ? +(a.pl / a.n).toFixed(2) : 0);
+        const allZero = values.every(v => v === 0);
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Performance by Day of Week</h3><div class="chart-canvas-wrap"><canvas id="dowCanvas"></canvas></div></div>');
         const pal = typeof tvChartPalette === 'function' ? tvChartPalette() : {
             green: '#3FA87A', red: '#D66A6A', text: '#A6AEB6', grid: 'rgba(217,224,231,0.06)'
         };
-        new Chart(document.getElementById('dowCanvas'), {
+        const canvas = document.getElementById('dowCanvas');
+        if (!canvas) return;
+        new Chart(canvas, {
             type: 'bar',
-            data: { labels: days, datasets: [{ data: agg.map(a => a.n ? +(a.pl / a.n).toFixed(2) : 0), backgroundColor: agg.map(a => (a.n && a.pl >= 0) ? pal.green : pal.red), borderRadius: 6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: pal.text } }, y: { grid: { color: pal.grid }, ticks: { color: pal.text, callback: v => '$' + v } } } }
+            data: { labels: days, datasets: [{ data: values, backgroundColor: agg.map(a => (!a.n || a.pl >= 0) ? pal.green : pal.red), borderRadius: 6 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: pal.text } },
+                    y: {
+                        grid: { color: pal.grid },
+                        suggestedMin: allZero ? -10 : undefined,
+                        suggestedMax: allZero ? 10 : undefined,
+                        ticks: { color: pal.text, callback: v => (v < 0 ? '-$' : '$') + Math.abs(v) }
+                    }
+                }
+            }
         });
     }
 
@@ -326,7 +335,7 @@
     }
 
     function boot() {
-        planButton(); tradeQuickFilters(); deleteAccountBtn(); dowChart(); quietNotifs();
+        planButton(); reviewFilters(); deleteAccountBtn(); quietNotifs();
         if (typeof dashboard !== 'undefined' && !dashboard.__pfHooked) {
             dashboard.__pfHooked = true;
             const od = dashboard.loadDashboard.bind(dashboard);
@@ -344,5 +353,5 @@
     if (document.readyState === 'complete') setTimeout(boot, 400);
     else window.addEventListener('load', () => setTimeout(boot, 400));
     const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') { planButton(); tradeQuickFilters(); deleteAccountBtn(); } }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') { planButton(); reviewFilters(); deleteAccountBtn(); } }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

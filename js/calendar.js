@@ -1,10 +1,19 @@
 // ============ TradeVault P&L Calendar (heatmap) ============
 (function () {
     const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=2';
+    css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=8';
     document.head.appendChild(css);
 
     let view = new Date(); view.setDate(1);
+    let renderSeq = 0;
+    let calState = { y: 0, m: 0, byDay: {}, byWeek: {} };
+    const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
+    const fmtCur = (v) => (typeof formatCurrency === 'function' ? formatCurrency(v) : ('$' + Number(v || 0).toFixed(2)));
+    const fmtNum = (v) => {
+        if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
+        const n = Number(v);
+        return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(5)));
+    };
 
     function compact(v) {
         const sign = v < 0 ? '-' : '';
@@ -13,13 +22,174 @@
         return sign + '$' + a.toFixed(0);
     }
 
-    function weekCell(pl, n, has) {
-        if (!has) return '<div class="tv-cal-cell empty"></div>';
+    function weekCell(pl, n, has, weekIdx) {
+        if (!has || !n) return '<div class="tv-cal-cell empty"></div>';
         const cls = pl > 0 ? 'win' : pl < 0 ? 'loss' : '';
-        return `<div class="tv-cal-cell week ${cls}">
+        return `<div class="tv-cal-cell week has-trades ${cls}" role="button" tabindex="0" data-cal-week="${weekIdx}" aria-label="View ${n} trade${n === 1 ? '' : 's'} for week">
             <div class="tv-cal-pl">${compact(pl)}</div>
             <div class="tv-cal-n">${n} trade${n === 1 ? '' : 's'}</div>
         </div>`;
+    }
+
+    function closePopup() {
+        const ov = document.getElementById('tvCalPopupOverlay');
+        if (!ov || ov.classList.contains('is-closing')) return;
+        ov.classList.add('is-closing');
+        const finish = () => { if (ov.parentNode) ov.remove(); };
+        ov.addEventListener('animationend', (e) => {
+            if (e.target === ov || e.target.classList.contains('tv-cal-popup')) finish();
+        }, { once: true });
+        setTimeout(finish, 260);
+    }
+
+    function openPopup(title, list, sourceRect) {
+        if (!list || !list.length) return;
+        const old = document.getElementById('tvCalPopupOverlay');
+        if (old) old.remove();
+
+        const totalPl = list.reduce((s, t) => s + (Number(t.profitLoss) || 0), 0);
+        const netCls = totalPl > 0 ? 'win' : totalPl < 0 ? 'loss' : 'flat';
+        const itemsHtml = list.map((t, idx) => {
+            const dir = String(t.direction || '').toLowerCase();
+            const pl = Number(t.profitLoss) || 0;
+            const levels = [
+                ['Entry', fmtNum(t.entryPrice)],
+                ['Exit', fmtNum(t.exitPrice)],
+                ['Stop', fmtNum(t.stopLoss)],
+                ['Size', fmtNum(t.positionSize)],
+                ['R', fmtNum(t.rMultiple) !== null ? fmtNum(t.rMultiple) + 'R' : null]
+            ].filter(([, val]) => val !== null);
+            const chips = [
+                t.session ? esc(t.session) : '',
+                t.emotionBefore ? esc(t.emotionBefore) : '',
+                t.tradeGrade ? `Grade ${esc(t.tradeGrade)}` : ''
+            ].filter(Boolean);
+            const note = (t.notes || '').trim();
+            const idStr = String(t.id ?? '');
+            return `
+            <div class="tv-cal-pop-item" style="--tv-row-delay:${Math.min(idx, 5) * 55 + 70}ms;">
+                <div class="tv-cal-pop-top">
+                    <div class="tv-cal-pop-left">
+                        <span class="badge ${dir === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
+                        <span class="tv-cal-pop-sym">${esc(t.symbol || 'Unknown')}</span>
+                        ${t.strategy ? `<span class="tv-cal-pop-strat">· ${esc(t.strategy)}</span>` : ''}
+                    </div>
+                    <div class="tv-cal-pop-pl ${pl >= 0 ? 'text-success' : 'text-danger'}">${fmtCur(pl)}</div>
+                </div>
+                ${levels.length ? `<div class="tv-cal-pop-stats">${levels.map(([k, v]) => `
+                    <div class="tv-cal-pop-stat"><small>${k}</small><span>${esc(v)}</span></div>`).join('')}</div>` : ''}
+                ${note ? `<div class="tv-cal-pop-note">${esc(note)}</div>` : ''}
+                <div class="tv-cal-pop-foot">
+                    <div class="tv-cal-pop-chips">${chips.map(c => `<span class="tv-cal-pop-chip">${c}</span>`).join('')}</div>
+                    ${idStr ? `<button type="button" class="tv-cal-pop-full" data-full-id="${esc(idStr)}">Full details →</button>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+
+        const ov = document.createElement('div');
+        ov.id = 'tvCalPopupOverlay';
+        ov.className = 'tv-cal-pop-overlay';
+        if (sourceRect) {
+            const cx = sourceRect.left + sourceRect.width / 2;
+            const cy = sourceRect.top + sourceRect.height / 2;
+            const dx = Math.max(-220, Math.min(220, Math.round(cx - window.innerWidth / 2)));
+            const dy = Math.max(-220, Math.min(220, Math.round(cy - window.innerHeight / 2)));
+            ov.style.setProperty('--tv-pop-dx', dx + 'px');
+            ov.style.setProperty('--tv-pop-dy', dy + 'px');
+        }
+        ov.innerHTML = `
+            <div class="tv-cal-popup" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+                <div class="tv-cal-pop-head">
+                    <div>
+                        <div class="tv-cal-pop-title">${esc(title)}</div>
+                        <div class="tv-cal-pop-sub">${list.length} trade${list.length === 1 ? '' : 's'}</div>
+                    </div>
+                    <div class="tv-cal-pop-head-right">
+                        <span class="tv-cal-pop-net ${netCls}">${fmtCur(totalPl)}</span>
+                        <button type="button" class="tv-cal-pop-close" aria-label="Close">✕</button>
+                    </div>
+                </div>
+                <div class="tv-cal-pop-list">${itemsHtml}</div>
+            </div>`;
+
+        document.body.appendChild(ov);
+        const onKey = (e) => { if (e.key === 'Escape') { document.removeEventListener('keydown', onKey); closePopup(); } };
+        document.addEventListener('keydown', onKey);
+        ov.addEventListener('click', (e) => {
+            if (e.target === ov || e.target.closest('.tv-cal-pop-close')) {
+                document.removeEventListener('keydown', onKey);
+                closePopup();
+                return;
+            }
+            const fullBtn = e.target.closest('.tv-cal-pop-full');
+            if (fullBtn) {
+                const tid = fullBtn.dataset.fullId;
+                document.removeEventListener('keydown', onKey);
+                closePopup();
+                if (window.trades && typeof window.trades.showTradeDetail === 'function') {
+                    setTimeout(() => window.trades.showTradeDetail(tid), 110);
+                }
+            }
+        });
+    }
+
+    function triggerCell(cell) {
+        if (!cell || !cell.classList.contains('has-trades')) return;
+        cell.classList.remove('is-popping');
+        void cell.offsetWidth;
+        cell.classList.add('is-popping');
+        setTimeout(() => cell.classList.remove('is-popping'), 360);
+        const { y, m, byDay, byWeek } = calState;
+        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+        const rect = cell.getBoundingClientRect();
+        if (cell.dataset.calDay) {
+            const dayNum = Number(cell.dataset.calDay);
+            const info = byDay[dayNum];
+            if (!info || !info.trades.length) return;
+            const dObj = new Date(y, m, dayNum);
+            const label = dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            openPopup(label, info.trades, rect);
+        } else if (cell.dataset.calWeek !== undefined) {
+            const wk = byWeek[Number(cell.dataset.calWeek)];
+            if (!wk || !wk.trades.length) return;
+            const sLbl = new Date(y, m, wk.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const eLbl = new Date(y, m, wk.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const sorted = [...wk.trades].sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate));
+            openPopup(`Week · ${sLbl} – ${eLbl}`, sorted, rect);
+        }
+    }
+
+    function bindBox(box) {
+        if (!box || box.dataset.calBound === '1') return;
+        box.dataset.calBound = '1';
+        box.addEventListener('click', (e) => {
+            const el = e.target instanceof Element ? e.target : e.target.parentElement;
+            if (!el) return;
+            if (el.closest('#tvCalPrev')) {
+                e.stopPropagation();
+                view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+                render();
+                return;
+            }
+            if (el.closest('#tvCalNext')) {
+                e.stopPropagation();
+                view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+                render();
+                return;
+            }
+            const cell = el.closest('.tv-cal-cell.has-trades');
+            if (cell) triggerCell(cell);
+        });
+        box.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const el = e.target instanceof Element ? e.target : e.target.parentElement;
+            if (!el) return;
+            const cell = el.closest('.tv-cal-cell.has-trades');
+            if (cell) {
+                e.preventDefault();
+                triggerCell(cell);
+            }
+        });
     }
 
     async function render() {
@@ -34,20 +204,24 @@
             box.id = 'tvCalendar';
             anchor.closest('.chart-container').after(box);
         }
+        bindBox(box);
 
-        const trades = await db.getAllTrades();
+        const seq = ++renderSeq;
+        const tradeList = await db.getAllTrades();
+        if (seq !== renderSeq) return;
         const y = view.getFullYear(), m = view.getMonth();
         const monthName = view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
         const byDay = {};
         const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
-        trades.forEach(t => {
+        tradeList.forEach(t => {
             const d = parseDate(t.entryDate);
             if (!isNaN(d.getTime()) && d.getFullYear() === y && d.getMonth() === m) {
                 const k = d.getDate();
-                byDay[k] = byDay[k] || { pl: 0, n: 0 };
+                byDay[k] = byDay[k] || { pl: 0, n: 0, trades: [] };
                 byDay[k].pl += t.profitLoss || 0;
                 byDay[k].n++;
+                byDay[k].trades.push(t);
             }
         });
         const monthTotal = Object.values(byDay).reduce((s, d) => s + d.pl, 0);
@@ -63,16 +237,20 @@
         for (let i = 0; i < firstDow; i++) html += '<div class="tv-cal-cell empty"></div>';
 
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        let dow = firstDow, wPl = 0, wN = 0, rowHas = false;
+        const byWeek = {};
+        let dow = firstDow, wPl = 0, wN = 0, rowHas = false, weekIdx = 0, wTrades = [], wStartDay = 1, wEndDay = 1;
         for (let day = 1; day <= dim; day++) {
+            if (dow === 0 || day === 1) wStartDay = day;
+            wEndDay = day;
             const info = byDay[day];
             const isFuture = new Date(y, m, day) > today;
-            if (info) {
+            if (info && info.n > 0) {
                 wPl += info.pl; wN += info.n; rowHas = true;
+                wTrades.push(...info.trades);
                 const cls = info.pl > 0 ? 'win' : info.pl < 0 ? 'loss' : '';
                 const t = Math.abs(info.pl) / maxAbs;
                 const op = isLight ? (0.90 + 0.10 * t).toFixed(2) : (0.75 + 0.25 * t).toFixed(2);
-                html += `<div class="tv-cal-cell ${cls}" style="${cls ? `opacity:${op}` : ''}">
+                html += `<div class="tv-cal-cell has-trades ${cls}" role="button" tabindex="0" data-cal-day="${day}" aria-label="View ${info.n} trade${info.n === 1 ? '' : 's'} on ${monthName} ${day}" style="${cls ? `opacity:${op}` : ''}">
                     <div class="tv-cal-day">${day}</div>
                     <div class="tv-cal-pl">${compact(info.pl)}</div>
                     <div class="tv-cal-n">${info.n} trade${info.n === 1 ? '' : 's'}</div>
@@ -81,29 +259,37 @@
                 html += `<div class="tv-cal-cell ${isFuture ? 'future' : ''}"><div class="tv-cal-day">${day}</div></div>`;
             }
             dow++;
-            if (dow === 7) { html += weekCell(wPl, wN, rowHas); dow = 0; wPl = 0; wN = 0; rowHas = false; }
+            if (dow === 7) {
+                if (rowHas && wN > 0) {
+                    byWeek[weekIdx] = { start: wStartDay, end: wEndDay, trades: wTrades.slice() };
+                }
+                html += weekCell(wPl, wN, rowHas, weekIdx);
+                weekIdx++; dow = 0; wPl = 0; wN = 0; rowHas = false; wTrades = [];
+            }
         }
         if (dow !== 0) {
             for (let i = dow; i < 7; i++) html += '<div class="tv-cal-cell empty"></div>';
-            html += weekCell(wPl, wN, rowHas);
+            if (rowHas && wN > 0) {
+                byWeek[weekIdx] = { start: wStartDay, end: wEndDay, trades: wTrades.slice() };
+            }
+            html += weekCell(wPl, wN, rowHas, weekIdx);
         }
         html += '</div>';
+
+        calState = { y, m, byDay, byWeek };
 
         box.innerHTML = `
         <div class="tv-cal">
             <div class="tv-cal-head">
                 <div style="display:flex;align-items:center;gap:.75rem;">
-                    <button class="tv-cal-btn" id="tvCalPrev" aria-label="Previous month">←</button>
+                    <button type="button" class="tv-cal-btn" id="tvCalPrev" aria-label="Previous month">←</button>
                     <div class="tv-cal-title">${monthName}</div>
-                    <button class="tv-cal-btn" id="tvCalNext" aria-label="Next month">→</button>
+                    <button type="button" class="tv-cal-btn" id="tvCalNext" aria-label="Next month">→</button>
                 </div>
                 <div class="tv-cal-total ${monthTotal >= 0 ? 'text-success' : 'text-danger'}">${compact(monthTotal)}</div>
             </div>
             ${html}
         </div>`;
-
-        document.getElementById('tvCalPrev').onclick = (e) => { e.stopPropagation(); view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
-        document.getElementById('tvCalNext').onclick = (e) => { e.stopPropagation(); view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
     }
 
     function hook() {

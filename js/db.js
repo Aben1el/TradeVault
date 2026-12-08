@@ -515,21 +515,9 @@ class Database {
 
 const db = new Database();
 
-// auto-load UI & feature modules (only load journal modules inside the journal app)
+// auto-load the Accounts UI module
 (function () {
-    const isJournalApp = !!document.getElementById('mainContent');
-    const scripts = isJournalApp
-        ? [
-            'js/accounts.js?v=3', 'js/funded.js?v=3', 'js/calendar.js?v=2', 'js/polish.js?v=2',
-            'js/share.js?v=2', 'js/palette.js?v=12', 'js/extra.js', 'js/momentum.js?v=2',
-            'js/report.js?v=3', 'js/level.js?v=3', 'js/round.js', 'js/alive.js',
-            'js/fix2.js', 'js/pro.js?v=3', 'js/sync.js', 'js/conn.js', 'js/score.js?v=3'
-        ]
-        : [
-            'js/polish.js?v=2', 'js/palette.js?v=12', 'js/momentum.js?v=2',
-            'js/level.js?v=3', 'js/round.js'
-        ];
-    scripts.forEach(src => {
+    ['js/accounts.js?v=4', 'js/funded.js?v=2', 'js/calendar.js?v=7', 'js/polish.js?v=2', 'js/share.js', 'js/palette.js?v=14', 'js/extra.js', 'js/momentum.js', 'js/report.js?v=2', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=4', 'js/sync.js', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
         s.async = false;

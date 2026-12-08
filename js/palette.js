@@ -3,12 +3,10 @@
     if (window.__tvPaletteLoaded) return;   // never run twice
     window.__tvPaletteLoaded = 1;
 
-    // ---- 0. Load plans + upgrade + mobile packs (journal app only) ----
-    if (document.getElementById('mainContent')) {
-        ['js/plans.js?v=2', 'js/upgrade.js?v=2', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
-            var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
-        });
-    }
+    // ---- 0. Load plans + upgrade + mobile packs ----
+    ['js/plans.js', 'js/upgrade.js?v=3', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
+        var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
+    });
 
     // ---- 1. Favicon sync (relative path) ----
     (function fixFavicon() {
@@ -23,10 +21,17 @@
     gl.dataset.tvPalette = '1';
     gl.textContent = `
         /* cloud artwork as fixed backdrop (smooth on iOS — no background-attachment) */
-        html:not([data-theme="light"]) { color-scheme: dark; }
+        html:not([data-theme="light"]),
+        html:not([data-theme="light"]) select,
+        html:not([data-theme="light"]) .form-control,
+        html:not([data-theme="light"]) .filter-select { color-scheme: dark; }
         body { background: #0B0D10 !important; }
-        select option, select optgroup { background-color: #15181C; color: #E6ECF2; }
-        html[data-theme="light"] select option, html[data-theme="light"] select optgroup { background-color: #F8FAFC; color: #0B111E; }
+        select option, select optgroup { background-color: #15181C !important; color: #F1F5F9 !important; }
+        html[data-theme="light"],
+        html[data-theme="light"] select,
+        html[data-theme="light"] .form-control,
+        html[data-theme="light"] .filter-select { color-scheme: light; }
+        html[data-theme="light"] select option, html[data-theme="light"] select optgroup { background-color: #E2E8F0 !important; color: #0B111E !important; }
         body::after { content: ''; position: fixed; inset: 0; z-index: -3; pointer-events: none;
           background: url('Images/bg-clouds.jpg') center / cover no-repeat; }
         /* readability veil between clouds and glass */
@@ -49,7 +54,7 @@
 
         /* see-through glass surfaces */
         .card, .stat-card, .today-card, .trade-card, .chart-container, .calculator-card,
-        .monthly-item, .recent-row, .smart-insight, .plan-card2, .review-card, .goal-card, .strategy-card {
+        .monthly-item, .smart-insight, .plan-card2, .review-card, .goal-card, .strategy-card {
           background: rgba(217, 224, 231, 0.035) !important;
           backdrop-filter: blur(20px) saturate(150%);
           -webkit-backdrop-filter: blur(20px) saturate(150%);
@@ -117,7 +122,7 @@
         /* phone: keep it smooth */
         @media (max-width: 768px) {
           .card, .stat-card, .today-card, .trade-card, .chart-container, .calculator-card,
-          .monthly-item, .recent-row, .smart-insight, .plan-card2 { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+          .monthly-item, .smart-insight, .plan-card2 { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
           .sidebar { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -125,35 +130,35 @@
           .btn::after { display: none; }
         }
 
-        /* Daylight: liquid white glass frames with clear background visibility */
+        /* Daylight: Smoked Mist Liquid Glass (calm cool-mist canvas + see-through frosted glass, zero eye-strain white glare) */
         html[data-theme="light"] {
-          --bg-primary: #E8EEF5;
-          --bg-secondary: rgba(255, 255, 255, 0.55);
-          --bg-tertiary: rgba(255, 255, 255, 0.36);
-          --bg-card: linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.40) 100%);
-          --bg-glass: rgba(255, 255, 255, 0.34);
+          --bg-primary: #BCC8D6;
+          --bg-secondary: rgba(214, 224, 236, 0.72);
+          --bg-tertiary: rgba(15, 23, 42, 0.06);
+          --bg-card: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(226, 234, 244, 0.18) 52%, rgba(240, 246, 252, 0.28) 100%);
+          --bg-glass: rgba(255, 255, 255, 0.26);
           --text-primary: #0B111E;
           --text-secondary: #1E293B;
           --text-tertiary: #334155;
-          --border-color: rgba(255, 255, 255, 0.62);
-          --border-hover: rgba(255, 255, 255, 0.85);
+          --border-color: rgba(15, 23, 42, 0.14);
+          --border-hover: rgba(15, 23, 42, 0.26);
           --accent-primary: #0F172A;
           --accent-secondary: #1E293B;
           --accent-gradient: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
           --success: #047857;
           --danger: #B91C1C;
-          --warning: #B45309;
+          --warning: #92400E;
           --success-bg: rgba(4, 120, 87, 0.12);
           --danger-bg: rgba(185, 28, 28, 0.10);
-          --shadow-md: 0 10px 32px rgba(15, 23, 42, 0.10);
+          --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.11);
         }
         html[data-theme="light"]:not(.tv-has-bg) body {
-          background: #E8EEF5 !important;
+          background: #BCC8D6 !important;
           background-image:
-            radial-gradient(62% 48% at 14% 4%, rgba(191, 219, 254, 0.62), transparent 65%),
-            radial-gradient(52% 45% at 88% 14%, rgba(203, 213, 225, 0.65), transparent 65%),
-            radial-gradient(58% 48% at 50% 96%, rgba(226, 232, 240, 0.72), transparent 68%),
-            linear-gradient(180deg, #F1F5F9 0%, #DFE7F0 100%) !important;
+            radial-gradient(62% 48% at 16% 6%, rgba(126, 144, 168, 0.32), transparent 65%),
+            radial-gradient(52% 45% at 86% 18%, rgba(110, 128, 152, 0.26), transparent 65%),
+            radial-gradient(58% 48% at 50% 96%, rgba(138, 154, 176, 0.34), transparent 68%),
+            linear-gradient(180deg, #C6D1DE 0%, #AEBCCE 100%) !important;
           color: #0B111E !important;
         }
         html[data-theme="light"]:not(.tv-has-bg)::before {
@@ -161,25 +166,25 @@
           opacity: 0 !important;
         }
         html[data-theme="light"]:not(.tv-has-bg) body::before {
-          opacity: 0.45 !important;
+          opacity: 0.48 !important;
           background:
-            radial-gradient(38% 34% at 22% 18%, rgba(255,255,255,.85), transparent 60%),
-            radial-gradient(30% 30% at 78% 32%, rgba(148,163,184,.25), transparent 60%),
-            radial-gradient(36% 38% at 50% 84%, rgba(191,219,254,.30), transparent 60%);
+            radial-gradient(38% 34% at 22% 18%, rgba(255, 255, 255, 0.26), transparent 60%),
+            radial-gradient(30% 30% at 78% 32%, rgba(100, 118, 142, 0.24), transparent 60%),
+            radial-gradient(36% 38% at 50% 84%, rgba(255, 255, 255, 0.20), transparent 60%);
         }
-        /* When a custom background is active in light mode: let the image show sharply with no milky sheet */
+        /* When a custom background is active in light mode: subtle mist scrim for glass depth */
         html[data-theme="light"].tv-has-bg body {
-          background: #E8EEF5 !important;
+          background: #BCC8D6 !important;
           color: #0B111E !important;
         }
         html[data-theme="light"].tv-has-bg::before {
-          background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01) 55%, rgba(255,255,255,.08)) !important;
+          background: linear-gradient(180deg, rgba(203, 213, 225, 0.34), rgba(203, 213, 225, 0.14) 55%, rgba(203, 213, 225, 0.36)) !important;
         }
         html[data-theme="light"].tv-has-bg body::before {
           opacity: 0 !important;
         }
 
-        /* Translucent Liquid White Glass Frames (matching dark liquid glass feel) */
+        /* Translucent Liquid Glass Frames */
         html[data-theme="light"] .card,
         html[data-theme="light"] .stat-card,
         html[data-theme="light"] .today-card,
@@ -203,17 +208,22 @@
         html[data-theme="light"] .plan-card,
         html[data-theme="light"] .plan-card2,
         html[data-theme="light"] .week-card,
+        html[data-theme="light"] .profile-card,
+        html[data-theme="light"] .edit-card,
+        html[data-theme="light"] .pstat,
+        html[data-theme="light"] .auth-card,
+        html[data-theme="light"] .profile-fallback-card,
+        html[data-theme="light"] .badge-grid-wrap,
+        html[data-theme="light"] .empty-state,
         html[data-theme="light"] #trades .filters-bar {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.26) 52%, rgba(255, 255, 255, 0.40) 100%) !important;
-          backdrop-filter: blur(18px) saturate(165%) !important;
-          -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.64) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(226, 234, 244, 0.18) 52%, rgba(240, 246, 252, 0.28) 100%) !important;
+          backdrop-filter: blur(22px) saturate(160%) !important;
+          -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.42) !important;
           box-shadow:
-            0 12px 34px rgba(15, 23, 42, 0.12),
-            0 0 0 0.5px rgba(15, 23, 42, 0.06),
-            inset 0 1px 0 rgba(255, 255, 255, 0.94),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-            inset 0 0 22px rgba(255, 255, 255, 0.16) !important;
+            0 10px 28px rgba(15, 23, 42, 0.10),
+            inset 0 1px 0 rgba(255, 255, 255, 0.56),
+            inset 0 -1px 0 rgba(15, 23, 42, 0.06) !important;
           color: #0B111E;
         }
         html[data-theme="light"] .card:hover,
@@ -223,15 +233,16 @@
         html[data-theme="light"] .chart-container:hover,
         html[data-theme="light"] .strategy-card:hover,
         html[data-theme="light"] .goal-card:hover,
-        html[data-theme="light"] .funded-card:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.60) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.48) 100%) !important;
-          border-color: rgba(255, 255, 255, 0.84) !important;
+        html[data-theme="light"] .funded-card:hover,
+        html[data-theme="light"] .profile-card:hover,
+        html[data-theme="light"] .edit-card:hover,
+        html[data-theme="light"] .pstat:hover {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(232, 239, 248, 0.28) 52%, rgba(244, 248, 253, 0.38) 100%) !important;
+          border-color: rgba(255, 255, 255, 0.58) !important;
           box-shadow:
-            0 16px 40px rgba(15, 23, 42, 0.15),
-            0 0 0 0.5px rgba(15, 23, 42, 0.08),
-            inset 0 1px 0 #FFFFFF,
-            inset 0 -1px 0 rgba(255, 255, 255, 0.35),
-            inset 0 0 26px rgba(255, 255, 255, 0.22) !important;
+            0 14px 34px rgba(15, 23, 42, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.68),
+            inset 0 -1px 0 rgba(15, 23, 42, 0.08) !important;
         }
         html[data-theme="light"] .monthly-item,
         html[data-theme="light"] .smart-insight,
@@ -240,51 +251,65 @@
         html[data-theme="light"] .calculator-result,
         html[data-theme="light"] .trade-detail-section,
         html[data-theme="light"] .tf-calc,
+        html[data-theme="light"] .tf-more,
         html[data-theme="light"] .conn-block,
+        html[data-theme="light"] .settings-acc-item,
+        html[data-theme="light"] .acc-type,
+        html[data-theme="light"] .ach,
+        html[data-theme="light"] .insight-item {
+          background: rgba(15, 23, 42, 0.055) !important;
+          border: 1px solid rgba(15, 23, 42, 0.13) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+        }
         html[data-theme="light"] .conn-cred {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.15) 100%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.52) !important;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+          background: rgba(15, 23, 42, 0.09) !important;
+          border: 1px solid rgba(15, 23, 42, 0.17) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
         }
         html[data-theme="light"] .recent-row {
-          background: transparent !important;
-          border: none !important;
-          border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
-          border-radius: 8px !important;
+          background: rgba(15, 23, 42, 0.045) !important;
+          border: 1px solid rgba(15, 23, 42, 0.11) !important;
+          border-radius: 12px !important;
           box-shadow: none !important;
         }
-        html[data-theme="light"] .recent-row:hover {
-          background: rgba(255, 255, 255, 0.28) !important;
+        html[data-theme="light"] .recent-row:hover,
+        html[data-theme="light"] .recent-row.is-open {
+          background: rgba(255, 255, 255, 0.34) !important;
+          border-color: rgba(15, 23, 42, 0.22) !important;
+        }
+        html[data-theme="light"] .recent-detail { border-top-color: rgba(15, 23, 42, 0.11) !important; }
+        html[data-theme="light"] .recent-detail-label,
+        html[data-theme="light"] .recent-chevron { color: #475569 !important; }
+        html[data-theme="light"] .recent-detail-val,
+        html[data-theme="light"] .recent-row.is-open .recent-chevron,
+        html[data-theme="light"] .recent-full-btn:hover { color: #0B111E !important; }
+        html[data-theme="light"] .recent-detail-note,
+        html[data-theme="light"] .recent-full-btn { color: #1E293B !important; }
+        html[data-theme="light"] .recent-detail-chip {
+          background: rgba(15, 23, 42, 0.06) !important;
+          border-color: rgba(15, 23, 42, 0.13) !important;
+          color: #1E293B !important;
         }
 
         /* Liquid Glass Headers & Empty states over custom background */
         html[data-theme="light"].tv-has-bg .dash-header,
         html[data-theme="light"].tv-has-bg .section-header {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.26) 100%);
-          backdrop-filter: blur(20px) saturate(165%);
-          -webkit-backdrop-filter: blur(20px) saturate(165%);
-          border: 1px solid rgba(255, 255, 255, 0.65);
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(235, 241, 248, 0.44) 100%);
+          backdrop-filter: blur(20px) saturate(155%);
+          -webkit-backdrop-filter: blur(20px) saturate(155%);
+          border: 1px solid rgba(15, 23, 42, 0.14);
           border-radius: 20px;
           padding: 1.25rem 1.5rem;
           box-shadow:
-            0 12px 32px rgba(15, 23, 42, 0.11),
-            0 0 0 0.5px rgba(15, 23, 42, 0.06),
-            inset 0 1px 0 rgba(255, 255, 255, 0.92),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+            0 10px 26px rgba(15, 23, 42, 0.09),
+            inset 0 1px 0 rgba(255, 255, 255, 0.70);
         }
         html[data-theme="light"] #statsGrid .empty-state,
         html[data-theme="light"] #journalGrid .empty-state {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.26) 100%);
-          backdrop-filter: blur(20px) saturate(165%);
-          -webkit-backdrop-filter: blur(20px) saturate(165%);
-          border: 1px solid rgba(255, 255, 255, 0.64);
           border-radius: 20px;
-          box-shadow:
-            0 12px 32px rgba(15, 23, 42, 0.11),
-            inset 0 1px 0 rgba(255, 255, 255, 0.92);
         }
 
-        /* High-contrast Light Mode Typography with crisp glass legibility */
+        /* High-contrast Light Mode Typography */
         html[data-theme="light"] .dash-header h1,
         html[data-theme="light"] #greetingTitle,
         html[data-theme="light"] .section-header h1 {
@@ -292,12 +317,12 @@
           -webkit-background-clip: border-box !important;
           -webkit-text-fill-color: #0B111E !important;
           color: #0B111E !important;
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+          text-shadow: none !important;
         }
         html[data-theme="light"] .dash-subtitle,
         html[data-theme="light"] .empty-state p {
           color: #1E293B !important;
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+          text-shadow: none !important;
         }
         html[data-theme="light"] .stat-card,
         html[data-theme="light"] .today-card,
@@ -307,7 +332,7 @@
         html[data-theme="light"] .score-card,
         html[data-theme="light"] .week-card,
         html[data-theme="light"] .settings-card {
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.32);
+          text-shadow: none !important;
         }
         html[data-theme="light"] .today-label,
         html[data-theme="light"] .stat-label,
@@ -321,7 +346,9 @@
         html[data-theme="light"] .score-gauge .num span,
         html[data-theme="light"] .score-right p,
         html[data-theme="light"] .week-card small,
-        html[data-theme="light"] .week-card span {
+        html[data-theme="light"] .week-card span,
+        html[data-theme="light"] .pstat-label,
+        html[data-theme="light"] .prof-meta {
           color: #1E293B !important;
         }
         html[data-theme="light"] .today-value,
@@ -356,6 +383,9 @@
         html[data-theme="light"] .plan-card h4,
         html[data-theme="light"] .onb-head strong,
         html[data-theme="light"] .quote-card b,
+        html[data-theme="light"] .profile-card h2,
+        html[data-theme="light"] .pstat-value,
+        html[data-theme="light"] .edit-card h3,
         html[data-theme="light"] .form-group label {
           color: #0B111E !important;
         }
@@ -387,41 +417,37 @@
         html[data-theme="light"] .trade-detail-grid div,
         html[data-theme="light"] .trades-table th,
         html[data-theme="light"] .broker-note,
-        html[data-theme="light"] .tv-studio-note {
+        html[data-theme="light"] .tv-studio-note,
+        html[data-theme="light"] .prof-email,
+        html[data-theme="light"] .prof-regional,
+        html[data-theme="light"] .edit-sub {
           color: #334155 !important;
         }
         html[data-theme="light"] .trades-table thead {
-          background: rgba(255, 255, 255, 0.24) !important;
+          background: rgba(15, 23, 42, 0.055) !important;
         }
         html[data-theme="light"] .trades-table th {
-          border-bottom-color: rgba(15, 23, 42, 0.12) !important;
-        }
-        html[data-theme="light"] .trades-table td:not(.text-success):not(.text-danger) {
-          color: #0F172A !important;
+          border-bottom-color: rgba(15, 23, 42, 0.13) !important;
+          color: #1E293B !important;
         }
         html[data-theme="light"] .trades-table td {
-          border-bottom-color: rgba(15, 23, 42, 0.10) !important;
-        }
-        html[data-theme="light"] .trades-table td.text-success {
-          color: #047857 !important;
-        }
-        html[data-theme="light"] .trades-table td.text-danger {
-          color: #B91C1C !important;
+          color: #0B111E !important;
+          border-bottom-color: rgba(15, 23, 42, 0.09) !important;
         }
         html[data-theme="light"] .trades-table tbody tr:hover {
-          background: rgba(255, 255, 255, 0.26) !important;
+          background: rgba(15, 23, 42, 0.05) !important;
         }
         html[data-theme="light"] .tv-cal-dow {
-          background: rgba(255, 255, 255, 0.24) !important;
+          background: rgba(15, 23, 42, 0.06) !important;
           color: #1E293B !important;
         }
         html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss):not(.empty) {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.16)) !important;
-          border-color: rgba(255, 255, 255, 0.48) !important;
+          background: rgba(255, 255, 255, 0.24) !important;
+          border-color: rgba(15, 23, 42, 0.12) !important;
         }
         html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-day,
         html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-n {
-          color: #334155 !important;
+          color: #1E293B !important;
         }
         html[data-theme="light"] .tv-cal-cell.win *,
         html[data-theme="light"] .tv-cal-cell.loss * {
@@ -437,31 +463,33 @@
           background: rgba(15, 23, 42, 0.12) !important;
         }
 
-        /* Light Modals, Drawers & Translucent Liquid Controls */
+        /* Light Modals, Drawers & Translucent Frosted Controls */
         html[data-theme="light"] .modal {
-          background: rgba(255, 255, 255, 0.88) !important;
-          backdrop-filter: blur(28px) saturate(165%) !important;
-          -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.80) !important;
-          box-shadow: 0 32px 80px rgba(15, 23, 42, 0.22), inset 0 1px 0 #FFFFFF !important;
+          background: linear-gradient(145deg, rgba(226, 234, 244, 0.58) 0%, rgba(202, 213, 226, 0.44) 55%, rgba(216, 226, 238, 0.54) 100%) !important;
+          backdrop-filter: blur(30px) saturate(170%) !important;
+          -webkit-backdrop-filter: blur(30px) saturate(170%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.55) !important;
+          box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
           color: #0B111E !important;
         }
         html[data-theme="light"] .modal-overlay {
-          background: rgba(15, 23, 42, 0.28) !important;
+          background: rgba(15, 23, 42, 0.22) !important;
         }
         html[data-theme="light"] .toast {
-          background: rgba(255, 255, 255, 0.86) !important;
-          backdrop-filter: blur(22px) saturate(160%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+          background: rgba(224, 232, 242, 0.76) !important;
+          backdrop-filter: blur(24px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
           color: #0B111E !important;
-          border: 1px solid rgba(255, 255, 255, 0.78) !important;
+          border: 1px solid rgba(255, 255, 255, 0.55) !important;
+          box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16) !important;
         }
         html[data-theme="light"] .sidebar,
         html[data-theme="light"] #tvBottomNav,
         html[data-theme="light"] #tvSheet {
-          background: rgba(255, 255, 255, 0.65) !important;
-          backdrop-filter: blur(24px) saturate(170%) !important;
-          -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+          background: rgba(208, 218, 230, 0.72) !important;
+          backdrop-filter: blur(26px) saturate(165%) !important;
+          -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+          border-color: rgba(15, 23, 42, 0.15) !important;
         }
         html[data-theme="light"] .btn-secondary,
         html[data-theme="light"] .filter-btn,
@@ -469,23 +497,28 @@
         html[data-theme="light"] .tv-cal-btn,
         html[data-theme="light"] .pagination-btn,
         html[data-theme="light"] .table-action-btn,
-        html[data-theme="light"] .back-btn {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+        html[data-theme="light"] .back-btn,
+        html[data-theme="light"] .profile-back,
+        html[data-theme="light"] .profile-theme-btn {
+          background: rgba(255, 255, 255, 0.34) !important;
           backdrop-filter: blur(14px) saturate(155%) !important;
           -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
-          color: #0F172A !important;
-          border: 1px solid rgba(255, 255, 255, 0.66) !important;
-          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+          color: #0B111E !important;
+          border: 1px solid rgba(15, 23, 42, 0.15) !important;
+          box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
         }
         html[data-theme="light"] .btn-secondary:hover,
         html[data-theme="light"] .filter-btn:hover,
         html[data-theme="light"] .month-btn:hover,
         html[data-theme="light"] .tv-cal-btn:hover,
+        html[data-theme="light"] .pagination-btn:hover,
         html[data-theme="light"] .table-action-btn:hover,
-        html[data-theme="light"] .back-btn:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 100%) !important;
+        html[data-theme="light"] .back-btn:hover,
+        html[data-theme="light"] .profile-back:hover,
+        html[data-theme="light"] .profile-theme-btn:hover {
+          background: rgba(255, 255, 255, 0.54) !important;
           color: #0B111E !important;
-          border-color: rgba(255, 255, 255, 0.88) !important;
+          border-color: rgba(15, 23, 42, 0.26) !important;
         }
         html[data-theme="light"] .filter-btn.active,
         html[data-theme="light"] .month-btn.active,
@@ -493,7 +526,7 @@
           background: #0F172A !important;
           color: #FFFFFF !important;
           border-color: #0F172A !important;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.20) !important;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18) !important;
         }
         html[data-theme="light"] .btn-primary,
         html[data-theme="light"] .btn-primary:hover {
@@ -533,113 +566,25 @@
         html[data-theme="light"] #trades .filters-bar input[type="text"],
         html[data-theme="light"] #trades .filters-bar select,
         html[data-theme="light"] #trades .filters-bar input[type="date"] {
-          background-color: rgba(255, 255, 255, 0.44) !important;
-          backdrop-filter: blur(12px) saturate(150%) !important;
-          -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+          background-color: rgba(255, 255, 255, 0.48) !important;
+          backdrop-filter: blur(10px) saturate(140%) !important;
+          -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
           color: #0B111E !important;
-          border: 1px solid rgba(255, 255, 255, 0.64) !important;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+          border: 1px solid rgba(15, 23, 42, 0.16) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
         }
         html[data-theme="light"] input:focus,
         html[data-theme="light"] select:focus,
         html[data-theme="light"] textarea:focus,
         html[data-theme="light"] .form-control:focus,
         html[data-theme="light"] .search-input:focus {
-          background-color: rgba(255, 255, 255, 0.72) !important;
-          border-color: rgba(15, 23, 42, 0.28) !important;
-          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), inset 0 1px 0 #FFFFFF !important;
+          background-color: rgba(255, 255, 255, 0.78) !important;
+          border-color: rgba(15, 23, 42, 0.36) !important;
+          box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
         }
         html[data-theme="light"] input::placeholder,
         html[data-theme="light"] textarea::placeholder,
         html[data-theme="light"] .search-input::placeholder {
-          color: #475569 !important;
-        }
-        html[data-theme="light"] .badge,
-        html[data-theme="light"] .badge-neutral {
-          background: rgba(15, 23, 42, 0.08) !important;
-          color: #1E293B !important;
-          border: 1px solid rgba(15, 23, 42, 0.14) !important;
-        }
-        html[data-theme="light"] .badge-long,
-        html[data-theme="light"] .badge-success {
-          background: rgba(4, 120, 87, 0.12) !important;
-          color: #047857 !important;
-          border: 1px solid rgba(4, 120, 87, 0.28) !important;
-        }
-        html[data-theme="light"] .badge-short,
-        html[data-theme="light"] .badge-danger {
-          background: rgba(185, 28, 28, 0.10) !important;
-          color: #B91C1C !important;
-          border: 1px solid rgba(185, 28, 28, 0.26) !important;
-        }
-        html[data-theme="light"] .btn-danger {
-          background: #B91C1C !important;
-          color: #FFFFFF !important;
-          border-color: #B91C1C !important;
-        }
-        html[data-theme="light"] .btn-danger:hover {
-          background: #991B1B !important;
-          border-color: #991B1B !important;
-        }
-        html[data-theme="light"] .modal-header,
-        html[data-theme="light"] .modal-footer {
-          border-color: rgba(15, 23, 42, 0.12) !important;
-        }
-        html[data-theme="light"] .modal-close {
-          color: #1E293B !important;
-        }
-        html[data-theme="light"] .modal-body p {
-          color: #334155 !important;
-        }
-        html[data-theme="light"] .trade-card-footer {
-          border-top-color: rgba(15, 23, 42, 0.10) !important;
-          color: #334155 !important;
-        }
-        html[data-theme="light"] .trade-meta {
-          color: #334155 !important;
-        }
-        html[data-theme="light"] .streak-chip {
-          background: rgba(180, 83, 9, 0.12) !important;
-          border-color: rgba(180, 83, 9, 0.34) !important;
-          color: #92400E !important;
-        }
-        html[data-theme="light"] .conn-ico {
-          background: rgba(15, 23, 42, 0.06) !important;
-          border-color: rgba(15, 23, 42, 0.16) !important;
-          color: #0F172A !important;
-        }
-        html[data-theme="light"] .conn-block-head strong {
-          color: #0B111E !important;
-        }
-        html[data-theme="light"] .conn-block-head small {
-          color: #334155 !important;
-        }
-        html[data-theme="light"] .conn-cred code {
-          color: #0F172A !important;
-        }
-        html[data-theme="light"] .conn-mini {
-          background: rgba(15, 23, 42, 0.06) !important;
-          border-color: rgba(15, 23, 42, 0.16) !important;
-          color: #0F172A !important;
-        }
-        html[data-theme="light"] .conn-mini:hover {
-          background: rgba(15, 23, 42, 0.12) !important;
-          color: #0B111E !important;
-        }
-        html[data-theme="light"] .conn-stat strong {
-          color: #0B111E !important;
-        }
-        html[data-theme="light"] .conn-stat em.ok {
-          background: rgba(4, 120, 87, 0.12) !important;
-          color: #047857 !important;
-          border-color: rgba(4, 120, 87, 0.34) !important;
-        }
-        html[data-theme="light"] .conn-stat em.warn {
-          background: rgba(180, 83, 9, 0.12) !important;
-          color: #92400E !important;
-          border-color: rgba(180, 83, 9, 0.34) !important;
-        }
-        html[data-theme="light"] .conn-stat small {
           color: #334155 !important;
         }
     `;
@@ -653,7 +598,7 @@
         '::selection { background: rgba(217,224,231,.25); color: #0B0D10; }',
         'html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn-primary:hover { color: #FFFFFF !important; }',
         'html[data-theme="light"] .landing-section .btn-primary, html[data-theme="light"] .landing-section .btn-primary:hover { color: #0A0A0A !important; }',
-        'html[data-theme="light"] ::selection { background: rgba(15,23,42,.15); color: #0F172A; }'
+        'html[data-theme="light"] ::selection { background: rgba(15,23,42,.20); color: #0B111E; }'
     ].join('\n');
     document.head.appendChild(ov);
 
@@ -739,7 +684,7 @@
     // ---- 5. Chart defaults ----
     if (window.Chart) {
         var isLightInit = document.documentElement.getAttribute('data-theme') === 'light';
-        Chart.defaults.color = isLightInit ? '#334155' : '#A6AEB6';
-        Chart.defaults.borderColor = isLightInit ? 'rgba(15,23,42,0.10)' : 'rgba(107,115,125,0.25)';
+        Chart.defaults.color = isLightInit ? '#0B111E' : '#A6AEB6';
+        Chart.defaults.borderColor = isLightInit ? 'rgba(15,23,42,0.16)' : 'rgba(107,115,125,0.25)';
     }
 })();

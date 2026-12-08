@@ -1,7 +1,7 @@
 // ============ TradeVault Accounts (Live / Funded / Demo) ============
 (function () {
     const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=2';
+    link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=4';
     document.head.appendChild(link);
 
     const EMO = { live: '🟢', funded: '🟡', demo: '🔵' };

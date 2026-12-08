@@ -19,13 +19,13 @@
         @media (max-width: 640px) { .score-bars { grid-template-columns: 1fr; } }
         .tv-keys { position: fixed; inset: 0; z-index: 1070; background: rgba(5,5,8,.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: tvFade .2s ease; }
         .tv-keys-box { width: min(420px, 92vw); background: rgba(22,22,28,.97); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 1.6rem; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
-        html[data-theme="light"] .tv-keys-box { background: rgba(240,242,247,.97); border-color: rgba(146,156,176,.5); }
+        html[data-theme="light"] .tv-keys-box { background: rgba(241,245,250,.96); border-color: rgba(15,23,42,.16); backdrop-filter: blur(20px); }
         .tv-keys-box h3 { margin-bottom: 1rem; }
         html[data-theme="light"] .tv-keys-box h3 { color: #0B111E; }
         .tv-key-row { display: flex; justify-content: space-between; padding: .5rem 0; font-size: .85rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,.06); }
-        html[data-theme="light"] .tv-key-row { color: #1E293B; border-bottom-color: rgba(15,23,42,.12); }
+        html[data-theme="light"] .tv-key-row { color: #1E293B; border-bottom-color: rgba(15,23,42,.14); }
         .tv-key-row kbd { background: rgba(255,255,255,.08); border: 1px solid var(--border-color); border-radius: 6px; padding: .1rem .5rem; font-size: .72rem; font-family: ui-monospace, monospace; color: var(--text-primary); }
-        html[data-theme="light"] .tv-key-row kbd { background: rgba(15,23,42,.08); color: #0B111E; }
+        html[data-theme="light"] .tv-key-row kbd { background: rgba(15,23,42,.10); border-color: rgba(15,23,42,.20); color: #0B111E; }
     `;
     document.head.appendChild(st);
 
@@ -85,7 +85,7 @@
             <div class="score-gauge">
                 <svg viewBox="0 0 120 120">
                     <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${isLight ? '#1E293B' : '#E2E8EE'}"/><stop offset="1" stop-color="${isLight ? '#0F172A' : '#99A3AE'}"/></linearGradient></defs>
-                    <circle cx="60" cy="60" r="52" stroke="${isLight ? 'rgba(15,23,42,.10)' : 'rgba(255,255,255,.08)'}" stroke-width="10" fill="none"/>
+                    <circle cx="60" cy="60" r="52" stroke="${isLight ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.08)'}" stroke-width="10" fill="none"/>
                     <circle cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - score / 100)}"/>
                 </svg>
                 <div class="num"><b>${score}</b><span>Score</span></div>

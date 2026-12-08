@@ -50,7 +50,7 @@ app.use(express.static(__dirname, {
   setHeaders(res, filePath) {
     const ext = path.extname(filePath).toLowerCase();
     const base = path.basename(filePath).toLowerCase();
-    if (ext === '.html' || base === 'sw.js' || ext === '.webmanifest') {
+    if (ext === '.html' || ext === '.js' || ext === '.css' || base === 'sw.js' || ext === '.webmanifest') {
       res.setHeader('Cache-Control', 'no-cache');
     } else {
       res.setHeader('Cache-Control', 'public, max-age=86400');

@@ -150,12 +150,12 @@
 }
 
 html[data-theme="light"] .auth-session-card {
-    background: rgba(15, 23, 42, 0.06);
-    border-color: rgba(15, 23, 42, 0.16);
+    background: rgba(15, 23, 42, 0.055);
+    border-color: rgba(15, 23, 42, 0.14);
 }
-html[data-theme="light"] .auth-session-name { color: #171a21; }
+html[data-theme="light"] .auth-session-name { color: #0B111E; }
 html[data-theme="light"] .auth-session-label { color: #1E293B; }
-html[data-theme="light"] .auth-body .form-control::placeholder { color: #64748b; opacity: 1; }
+html[data-theme="light"] .auth-body .form-control::placeholder { color: #334155; opacity: 1; }
 
 @media (max-width: 480px) {
     .auth-card { padding: 1.5rem; border-radius: 20px; }

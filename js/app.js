@@ -16,6 +16,7 @@ class App {
             reviews.init();
 
             await dashboard.loadDashboard();
+            if (this.currentSection === 'analytics') await dashboard.loadAnalytics();
             await trades.loadTrades();
             await strategies.loadStrategies();
             await psychology.loadPsychology();
@@ -197,6 +198,9 @@ class App {
         btn.onclick = () => {
             const c = document.body.classList.toggle('sb-collapsed');
             localStorage.setItem('tv_sb_collapsed', c ? '1' : '');
+            if (typeof dashboard !== 'undefined' && typeof dashboard.resizeActiveCharts === 'function') {
+                setTimeout(() => dashboard.resizeActiveCharts(), 320);
+            }
         };
         wrap.appendChild(btn);
         header.appendChild(wrap);

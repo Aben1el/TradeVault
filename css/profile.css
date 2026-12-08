@@ -1,7 +1,9 @@
 /* ============ TRADEVAULT PROFILE ============ */
 .profile-body { min-height: 100vh; background: #0a0a0a; overflow-x: hidden; }
-.profile-body select option, .profile-body select optgroup { background-color: #15181C; color: #E6ECF2; }
-html[data-theme="light"] .profile-body select option, html[data-theme="light"] .profile-body select optgroup { background-color: #F8FAFC; color: #0B111E; }
+.profile-body select { color-scheme: dark; }
+.profile-body select option, .profile-body select optgroup { background-color: #15181C !important; color: #F1F5F9 !important; }
+html[data-theme="light"] .profile-body select { color-scheme: light; }
+html[data-theme="light"] .profile-body select option, html[data-theme="light"] .profile-body select optgroup { background-color: #E2E8F0 !important; color: #0B111E !important; }
 
 .profile-top { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 1.5rem; position: relative; z-index: 2; flex-wrap: wrap; }
 .profile-brand { text-decoration: none; margin-right: 0.25rem; display: inline-flex; align-items: center; transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -39,10 +41,11 @@ html[data-theme="light"] .profile-back:hover { color: #0B111E; }
 .profile-fallback-actions .btn { border-radius: 100px; }
 
 html[data-theme="light"] .profile-theme-btn {
-    background: rgba(255, 255, 255, 0.5); border-color: rgba(146, 156, 176, 0.55); color: #171a21;
+    background: rgba(255, 255, 255, 0.56); border-color: rgba(15, 23, 42, 0.16); color: #0B111E;
 }
 html[data-theme="light"] .profile-fallback-card {
-    background: rgba(255, 255, 255, 0.66); border-color: rgba(146, 156, 176, 0.5); color: #171a21;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(235, 241, 248, 0.40));
+    border-color: rgba(15, 23, 42, 0.14); color: #0B111E;
 }
 
 .profile-wrap {
@@ -118,10 +121,10 @@ html[data-theme="light"] .pstat::before { display: none; }
 }
 .edit-status.is-dirty { color: #f59e0b; }
 .edit-status.is-saved { color: #2ebd85; }
-html[data-theme="light"] .edit-card-head { border-bottom-color: rgba(15, 23, 42, 0.09); }
-html[data-theme="light"] .edit-sub { color: #475569; }
-html[data-theme="light"] .edit-status { color: #64748B; }
-html[data-theme="light"] .edit-status.is-dirty { color: #b45309; }
+html[data-theme="light"] .edit-card-head { border-bottom-color: rgba(15, 23, 42, 0.14); }
+html[data-theme="light"] .edit-sub { color: #334155; }
+html[data-theme="light"] .edit-status { color: #334155; }
+html[data-theme="light"] .edit-status.is-dirty { color: #92400E; }
 html[data-theme="light"] .edit-status.is-saved { color: #047857; }
 
 .edit-section { margin-bottom: 1.4rem; padding-bottom: 1.35rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
@@ -211,9 +214,13 @@ html[data-theme="light"] .edit-card .btn-secondary {
     background-position: right 0.85rem center !important;
 }
 html[data-theme="light"] .edit-card .form-control {
-    background-color: rgba(255, 255, 255, 0.78) !important;
+    background-color: rgba(255, 255, 255, 0.50) !important;
     color: #0B111E !important;
-    border-color: rgba(146, 156, 176, 0.55) !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] .edit-card .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.80) !important;
+    border-color: rgba(15, 23, 42, 0.36) !important;
 }
 html[data-theme="light"] .edit-card .btn-primary {
     background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
@@ -239,8 +246,8 @@ html[data-theme="light"] .edit-card .btn-primary {
 .toast-icon { flex-shrink: 0; display: inline-flex; }
 .toast-message { flex: 1; font-size: 0.85rem; line-height: 1.35; }
 html[data-theme="light"] .toast {
-    background: rgba(255, 255, 255, 0.95) !important; color: #0B111E !important;
-    border-color: rgba(146, 156, 176, 0.5) !important;
+    background: rgba(241, 245, 250, 0.95) !important; color: #0B111E !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
 }
 
@@ -254,5 +261,5 @@ html[data-theme="light"] .toast {
     .profile-card, .edit-card, .pstat { background: rgba(22, 24, 29, 0.92); }
     html[data-theme="light"] .profile-card,
     html[data-theme="light"] .edit-card,
-    html[data-theme="light"] .pstat { background: rgba(255, 255, 255, 0.88) !important; }
+    html[data-theme="light"] .pstat { background: rgba(196, 207, 222, 0.90) !important; }
 }
