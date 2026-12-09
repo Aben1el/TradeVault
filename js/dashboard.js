@@ -30,11 +30,16 @@ function tvChartPalette() {
     };
 }
 
+function tvChartDpr() {
+    return Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+}
+
 // TradeVault chart defaults
 if (window.Chart) {
     const pal = tvChartPalette();
     Chart.defaults.color = pal.text;
     Chart.defaults.borderColor = pal.light ? 'rgba(15,23,42,0.14)' : 'rgba(107,115,125,0.25)';
+    Chart.defaults.devicePixelRatio = tvChartDpr();
 }
 
 // Draws win-rate % in the middle of the doughnut
@@ -71,6 +76,7 @@ class Dashboard {
         if (window.Chart) {
             Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
             Chart.defaults.color = tvChartPalette().text;
+            Chart.defaults.devicePixelRatio = tvChartDpr();
             Chart.defaults.animation.duration = 900;
             Chart.defaults.animation.easing = 'easeOutQuart';
         }
@@ -113,12 +119,19 @@ class Dashboard {
     }
 
     resizeActiveCharts() {
+        const dpr = tvChartDpr();
+        if (window.Chart) Chart.defaults.devicePixelRatio = dpr;
         requestAnimationFrame(() => {
-            Object.values(this.charts).forEach(c => c && typeof c.resize === 'function' && c.resize());
-            Object.values(this.analyticsCharts).forEach(c => c && typeof c.resize === 'function' && c.resize());
+            const syncChart = c => {
+                if (!c || typeof c.resize !== 'function') return;
+                if (c.options) c.options.devicePixelRatio = dpr;
+                c.resize();
+            };
+            Object.values(this.charts).forEach(syncChart);
+            Object.values(this.analyticsCharts).forEach(syncChart);
             if (window.Chart && Chart.instances) {
                 Object.values(Chart.instances).forEach(c => {
-                    if (c && c.canvas && c.canvas.offsetParent !== null && typeof c.resize === 'function') c.resize();
+                    if (c && c.canvas && c.canvas.offsetParent !== null) syncChart(c);
                 });
             }
         });
@@ -491,6 +504,72 @@ class Dashboard {
         this.resizeActiveCharts();
     }
 
+    renderAnalyticsBreakdown(tradeList) {
+        const edgeEl = document.getElementById('analyticsEdgeStrip');
+        const symBody = document.getElementById('symbolPerformanceBody');
+        const symSub = document.getElementById('symbolPerfSub');
+        if (!tradeList || tradeList.length === 0) {
+            if (edgeEl) { edgeEl.innerHTML = ''; edgeEl.style.display = 'none'; }
+            if (symBody) symBody.innerHTML = '';
+            if (symSub) symSub.textContent = '';
+            return;
+        }
+        const edge = (window.tvTradesLogic && typeof window.tvTradesLogic.computeEdgeAnalytics === 'function')
+            ? window.tvTradesLogic.computeEdgeAnalytics(tradeList)
+            : null;
+        if (!edge) return;
+
+        if (edgeEl) {
+            edgeEl.style.display = '';
+            const expClass = edge.expectancyR > 0 ? 'text-success' : edge.expectancyR < 0 ? 'text-danger' : '';
+            const expPrefix = edge.expectancyR > 0 ? '+' : '';
+            const payoffText = edge.payoffRatio !== null ? `${edge.payoffRatio.toFixed(2)} : 1` : '—';
+            edgeEl.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Expectancy (R)</div><div class="stat-value ${expClass}">${expPrefix}${edge.expectancyR.toFixed(2)}R</div></div>
+                <div class="stat-card"><div class="stat-label">Payoff Ratio</div><div class="stat-value">${payoffText}</div></div>
+                <div class="stat-card"><div class="stat-label">Best / Worst Streak</div><div class="stat-value">${edge.bestWinStreak}W / ${edge.worstLossStreak}L</div></div>
+                <div class="stat-card"><div class="stat-label">Total Fees</div><div class="stat-value">${formatCurrency(edge.totalFees)}</div></div>`;
+        }
+
+        if (symSub) {
+            symSub.textContent = `${edge.symbolStats.length} ${edge.symbolStats.length === 1 ? 'symbol' : 'symbols'} · Net ${formatCurrency(edge.netPL)}`;
+        }
+        if (symBody) {
+            const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s ?? ''));
+            symBody.innerHTML = `
+                <table class="trades-table symbol-perf-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th class="num">Trades</th>
+                            <th class="num">Win Rate</th>
+                            <th class="num">Net P/L</th>
+                            <th class="num">Avg R</th>
+                            <th class="num">Profit Factor</th>
+                            <th class="num">Best</th>
+                            <th class="num">Worst</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${edge.symbolStats.map(s => {
+                            const pfText = s.profitFactor === Infinity ? '∞' : Number(s.profitFactor || 0).toFixed(2);
+                            const rPrefix = s.avgR > 0 ? '+' : '';
+                            return `<tr>
+                                <td><strong>${esc(s.symbol)}</strong></td>
+                                <td class="num">${s.trades}</td>
+                                <td class="num">${s.winRate.toFixed(1)}%</td>
+                                <td class="num ${s.netPL >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(s.netPL)}</td>
+                                <td class="num ${s.avgR >= 0 ? 'text-success' : 'text-danger'}">${rPrefix}${s.avgR.toFixed(2)}R</td>
+                                <td class="num">${pfText}</td>
+                                <td class="num text-success">${formatCurrency(s.best)}</td>
+                                <td class="num text-danger">${formatCurrency(s.worst)}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>`;
+        }
+    }
+
     // ---------- ANALYTICS PAGE CHARTS ----------
     async loadAnalytics() {
         const sec = document.getElementById('analytics');
@@ -504,6 +583,7 @@ class Dashboard {
         const oldEmpty = document.getElementById('analyticsEmptyState');
         if (oldEmpty) oldEmpty.remove();
         if (!trades || trades.length === 0) {
+            this.renderAnalyticsBreakdown([]);
             if (grid) {
                 grid.querySelectorAll('.chart-container').forEach(c => { c.style.display = 'none'; });
                 const empty = document.createElement('div');
@@ -518,6 +598,7 @@ class Dashboard {
         if (grid) {
             grid.querySelectorAll('.chart-container').forEach(c => { c.style.display = ''; });
         }
+        this.renderAnalyticsBreakdown(trades);
         const pal = tvChartPalette();
         const mo = document.getElementById('monthlyChart');
         if (mo) {

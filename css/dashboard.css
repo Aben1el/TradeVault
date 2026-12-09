@@ -263,6 +263,38 @@ html[data-theme="light"] .today-card::before { display: none; }
 .band-value { font-size: 1.375rem; font-weight: 700; margin-bottom: 0.25rem; }
 .band-sub { font-size: 0.75rem; color: var(--text-tertiary); }
 
+/* Analytics Edge Strip & Symbol Breakdown */
+.analytics-edge-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.analytics-edge-strip .stat-value { font-variant-numeric: tabular-nums; }
+.symbol-perf-sub {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+.symbol-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.symbol-perf-table th,
+.symbol-perf-table td {
+    padding: 0.85rem 0.9rem;
+    white-space: nowrap;
+}
+.symbol-perf-table th.num,
+.symbol-perf-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+    .analytics-edge-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* =========================================
    RESPONSIVE
    ========================================= */
@@ -281,6 +313,7 @@ html[data-theme="light"] .today-card::before { display: none; }
     .dash-header-tools { justify-content: flex-start; }
 }
 @media (max-width: 560px) {
+    .analytics-edge-strip { grid-template-columns: 1fr; gap: 0.875rem; }
     .today-grid { grid-template-columns: 1fr; gap: 0.875rem; }
     .today-card { padding: 1rem 1.125rem; }
     .today-value { font-size: 1.25rem; }

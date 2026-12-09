@@ -2,6 +2,13 @@
 (function (root) {
     const BAD_EMOTIONS = ['FOMO', 'Fear', 'Greedy', 'Anxious'];
 
+    const SETUP_CHECKLIST_ITEMS = [
+        'With HTF trend',
+        'At key level',
+        'Clear SL & TP',
+        'News checked'
+    ];
+
     function num(val) {
         if (val === '' || val === null || val === undefined) return null;
         const n = typeof val === 'number' ? val : parseFloat(val);
@@ -17,6 +24,8 @@
         const size = num(i.positionSize);
         const bal = num(i.startingBalance) || 0;
         const plIn = num(i.profitLoss);
+        const feesRaw = num(i.fees);
+        const fees = feesRaw !== null && feesRaw > 0 ? +feesRaw.toFixed(2) : 0;
         const dir = i.direction === 'short' ? 'short' : 'long';
 
         const risk = (entry !== null && stop !== null && size !== null && size > 0)
@@ -31,15 +40,30 @@
         const riskPct = (risk !== null && bal > 0)
             ? +((risk / bal) * 100).toFixed(2)
             : null;
-        const autoPL = (!i.manualPL && entry !== null && exit !== null && size !== null && size > 0)
+        const grossPL = (!i.manualPL && entry !== null && exit !== null && size !== null && size > 0)
             ? +((exit - entry) * size * (dir === 'short' ? -1 : 1)).toFixed(2)
             : null;
+        const autoPL = grossPL !== null ? +(grossPL - fees).toFixed(2) : null;
         const effectivePL = plIn !== null ? plIn : autoPL;
         const autoRMultiple = (!i.manualR && effectivePL !== null && risk !== null && risk > 0)
             ? +(effectivePL / risk).toFixed(2)
             : null;
 
-        return { risk, reward, rrRatio, riskPct, autoPL, autoRMultiple };
+        return { risk, reward, rrRatio, riskPct, grossPL, fees, autoPL, autoRMultiple };
+    }
+
+    function parseChecklist(raw) {
+        if (Array.isArray(raw)) return raw.map(s => String(s || '').trim()).filter(Boolean);
+        if (typeof raw !== 'string') return [];
+        const s = raw.trim();
+        if (!s) return [];
+        if (s.startsWith('[')) {
+            try {
+                const arr = JSON.parse(s);
+                if (Array.isArray(arr)) return arr.map(x => String(x || '').trim()).filter(Boolean);
+            } catch (e) {}
+        }
+        return s.split(',').map(x => x.trim()).filter(Boolean);
     }
 
     function computeTradeGrade(input) {
@@ -99,6 +123,162 @@
         const d = val == null ? new Date() : parseLocalDate(val);
         if (isNaN(d.getTime())) return '';
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function computeEdgeAnalytics(trades) {
+        const list = Array.isArray(trades) ? trades : [];
+        if (!list.length) {
+            return {
+                totalTrades: 0,
+                expectancyR: 0,
+                payoffRatio: null,
+                bestWinStreak: 0,
+                worstLossStreak: 0,
+                totalFees: 0,
+                netPL: 0,
+                symbolStats: []
+            };
+        }
+
+        const sorted = list.slice().sort((a, b) => {
+            const da = parseLocalDate(a.entryDate).getTime() || 0;
+            const db = parseLocalDate(b.entryDate).getTime() || 0;
+            return da - db;
+        });
+
+        let curWin = 0, curLoss = 0, bestWinStreak = 0, worstLossStreak = 0;
+        let totalFees = 0, netPL = 0;
+        let rSum = 0, rCount = 0;
+        let winSum = 0, winCount = 0, lossSum = 0, lossCount = 0;
+        const symMap = Object.create(null);
+
+        for (const t of sorted) {
+            const pl = num(t.profitLoss) || 0;
+            const fee = Math.max(0, num(t.fees) || 0);
+            netPL += pl;
+            totalFees += fee;
+
+            if (pl > 0) {
+                curWin++;
+                curLoss = 0;
+                if (curWin > bestWinStreak) bestWinStreak = curWin;
+                winSum += pl;
+                winCount++;
+            } else if (pl < 0) {
+                curLoss++;
+                curWin = 0;
+                if (curLoss > worstLossStreak) worstLossStreak = curLoss;
+                lossSum += Math.abs(pl);
+                lossCount++;
+            } else {
+                curWin = 0;
+                curLoss = 0;
+            }
+
+            let rVal = num(t.rMultiple);
+            if (rVal === null) {
+                const riskAmt = num(t.riskAmount);
+                if (riskAmt !== null && riskAmt > 0) rVal = pl / riskAmt;
+            }
+            if (rVal !== null) {
+                rSum += rVal;
+                rCount++;
+            }
+
+            const sym = String(t.symbol || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN';
+            if (!symMap[sym]) {
+                symMap[sym] = {
+                    symbol: sym,
+                    trades: 0,
+                    wins: 0,
+                    losses: 0,
+                    netPL: 0,
+                    grossProfit: 0,
+                    grossLoss: 0,
+                    rSum: 0,
+                    rCount: 0,
+                    totalFees: 0,
+                    best: -Infinity,
+                    worst: Infinity
+                };
+            }
+            const g = symMap[sym];
+            g.trades++;
+            if (pl > 0) { g.wins++; g.grossProfit += pl; }
+            else if (pl < 0) { g.losses++; g.grossLoss += Math.abs(pl); }
+            g.netPL += pl;
+            g.totalFees += fee;
+            if (rVal !== null) { g.rSum += rVal; g.rCount++; }
+            if (pl > g.best) g.best = pl;
+            if (pl < g.worst) g.worst = pl;
+        }
+
+        const avgWin = winCount ? winSum / winCount : 0;
+        const avgLoss = lossCount ? lossSum / lossCount : 0;
+        const payoffRatio = (winCount > 0 && lossCount > 0 && avgLoss > 0) ? +(avgWin / avgLoss).toFixed(2) : null;
+
+        const symbolStats = Object.values(symMap).map(g => ({
+            symbol: g.symbol,
+            trades: g.trades,
+            wins: g.wins,
+            losses: g.losses,
+            winRate: g.trades ? +((g.wins / g.trades) * 100).toFixed(1) : 0,
+            netPL: +g.netPL.toFixed(2),
+            avgR: g.rCount ? +(g.rSum / g.rCount).toFixed(2) : 0,
+            profitFactor: g.grossLoss > 0 ? +(g.grossProfit / g.grossLoss).toFixed(2) : (g.grossProfit > 0 ? Infinity : 0),
+            totalFees: +g.totalFees.toFixed(2),
+            best: g.best === -Infinity ? 0 : +g.best.toFixed(2),
+            worst: g.worst === Infinity ? 0 : +g.worst.toFixed(2)
+        })).sort((a, b) => b.netPL - a.netPL);
+
+        return {
+            totalTrades: sorted.length,
+            expectancyR: rCount ? +(rSum / rCount).toFixed(2) : 0,
+            payoffRatio,
+            bestWinStreak,
+            worstLossStreak,
+            totalFees: +totalFees.toFixed(2),
+            netPL: +netPL.toFixed(2),
+            symbolStats
+        };
+    }
+
+    function computeDailyGuardrails(trades, limits, todayKey) {
+        const list = Array.isArray(trades) ? trades : [];
+        const lim = limits || {};
+        const key = todayKey || getLocalDateKey(new Date());
+        const maxTradesRaw = num(lim.maxTrades);
+        const maxTrades = maxTradesRaw !== null && maxTradesRaw > 0 ? Math.round(maxTradesRaw) : 0;
+        const dailyLossRaw = num(lim.dailyLossLimit);
+        const dailyLossLimit = dailyLossRaw !== null && dailyLossRaw > 0 ? +dailyLossRaw.toFixed(2) : 0;
+
+        let tradesToday = 0;
+        let todayPL = 0;
+        for (const t of list) {
+            if (getLocalDateKey(t.entryDate) === key) {
+                tradesToday++;
+                todayPL += num(t.profitLoss) || 0;
+            }
+        }
+        todayPL = +todayPL.toFixed(2);
+        const lossUsed = +Math.max(0, -todayPL).toFixed(2);
+        const tradesRemaining = maxTrades > 0 ? Math.max(0, maxTrades - tradesToday) : null;
+        const lossRemaining = dailyLossLimit > 0 ? +Math.max(0, dailyLossLimit - lossUsed).toFixed(2) : null;
+
+        return {
+            tradesToday,
+            maxTrades,
+            tradesExceeded: maxTrades > 0 && tradesToday >= maxTrades,
+            tradesOver: maxTrades > 0 && tradesToday > maxTrades,
+            tradesRemaining,
+            todayPL,
+            dailyLossLimit,
+            lossUsed,
+            lossRemaining,
+            lossExceeded: dailyLossLimit > 0 && lossUsed >= dailyLossLimit,
+            tradePct: maxTrades > 0 ? Math.min(100, Math.round((tradesToday / maxTrades) * 100)) : 0,
+            lossPct: dailyLossLimit > 0 ? Math.min(100, Math.round((lossUsed / dailyLossLimit) * 100)) : 0
+        };
     }
 
     const LIGHT_TRADE_COLUMNS = [
@@ -172,9 +352,13 @@
 
     const api = {
         BAD_EMOTIONS,
+        SETUP_CHECKLIST_ITEMS,
         LIGHT_TRADE_COLUMNS,
         computeTradeMetrics,
         computeTradeGrade,
+        parseChecklist,
+        computeEdgeAnalytics,
+        computeDailyGuardrails,
         extractUnsupportedColumn,
         stripUnsupportedSelectColumn,
         createQueryCache,

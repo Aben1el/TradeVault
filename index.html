@@ -12,10 +12,11 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=18">
+    <link rel="stylesheet" href="css/main.css?v=19">
     <link rel="stylesheet" href="css/components.css?v=3">
-    <link rel="stylesheet" href="css/dashboard.css?v=6">
-    <link rel="stylesheet" href="css/trades.css?v=4">
+    <link rel="stylesheet" href="css/dashboard.css?v=7">
+    <link rel="stylesheet" href="css/trades.css?v=5">
+    <link rel="stylesheet" href="css/news.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -41,8 +42,10 @@
         @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
         .modal { animation: modalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important; }
         @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
-        .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card, .section.active .chart-container { animation: cardIn 0.55s var(--ease-smooth) backwards; }
+        .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card { animation: cardIn 0.55s var(--ease-smooth) backwards; }
+        .section.active .chart-container { animation: chartCardIn 0.55s var(--ease-smooth) backwards; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes chartCardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
         @media (max-width: 900px) { .grid-column, .col-2 { animation-duration: 25s !important; } }
         @media (max-width: 768px) {
             .table-action-btn { width: 40px !important; height: 40px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
@@ -209,6 +212,7 @@
             <a href="#trades" class="nav-item" data-section="trades"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><span>Trades</span></a>
             <a href="#strategies" class="nav-item" data-section="strategies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a>
             <a href="#analytics" class="nav-item" data-section="analytics"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Analytics</span></a>
+            <a href="#news" class="nav-item" data-section="news"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span>News</span></a>
             <a href="#psychology" class="nav-item" data-section="psychology"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Psychology</span></a>
             <a href="#calculators" class="nav-item" data-section="calculators"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/></svg><span>Calculators</span></a>
             <a href="#goals" class="nav-item" data-section="goals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Goals</span></a>
@@ -288,6 +292,7 @@
                     <button class="btn btn-primary" id="addTradeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
                 </div>
             </div>
+            <div id="journalPlanCard"></div>
             <div class="journal-grid" id="journalGrid"></div>
         </section>
 
@@ -346,11 +351,16 @@
         
         <section class="section" id="analytics">
             <div class="section-header"><h1>Analytics</h1></div>
+            <div class="analytics-edge-strip" id="analyticsEdgeStrip"></div>
             <div class="analytics-full-grid">
                 <div class="chart-container large"><h3>Monthly P&L</h3><div class="chart-canvas-wrap"><canvas id="monthlyChart"></canvas></div></div>
                 <div class="chart-container"><h3>Daily P&L</h3><div class="chart-canvas-wrap"><canvas id="dailyPLChart"></canvas></div></div>
                 <div class="chart-container"><h3>Session Performance</h3><div class="chart-canvas-wrap"><canvas id="sessionChart"></canvas></div></div>
                 <div class="chart-container"><h3>Risk/Reward Distribution</h3><div class="chart-canvas-wrap"><canvas id="rrDistributionChart"></canvas></div></div>
+                <div class="chart-container large" id="symbolPerformanceCard">
+                    <div class="chart-header"><h3>Performance by Symbol</h3><span class="symbol-perf-sub" id="symbolPerfSub"></span></div>
+                    <div class="symbol-table-wrap" id="symbolPerformanceBody"></div>
+                </div>
             </div>
         </section>
         
@@ -452,6 +462,21 @@
                 </div>
             </div>
         </section>
+
+        <section class="section" id="news">
+            <div class="section-header">
+                <div>
+                    <h1>Market News</h1>
+                    <p class="news-sub" id="newsTzSubtitle">Forex Factory weekly economic schedule</p>
+                </div>
+                <div class="news-head-actions">
+                    <div id="newsNearestSlot"></div>
+                    <span class="news-updated" id="newsUpdatedAt"></span>
+                    <button type="button" class="btn btn-secondary" id="newsRefreshBtn">Refresh</button>
+                </div>
+            </div>
+            <div id="newsBody"></div>
+        </section>
     </main>
     
     <div class="modal-overlay" id="modalOverlay"></div>
@@ -470,25 +495,28 @@
     </script>
     <script src="js/session-scope.js?v=3"></script>
     <script src="js/config.js?v=3"></script>
-    <script src="js/trades-logic.js?v=1"></script>
+    <script src="js/trades-logic.js?v=2"></script>
     <script src="js/db.js?v=15"></script>
     <script src="js/scroll-fx.js?v=3"></script>
     <script src="js/utils.js?v=3"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=11"></script> 
+    <script src="js/dashboard.js?v=13"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js?v=7"></script>
+    <script src="js/trades.js?v=8"></script>
+    <script src="js/daily-plan.js?v=2"></script>
     <script src="js/strategies.js"></script>
     <script src="js/psychology.js"></script>
     <script src="js/goals.js"></script>
     <script src="js/reviews.js"></script>
-    <script src="js/app.js?v=3"></script>     
+    <script src="js/news-logic.js?v=3"></script>
+    <script src="js/news.js?v=3"></script>
+    <script src="js/app.js?v=4"></script>     
     <script src="js/ux.js?v=4"></script> 
     <script src="js/platform.js?v=2"></script>
     <script src="js/grading.js?v=3"></script>

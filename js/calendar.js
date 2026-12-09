@@ -2,7 +2,7 @@
 (function () {
     if (!document.querySelector('link[href*="css/calendar.css"]')) {
         const css = document.createElement('link');
-        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=9';
+        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=11';
         document.head.appendChild(css);
     }
 
@@ -36,12 +36,15 @@
     function closePopup() {
         const ov = document.getElementById('tvCalPopupOverlay');
         if (!ov || ov.classList.contains('is-closing')) return;
+        const pop = ov.querySelector('.tv-cal-popup');
         ov.classList.add('is-closing');
         const finish = () => { if (ov.parentNode) ov.remove(); };
-        ov.addEventListener('animationend', (e) => {
-            if (e.target === ov || e.target.classList.contains('tv-cal-popup')) finish();
-        }, { once: true });
-        setTimeout(finish, 260);
+        if (pop) {
+            pop.addEventListener('animationend', (e) => {
+                if (e.target === pop && e.animationName === 'tvCalSpringOut') finish();
+            }, { once: true });
+        }
+        setTimeout(finish, 210);
     }
 
     function openPopup(title, list, sourceRect) {

@@ -1,5 +1,5 @@
 /* TradeVault service worker — network-first, always fresh, offline-safe */
-const CACHE = 'tv-cache-v28';
+const CACHE = 'tv-cache-v36';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -13,7 +13,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
     const url = new URL(e.request.url);
-    if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+    if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
     e.respondWith((async () => {
         try {
             const req = e.request.mode === 'navigate'

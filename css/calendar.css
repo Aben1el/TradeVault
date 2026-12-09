@@ -93,9 +93,13 @@
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
     }
+    24% {
+        opacity: 1;
+        transform: translate3d(0, -2px, 0) scale(1.018);
+    }
     100% {
         opacity: 0;
-        transform: translate3d(var(--tv-pop-dx, 0px), var(--tv-pop-dy, 24px), 0) scale(0.78);
+        transform: translate3d(var(--tv-pop-dx, 0px), var(--tv-pop-dy, 22px), 0) scale(0.72);
     }
 }
 @keyframes tvCalRowIn {
@@ -118,19 +122,18 @@
 .tv-cal-pop-overlay {
     position: fixed; inset: 0; z-index: 1055;
     display: flex; align-items: center; justify-content: center; padding: 1.25rem;
-    background: rgba(5, 7, 10, 0.36);
-    backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%);
-    animation: tvCalBackdropIn 0.24s ease both;
+    background: rgba(5, 7, 10, 0.44);
+    animation: tvCalBackdropIn 0.2s ease-out both;
 }
 .tv-cal-pop-overlay.is-closing {
     pointer-events: none;
-    animation: tvCalBackdropOut 0.22s ease both;
+    animation: tvCalBackdropOut 0.16s ease-out both;
 }
 .tv-cal-popup {
     position: relative;
     width: min(520px, 100%); max-height: 82vh; overflow-y: auto; overflow-x: hidden;
     background: linear-gradient(145deg, rgba(24, 29, 36, 0.56) 0%, rgba(14, 17, 22, 0.44) 55%, rgba(20, 25, 32, 0.52) 100%);
-    backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(175%); -webkit-backdrop-filter: blur(26px) saturate(175%);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 22px;
     box-shadow:
@@ -139,7 +142,7 @@
         inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     padding: 1.35rem 1.4rem;
     color: var(--text-primary);
-    animation: tvCalSpringIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: tvCalSpringIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     will-change: transform, opacity;
 }
 .tv-cal-popup::before {
@@ -147,13 +150,18 @@
     position: absolute; top: 0; left: 0; width: 48%; height: 100%;
     pointer-events: none;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.11), transparent);
-    animation: tvCalSheenSweep 0.72s 0.06s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: tvCalSheenSweep 0.64s 0.04s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .tv-cal-pop-overlay.is-closing .tv-cal-popup {
-    animation: tvCalSpringOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: tvCalSpringOut 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .tv-cal-pop-overlay.is-closing .tv-cal-popup::before {
     animation: none; opacity: 0;
+}
+.tv-cal-pop-overlay.is-closing .tv-cal-pop-item {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+    transition: opacity 0.11s ease-out, transform 0.12s ease-out;
 }
 
 .tv-cal-pop-head {
@@ -179,6 +187,7 @@
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 .tv-cal-pop-close:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; transform: scale(1.06); }
+.tv-cal-pop-close:active { transform: scale(0.88) rotate(90deg); }
 
 .tv-cal-pop-list { display: flex; flex-direction: column; gap: 0.7rem; }
 .tv-cal-pop-item {
@@ -258,7 +267,7 @@ html[data-theme="light"] .tv-cal-cell.loss { background: linear-gradient(150deg,
 html[data-theme="light"] .tv-cal-cell.win *,
 html[data-theme="light"] .tv-cal-cell.loss * { color: #FFFFFF; }
 
-html[data-theme="light"] .tv-cal-pop-overlay { background: rgba(15, 23, 42, 0.20); }
+html[data-theme="light"] .tv-cal-pop-overlay { background: rgba(15, 23, 42, 0.28); }
 html[data-theme="light"] .tv-cal-popup {
     background: linear-gradient(145deg, rgba(226, 234, 244, 0.56) 0%, rgba(198, 210, 224, 0.42) 55%, rgba(214, 224, 236, 0.52) 100%);
     backdrop-filter: blur(32px) saturate(175%); -webkit-backdrop-filter: blur(32px) saturate(175%);

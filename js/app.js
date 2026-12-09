@@ -234,6 +234,7 @@ class App {
         if (section === 'reviews') reviews.refresh();
         if (section === 'strategies') strategies.loadStrategies();
         if (section === 'analytics') dashboard.loadAnalytics();
+        if (section === 'news' && window.tvNews && typeof window.tvNews.loadNews === 'function') window.tvNews.loadNews();
         if (section === 'psychology') psychology.loadPsychology();
         if (section === 'goals') goals.loadGoals();
     }

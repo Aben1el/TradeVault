@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import tradesLogic from './trades-logic.js';
 
 const {
-    computeTradeMetrics, computeTradeGrade, extractUnsupportedColumn,
+    SETUP_CHECKLIST_ITEMS,
+    computeTradeMetrics, computeTradeGrade, parseChecklist,
+    computeEdgeAnalytics, computeDailyGuardrails, extractUnsupportedColumn,
     parseLocalDate, getLocalDateKey, LIGHT_TRADE_COLUMNS,
     stripUnsupportedSelectColumn, createQueryCache
 } = tradesLogic;
@@ -22,8 +24,26 @@ test('computeTradeMetrics computes Long risk, reward, R:R, risk%, auto P&L, and 
     assert.equal(res.reward, 60);
     assert.equal(res.rrRatio, 3);
     assert.equal(res.riskPct, 0.2);
+    assert.equal(res.grossPL, 50);
+    assert.equal(res.fees, 0);
     assert.equal(res.autoPL, 50);
     assert.equal(res.autoRMultiple, 2.5);
+});
+
+test('computeTradeMetrics deducts fees from net autoPL and updates R multiple', () => {
+    const res = computeTradeMetrics({
+        entryPrice: 2650,
+        stopLoss: 2640,
+        takeProfit: 2670,
+        exitPrice: 2665,
+        positionSize: 1,
+        fees: 5,
+        direction: 'long'
+    });
+    assert.equal(res.grossPL, 15);
+    assert.equal(res.fees, 5);
+    assert.equal(res.autoPL, 10);
+    assert.equal(res.autoRMultiple, 1);
 });
 
 test('computeTradeMetrics computes Short direction P&L and respects manual overrides', () => {
@@ -72,6 +92,69 @@ test('computeTradeGrade starts clean forms at A (100) and deducts accurately', (
         computeTradeGrade({ mistakes: ['FOMO', 'Revenge', 'Overtrading'], ruleBroken: true, emotionBefore: 'Fear', discipline: 2 }),
         { score: 0, grade: 'F' }
     );
+});
+
+test('parseChecklist parses arrays, JSON strings, and comma-separated items cleanly', () => {
+    assert.equal(SETUP_CHECKLIST_ITEMS.length, 4);
+    assert.deepEqual(parseChecklist('With HTF trend, Clear SL & TP'), ['With HTF trend', 'Clear SL & TP']);
+    assert.deepEqual(parseChecklist(['At key level', '  News checked  ']), ['At key level', 'News checked']);
+    assert.deepEqual(parseChecklist('["With HTF trend","At key level"]'), ['With HTF trend', 'At key level']);
+    assert.deepEqual(parseChecklist(''), []);
+});
+
+test('computeEdgeAnalytics calculates expectancyR, payoffRatio, streaks, fees, and symbol breakdown', () => {
+    const empty = computeEdgeAnalytics([]);
+    assert.equal(empty.totalTrades, 0);
+    assert.equal(empty.symbolStats.length, 0);
+
+    const res = computeEdgeAnalytics([
+        { symbol: 'XAUUSD', entryDate: '2026-12-01', profitLoss: 100, rMultiple: 2, fees: 4 },
+        { symbol: 'XAUUSD', entryDate: '2026-12-02', profitLoss: 200, rMultiple: 4, fees: 6 },
+        { symbol: 'EURUSD', entryDate: '2026-12-03', profitLoss: -50, rMultiple: -1, fees: 2 },
+        { symbol: 'EURUSD', entryDate: '2026-12-04', profitLoss: -50, riskAmount: 50, fees: 3 },
+        { symbol: 'EURUSD', entryDate: '2026-12-05', profitLoss: 150, rMultiple: 3, fees: 5 }
+    ]);
+
+    assert.equal(res.totalTrades, 5);
+    assert.equal(res.expectancyR, 1.4); // (2 + 4 - 1 - 1 + 3) / 5 = 7 / 5 = 1.4
+    assert.equal(res.payoffRatio, 3); // avgWin = 450 / 3 = 150; avgLoss = 100 / 2 = 50; 150 / 50 = 3
+    assert.equal(res.bestWinStreak, 2);
+    assert.equal(res.worstLossStreak, 2);
+    assert.equal(res.totalFees, 20);
+    assert.equal(res.netPL, 350);
+    assert.equal(res.symbolStats.length, 2);
+    assert.equal(res.symbolStats[0].symbol, 'XAUUSD');
+    assert.equal(res.symbolStats[0].winRate, 100);
+    assert.equal(res.symbolStats[0].netPL, 300);
+    assert.equal(res.symbolStats[0].avgR, 3);
+    assert.equal(res.symbolStats[0].profitFactor, Infinity);
+    assert.equal(res.symbolStats[1].symbol, 'EURUSD');
+    assert.equal(res.symbolStats[1].netPL, 50);
+    assert.equal(res.symbolStats[1].profitFactor, 1.5);
+    assert.equal(res.symbolStats[1].best, 150);
+    assert.equal(res.symbolStats[1].worst, -50);
+});
+
+test('computeDailyGuardrails tracks today trades, daily loss, and threshold breaches', () => {
+    const res = computeDailyGuardrails(
+        [
+            { entryDate: '2026-12-09', profitLoss: -120 },
+            { entryDate: '2026-12-09', profitLoss: -130 },
+            { entryDate: '2026-12-08', profitLoss: 500 }
+        ],
+        { maxTrades: 2, dailyLossLimit: 250 },
+        '2026-12-09'
+    );
+    assert.equal(res.tradesToday, 2);
+    assert.equal(res.tradesRemaining, 0);
+    assert.equal(res.tradesExceeded, true);
+    assert.equal(res.tradesOver, false);
+    assert.equal(res.todayPL, -250);
+    assert.equal(res.lossUsed, 250);
+    assert.equal(res.lossRemaining, 0);
+    assert.equal(res.lossExceeded, true);
+    assert.equal(res.tradePct, 100);
+    assert.equal(res.lossPct, 100);
 });
 
 test('extractUnsupportedColumn handles PostgREST PGRST204 and Postgres 42703 messages', () => {

@@ -10,6 +10,10 @@
         .tf-mk { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--text-secondary); cursor: pointer; }
         .tf-mk input { accent-color: #D9E0E7; }
         html[data-theme="light"] .tf-mk input { accent-color: #0F172A; }
+        .tf-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .85rem; margin: .25rem 0 .65rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border-color); }
+        .tf-chk-label { display: flex; align-items: center; gap: .45rem; font-size: .78rem; color: var(--text-primary); cursor: pointer; }
+        .tf-chk-label input { accent-color: #D9E0E7; }
+        html[data-theme="light"] .tf-chk-label input { accent-color: #0F172A; }
         .tf-more { margin: .5rem 0 .15rem; border: 1px solid var(--border-color); border-radius: 10px; padding: .45rem .75rem; background: rgba(255,255,255,.02); }
         html[data-theme="light"] .tf-more { background: rgba(15,23,42,.025); }
         .tf-more summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--text-secondary); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
@@ -33,7 +37,7 @@
         .modal.modal-compact #tradeForm .form-control { padding: .46rem .68rem; font-size: .84rem; }
         .modal.modal-compact #tradeForm textarea.form-control { min-height: 52px; padding: .48rem .68rem; }
         .modal.modal-compact #tradeForm .tf-top-bar #planPeek { margin-bottom: .35rem !important; }
-        @media (max-width: 680px) { .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 680px) { .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr 1fr; } .tf-checklist { grid-template-columns: 1fr; } }
         @media (max-width: 460px) { .tf-grid-4, .tf-grid-3 { grid-template-columns: 1fr; } }
     `;
     document.head.appendChild(st);
@@ -52,8 +56,9 @@
                 if (f.search && !((t.symbol || '') + ' ' + (t.strategy || '') + ' ' + (t.tags || '')).toLowerCase().includes(f.search.toLowerCase())) return false;
                 if (f.asset && f.asset !== 'all' && t.symbol !== f.asset) return false;
                 if (f.strategy && f.strategy !== 'all' && t.strategy !== f.strategy) return false;
-                if (f.result === 'win' && !(t.profitLoss > 0)) return false;
-                if (f.result === 'loss' && !(t.profitLoss < 0)) return false;
+                if (f.result === 'win' && !((Number(t.profitLoss) || 0) > 0)) return false;
+                if (f.result === 'loss' && !((Number(t.profitLoss) || 0) < 0)) return false;
+                if (f.result === 'be' && !((Number(t.profitLoss) || 0) === 0)) return false;
                 if (f.session && f.session !== 'all' && t.session !== f.session) return false;
                 if (f.dir && f.dir !== 'all' && t.direction !== f.dir) return false;
                 if (f.grade && f.grade !== 'all' && (t.tradeGrade || '') !== f.grade) return false;
@@ -155,7 +160,7 @@
                 bar.insertAdjacentHTML('beforeend', `
                     <select class="filter-select" id="filterAsset"><option value="all">All Assets</option></select>
                     <select class="filter-select" id="filterStrategy"><option value="all">All Strategies</option></select>
-                    <select class="filter-select" id="filterResult"><option value="all">Win & Loss</option><option value="win">Wins only</option><option value="loss">Losses only</option></select>
+                    <select class="filter-select" id="filterResult"><option value="all">Win & Loss</option><option value="win">Wins only</option><option value="loss">Losses only</option><option value="be">Breakeven</option></select>
                     <select class="filter-select" id="filterGrade"><option value="all">All Grades</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="F">F</option></select>
                     <select class="filter-select" id="filterSession"><option value="all">All Sessions</option><option value="London">London</option><option value="New York">New York</option><option value="Asian">Asian</option></select>
                     <select class="filter-select" id="filterDirection"><option value="all">Long & Short</option><option value="long">Long</option><option value="short">Short</option></select>
@@ -206,11 +211,18 @@
             let t = null;
             if (id) t = (await db.getAllTrades()).find(x => String(x.id) === String(id)) || null;
             const em = ['Confident', 'Calm', 'Patient', 'Disciplined', 'FOMO', 'Fear', 'Greedy', 'Anxious'];
+            const tfs = ['1m', '5m', '15m', '1H', '4H', '1D', '1W'];
+            const chkItems = (window.tvTradesLogic && Array.isArray(window.tvTradesLogic.SETUP_CHECKLIST_ITEMS))
+                ? window.tvTradesLogic.SETUP_CHECKLIST_ITEMS
+                : ['With HTF trend', 'At key level', 'Clear SL & TP', 'News checked'];
+            const parsedChk = (window.tvTradesLogic && typeof window.tvTradesLogic.parseChecklist === 'function')
+                ? window.tvTradesLogic.parseChecklist(t && t.checklist)
+                : [];
             const opt = (arr, cur) => `<option value=""></option>` + arr.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
             const v = k => t && t[k] != null ? esc(t[k]) : '';
             const mistakesStr = t ? (Array.isArray(t.mistakes) ? t.mistakes.join(', ') : String(t.mistakes || '')) : '';
             const dirLow = t ? String(t.direction || '').toLowerCase() : 'long';
-            const hasMore = !!(t && (mistakesStr.trim() || t.ruleBroken || t.confidence != null || t.checklist != null));
+            const hasMore = !!(t && (mistakesStr.trim() || t.ruleBroken || t.confidence != null || parsedChk.length > 0));
             const todayKey = typeof getLocalDateKey === 'function' ? getLocalDateKey(new Date()) : new Date().toISOString().split('T')[0];
 
             ov.innerHTML = `<div class="modal modal-compact"><div class="modal-header"><h2>${t ? 'Edit' : 'Add'} Trade</h2><button type="button" class="modal-close" onclick="app.closeModal()">✕</button></div>
@@ -226,15 +238,21 @@
                 <div class="form-group"><label>Entry Price</label><input class="form-control" type="number" step="any" name="entryPrice" value="${v('entryPrice')}" placeholder="0.00"></div>
                 <div class="form-group"><label>Stop Loss</label><input class="form-control" type="number" step="any" name="stopLoss" value="${v('stopLoss')}" placeholder="0.00"></div>
                 <div class="form-group"><label>Take Profit</label><input class="form-control" type="number" step="any" name="takeProfit" value="${v('takeProfit')}" placeholder="0.00"></div>
+              </div>
+              <div class="tf-grid-4">
                 <div class="form-group"><label>Exit Price</label><input class="form-control" type="number" step="any" name="exitPrice" value="${v('exitPrice')}" placeholder="0.00"></div>
                 <div class="form-group"><label>Position Size</label><input class="form-control" type="number" step="any" name="positionSize" value="${v('positionSize')}" placeholder="1.0"></div>
+                <div class="form-group"><label>Fees ($)</label><input class="form-control" type="number" step="any" min="0" name="fees" value="${v('fees')}" placeholder="0.00"></div>
                 <div class="form-group"><label>Actual P&L ($) *</label><input class="form-control" type="number" step="any" name="profitLoss" required value="${v('profitLoss')}" placeholder="Auto or manual"></div>
               </div>
               <div class="tf-calc" id="tfCalc">Risk: — · Reward: — · R:R: — · Risk: —</div>
-              <div class="tf-grid-3">
+              <div class="tf-grid-4">
+                <div class="form-group"><label>Timeframe</label><select class="form-control" name="timeframe">${opt(tfs, t && t.timeframe)}</select></div>
                 <div class="form-group"><label>R Multiple</label><input class="form-control" type="number" step="any" name="rMultiple" value="${v('rMultiple')}" placeholder="Auto or manual"></div>
                 <div class="form-group"><label>Strategy</label><input class="form-control" name="strategy" list="tvStratList" value="${v('strategy')}" placeholder="Breakout, Pullback…"><datalist id="tvStratList"></datalist></div>
                 <div class="form-group"><label>Emotion</label><select class="form-control" name="emotionBefore">${opt(em, t && t.emotionBefore)}</select></div>
+              </div>
+              <div class="tf-grid-3">
                 <div class="form-group"><label>Discipline (1-10)</label><input class="form-control" type="number" min="1" max="10" name="discipline" value="${v('discipline')}" placeholder="8"></div>
                 <div class="form-group"><label>Tags</label><input class="form-control" name="tags" value="${v('tags')}" placeholder="A+, London, Setup1"></div>
                 <div class="form-group"><label>Screenshots</label><input class="form-control" type="file" accept="image/*" multiple id="tfShots" style="padding:.36rem .5rem;font-size:.76rem;"></div>
@@ -242,12 +260,15 @@
               <div id="tfShotPrev" class="tf-shot-grid"></div>
               <div class="form-group" style="margin-top:.35rem;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem;"><label style="margin-bottom:0;">Notes</label><button type="button" class="btn btn-text" id="tfTemplate" style="min-height:auto;padding:.15rem .45rem;font-size:.74rem;">📝 Use 6-question template</button></div><textarea class="form-control" name="notes" rows="2" placeholder="Why did you take this trade? Key lesson…">${v('notes')}</textarea></div>
               <details class="tf-more"${hasMore ? ' open' : ''}>
-                <summary>Mistakes &amp; Checklist (optional)</summary>
+                <summary>Setup Checklist &amp; Mistakes (optional)</summary>
                 <div class="tf-more-body">
+                  <div class="tf-checklist" aria-label="Pre-trade setup checklist">
+                    ${chkItems.map(item => `<label class="tf-chk-label"><input type="checkbox" class="tf-chk" value="${esc(item)}" ${parsedChk.includes(item) ? 'checked' : ''}> <span>${esc(item)}</span></label>`).join('')}
+                  </div>
                   <div class="form-group"><label>Confidence (1-10)</label><input class="form-control" type="number" min="1" max="10" name="confidence" value="${v('confidence')}" placeholder="8"></div>
                   <div class="tf-mistakes">
                     ${['FOMO', 'Revenge', 'Overtrading', 'Fear', 'Greed', 'Impatience'].map(m => `<label class="tf-mk"><input type="checkbox" value="${m}" ${t && (t.mistakes || '').includes(m) ? 'checked' : ''}> ${m}</label>`).join('')}
-                    <label class="tf-mk"><input type="checkbox" name="ruleBroken" ${t && t.ruleBroken ? 'checked' : ''}> ⚠️ Broke my rules</label>
+                    <label class="tf-mk"><input type="checkbox" name="ruleBroken" ${t && t.ruleBroken ? 'checked' : ''}> Broke my rules</label>
                   </div>
                 </div>
               </details>
@@ -276,7 +297,7 @@
 
             const calc = async () => {
                 const g = n => { const val = parseFloat(form.querySelector(`[name="${n}"]`)?.value); return isNaN(val) ? null : val; };
-                const entry = g('entryPrice'), stop = g('stopLoss'), tp = g('takeProfit'), exit = g('exitPrice'), size = g('positionSize'), pl = g('profitLoss');
+                const entry = g('entryPrice'), stop = g('stopLoss'), tp = g('takeProfit'), exit = g('exitPrice'), size = g('positionSize'), fees = g('fees'), pl = g('profitLoss');
                 const dir = (form.querySelector('[name="direction"]') || {}).value || 'long';
                 let bal = typeof window.tvGetStartingBalance === 'function' ? window.tvGetStartingBalance() : (parseFloat(localStorage.getItem('tv_starting_balance')) || 0);
                 const accId = localStorage.getItem('tv_active_account_id');
@@ -287,10 +308,11 @@
                     } catch (e) {}
                 }
 
+                const cleanFees = (fees != null && fees > 0) ? +fees.toFixed(2) : 0;
                 const metrics = (window.tvTradesLogic && typeof window.tvTradesLogic.computeTradeMetrics === 'function')
                     ? window.tvTradesLogic.computeTradeMetrics({
                         entryPrice: entry, stopLoss: stop, takeProfit: tp, exitPrice: exit,
-                        positionSize: size, direction: dir, profitLoss: pl, startingBalance: bal,
+                        positionSize: size, fees: cleanFees, direction: dir, profitLoss: pl, startingBalance: bal,
                         manualPL: plIn.dataset.manual === '1', manualR: rIn.dataset.manual === '1'
                     })
                     : {
@@ -298,13 +320,14 @@
                         reward: (entry != null && tp != null && size != null && size > 0) ? +(Math.abs(tp - entry) * size).toFixed(2) : null,
                         rrRatio: null,
                         riskPct: null,
-                        autoPL: (!plIn.dataset.manual && entry != null && exit != null && size != null && size > 0) ? +((exit - entry) * size * (dir === 'short' ? -1 : 1)).toFixed(2) : null,
+                        fees: cleanFees,
+                        autoPL: (!plIn.dataset.manual && entry != null && exit != null && size != null && size > 0) ? +(((exit - entry) * size * (dir === 'short' ? -1 : 1)) - cleanFees).toFixed(2) : null,
                         autoRMultiple: null
                     };
                 if (!metrics.rrRatio && metrics.risk && metrics.reward) metrics.rrRatio = +(metrics.reward / metrics.risk).toFixed(2);
                 if (!metrics.riskPct && metrics.risk && bal > 0) metrics.riskPct = +(metrics.risk / bal * 100).toFixed(2);
                 const effPL = plIn.dataset.manual === '1' ? pl : (metrics.autoPL != null ? metrics.autoPL : pl);
-                if (!metrics.autoRMultiple && rIn.dataset.manual !== '1' && effPL != null && metrics.risk > 0) {
+                if (metrics.autoRMultiple == null && rIn.dataset.manual !== '1' && effPL != null && metrics.risk > 0) {
                     metrics.autoRMultiple = +(effPL / metrics.risk).toFixed(2);
                 }
 
@@ -316,13 +339,14 @@
                 }
 
                 const el = document.getElementById('tfCalc');
-                if (el) el.innerHTML = `Risk: <strong>${metrics.risk != null ? formatCurrency(metrics.risk) : '—'}</strong> · Reward: <strong>${metrics.reward != null ? formatCurrency(metrics.reward) : '—'}</strong> · R:R: <strong>${metrics.rrRatio != null ? metrics.rrRatio.toFixed(2) : '—'}</strong> · Risk: <strong>${metrics.riskPct != null ? metrics.riskPct.toFixed(2) + '%' : '—'}</strong>`;
+                const feeNote = (metrics.fees && metrics.fees > 0) ? ` · Fees: <strong>${formatCurrency(metrics.fees)}</strong>` : '';
+                if (el) el.innerHTML = `Risk: <strong>${metrics.risk != null ? formatCurrency(metrics.risk) : '—'}</strong> · Reward: <strong>${metrics.reward != null ? formatCurrency(metrics.reward) : '—'}</strong> · R:R: <strong>${metrics.rrRatio != null ? metrics.rrRatio.toFixed(2) : '—'}</strong> · Risk: <strong>${metrics.riskPct != null ? metrics.riskPct.toFixed(2) + '%' : '—'}</strong>${feeNote}`;
                 form.dataset.risk = metrics.risk ?? '';
                 form.dataset.reward = metrics.reward ?? '';
                 form.dataset.riskPct = metrics.riskPct ?? '';
             };
 
-            ['entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'positionSize', 'direction'].forEach(n => {
+            ['entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'positionSize', 'fees', 'direction'].forEach(n => {
                 const el = form.querySelector(`[name="${n}"]`);
                 if (el) {
                     el.oninput = calc;
@@ -419,9 +443,10 @@
             const d = Object.fromEntries(fd.entries());
             d.symbol = (d.symbol || '').trim().toUpperCase();
             d.tags = (d.tags || '').split(',').map(s => s.trim()).filter(Boolean).join(', ');
-            ['entryPrice', 'exitPrice', 'stopLoss', 'takeProfit', 'positionSize', 'profitLoss', 'rMultiple', 'confidence', 'discipline'].forEach(k => {
+            ['entryPrice', 'exitPrice', 'stopLoss', 'takeProfit', 'positionSize', 'fees', 'profitLoss', 'rMultiple', 'confidence', 'discipline'].forEach(k => {
                 if (d[k] !== '' && d[k] != null) d[k] = parseFloat(d[k]); else delete d[k];
             });
+            d.checklist = [...form.querySelectorAll('.tf-chk:checked')].map(i => i.value).join(', ');
             d.mistakes = [...form.querySelectorAll('.tf-mk input:checked:not([name="ruleBroken"])')].map(i => i.value).join(', ');
             d.ruleBroken = !!form.querySelector('[name="ruleBroken"]')?.checked;
             d.riskAmount = parseFloat(form.dataset.risk) || null;
@@ -468,15 +493,21 @@
             const t = (await db.getAllTrades()).find(x => String(x.id) === String(id));
             if (!t) return;
             const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
+            const chkList = (window.tvTradesLogic && typeof window.tvTradesLogic.parseChecklist === 'function')
+                ? window.tvTradesLogic.parseChecklist(t.checklist)
+                : (typeof t.checklist === 'string' && t.checklist.trim() ? t.checklist.split(',').map(s => s.trim()).filter(Boolean) : []);
+            const chkTotal = (window.tvTradesLogic && Array.isArray(window.tvTradesLogic.SETUP_CHECKLIST_ITEMS))
+                ? window.tvTradesLogic.SETUP_CHECKLIST_ITEMS.length : 4;
+            const feeDisplay = (t.fees != null && t.fees !== '' && !isNaN(Number(t.fees))) ? formatCurrency(Number(t.fees)) : null;
             const row = (k, val, raw = false) => `<div><strong>${k}:</strong> ${raw ? val : (val != null && val !== '' ? esc(val) : '—')}</div>`;
             const optRow = (k, val) => (val != null && val !== '') ? row(k, val) : '';
             ov.innerHTML = `<div class="modal"><div class="modal-header"><h2>${esc(t.symbol)} · ${esc(t.direction)}</h2><button type="button" class="modal-close" onclick="app.closeModal()">✕</button></div>
             <div class="modal-body"><div class="trade-detail">
               <div class="trade-detail-section"><h4>Trade</h4><div class="trade-detail-grid">
-                ${row('Date', formatDate(t.entryDate))}${row('Session', t.session)}${optRow('Timeframe', t.timeframe)}${row('Entry', t.entryPrice)}${row('Stop', t.stopLoss)}${row('Target', t.takeProfit)}${row('Exit', t.exitPrice)}${row('Size', t.positionSize)}${optRow('Leverage', t.leverage)}${optRow('Fees', t.fees)}${optRow('Swap', t.swap)}${row('P&L', `<span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span>`, true)}${row('R', t.rMultiple)}
+                ${row('Date', formatDate(t.entryDate))}${row('Session', t.session)}${optRow('Timeframe', t.timeframe)}${row('Entry', t.entryPrice)}${row('Stop', t.stopLoss)}${row('Target', t.takeProfit)}${row('Exit', t.exitPrice)}${row('Size', t.positionSize)}${optRow('Leverage', t.leverage)}${optRow('Fees', feeDisplay)}${optRow('Swap', t.swap)}${row('P&L', `<span class="${t.profitLoss >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(t.profitLoss)}</span>`, true)}${row('R', t.rMultiple)}
               </div></div>
               <div class="trade-detail-section"><h4>Strategy & Mind</h4><div class="trade-detail-grid">
-                ${row('Strategy', t.strategy)}${optRow('Setup', t.setupType)}${optRow('Condition', t.marketCondition)}${row('Emotion', t.emotionBefore)}${row('Confidence', t.confidence)}${row('Discipline', t.discipline)}${row('Mistakes', t.mistakes || 'None')}${row('Rules broken', t.ruleBroken ? '⚠️ YES' : '✅ No')}${row('Grade', t.tradeGrade || '—')}${row('Tags', t.tags || '—')}
+                ${row('Strategy', t.strategy)}${optRow('Setup', t.setupType)}${optRow('Condition', t.marketCondition)}${row('Emotion', t.emotionBefore)}${row('Confidence', t.confidence)}${row('Discipline', t.discipline)}${chkList.length ? row('Checklist', `${chkList.length}/${chkTotal} · ${chkList.join(', ')}`) : ''}${row('Mistakes', t.mistakes || 'None')}${row('Rules broken', t.ruleBroken ? 'YES' : 'No')}${row('Grade', t.tradeGrade || '—')}${row('Tags', t.tags || '—')}
               </div></div>
               ${t.notes ? `<div class="trade-detail-section"><h4>Journal</h4><p style="white-space:pre-wrap;font-size:.85rem;color:var(--text-secondary);">${esc(t.notes)}</p></div>` : ''}
               ${t.screenshots && t.screenshots.length ? `<div class="trade-detail-section"><h4>Screenshots</h4><div style="display:flex;gap:.6rem;flex-wrap:wrap;">${t.screenshots.map(u => `<img src="${esc(u)}" class="trade-screenshot" style="width:110px;height:80px;object-fit:cover;border-radius:10px;cursor:zoom-in;">`).join('')}</div></div>` : ''}
@@ -499,7 +530,7 @@
 
         async exportCSV() {
             const list = await this.all();
-            const cols = ['entryDate', 'symbol', 'direction', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit', 'positionSize', 'profitLoss', 'rMultiple', 'tradeGrade', 'strategy', 'session', 'emotionBefore', 'discipline', 'tags'];
+            const cols = ['entryDate', 'symbol', 'direction', 'timeframe', 'entryPrice', 'exitPrice', 'stopLoss', 'takeProfit', 'positionSize', 'fees', 'profitLoss', 'rMultiple', 'tradeGrade', 'strategy', 'session', 'emotionBefore', 'discipline', 'checklist', 'tags'];
             const csv = [cols.join(',')].concat(list.map(t => cols.map(c => `"${(t[c] ?? '').toString().replace(/"/g, '""')}"`).join(','))).join('\n');
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
             const a = document.createElement('a');
@@ -567,14 +598,20 @@
                         };
                         const sl = numOrUndef(['stoploss', 'sl']);
                         const tp = numOrUndef(['takeprofit', 'tp']);
+                        const fees = numOrUndef(['fees', 'commission', 'commissions', 'fee']);
                         const rMult = numOrUndef(['rmultiple', 'r']);
                         const disc = numOrUndef(['discipline']);
+                        const tf = pick(o, ['timeframe', 'tf']);
+                        const chk = pick(o, ['checklist', 'setupchecklist']);
                         const grade = pick(o, ['tradegrade', 'grade']);
                         const emotion = pick(o, ['emotionbefore', 'emotion']);
                         if (sl !== undefined) trade.stopLoss = sl;
                         if (tp !== undefined) trade.takeProfit = tp;
+                        if (fees !== undefined) trade.fees = fees;
                         if (rMult !== undefined) trade.rMultiple = rMult;
                         if (disc !== undefined) trade.discipline = disc;
+                        if (tf) trade.timeframe = tf;
+                        if (chk) trade.checklist = chk;
                         if (grade) trade.tradeGrade = grade;
                         if (emotion) trade.emotionBefore = emotion;
                         await db.addTrade(trade);

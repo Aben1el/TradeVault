@@ -8,7 +8,7 @@
     "start": "node server.js",
     "build": "node -e \"console.log('Static site build ok')\"",
     "lint": "node -e \"const fs=require('fs'),cp=require('child_process');const files=['server.js','sw.js',...fs.readdirSync('js').filter(f=>f.endsWith('.js')).map(f=>'js/'+f)];for(const f of files){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('Syntax check passed for '+files.length+' files');\"",
-    "test": "node --test js/session-scope.test.ts js/trades-logic.test.ts"
+    "test": "node --test js/session-scope.test.ts js/trades-logic.test.ts js/news-logic.test.ts"
   },
   "dependencies": {
     "express": "^4.21.2"

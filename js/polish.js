@@ -16,11 +16,17 @@
             animation: none !important;
             will-change: transform, opacity;
         }
+        .chart-container.tv-scroll-pending {
+            transform: translate3d(var(--tv-scroll-dx, 0px), 32px, 0) !important;
+        }
         .tv-scroll-in {
             opacity: 1 !important;
             transform: translate3d(0, 0, 0) scale(1) !important;
             transition: opacity 0.36s ease-out, transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) !important;
             transition-delay: var(--tv-scroll-delay, 0ms) !important;
+        }
+        .chart-container.tv-scroll-in {
+            transform: translate3d(0, 0, 0) !important;
         }
         @media (prefers-reduced-motion: reduce) {
             .tv-confetti { display: none; }
@@ -119,6 +125,7 @@
         '#mainContent .section.active .week-card',
         '#mainContent .section.active .score-card',
         '#mainContent .section.active .funded-card',
+        '#mainContent .section.active .journal-plan-card',
         '#mainContent .section.active .trade-card',
         '#mainContent .section.active .strategy-card',
         '#mainContent .section.active .calculator-card',
@@ -129,7 +136,9 @@
         '#mainContent .section.active .insights-container',
         '#mainContent .section.active .emotion-stats',
         '#mainContent .section.active .table-container',
-        '#mainContent .section.active .onb-card'
+        '#mainContent .section.active .onb-card',
+        '#mainContent .section.active .news-stat-card',
+        '#mainContent .section.active .news-day-group'
     ].join(',');
 
     let scrollObs = null;
@@ -159,6 +168,12 @@
             el.classList.remove('tv-scroll-in');
             el.style.removeProperty('--tv-scroll-delay');
             el.style.removeProperty('--tv-scroll-dx');
+            if (window.Chart && typeof Chart.getChart === 'function') {
+                el.querySelectorAll('canvas').forEach(cv => {
+                    const ch = Chart.getChart(cv);
+                    if (ch && typeof ch.resize === 'function') ch.resize();
+                });
+            }
         };
         el.addEventListener('transitionend', (e) => {
             if (e.target === el && e.propertyName === 'transform') finish();
