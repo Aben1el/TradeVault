@@ -127,6 +127,6 @@
         }
     }
     function boot() { hook(); tagChips(); injectDemoBtn(); }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 })();

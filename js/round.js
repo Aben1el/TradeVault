@@ -1,9 +1,11 @@
 // ============ TradeVault Round: layout fix + quote + streak ============
 (function () {
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
 
     // ---------- 1. achievements: move to the middle, centered ----------
@@ -78,10 +80,15 @@
     }
 
     function boot() { fixAch(); quoteCard(); streakChip(); }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
     window.addEventListener('tv-scope-changed', () => streakChip());
 
     const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') { quoteCard(); streakChip(); } }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    if (mc) new MutationObserver(() => {
+        if (mc.style.display === 'block') {
+            quoteCard();
+            if (!(typeof dashboard !== 'undefined' && dashboard._isLoading)) streakChip();
+        }
+    }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

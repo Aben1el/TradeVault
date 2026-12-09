@@ -9,7 +9,7 @@
         .ach.unlocked { border-color: rgba(245,158,11,.4); background: linear-gradient(160deg, rgba(245,158,11,.12), rgba(245,158,11,.04)); box-shadow: 0 6px 18px rgba(245,158,11,.12); }
         .ach.unlocked .ico { filter: none; opacity: 1; }
         .ach:hover { transform: translateY(-3px); }
-        .week-card { margin: 0 0 1.5rem; padding: 1.2rem 1.5rem; border-radius: 14px; border: 1px solid rgba(46,189,133,.3); background: linear-gradient(90deg, rgba(46,189,133,.1), rgba(46,189,133,.03)); display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; animation: cardIn .5s ease backwards; }
+        .week-card { margin: 0 0 1.5rem; padding: 1.2rem 1.5rem; border-radius: 14px; border: 1px solid rgba(46,189,133,.3); background: linear-gradient(90deg, rgba(46,189,133,.1), rgba(46,189,133,.03)); display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
         html[data-theme="light"] .week-card { border-color: rgba(4,120,87,.34); background: linear-gradient(90deg, rgba(4,120,87,.10), rgba(4,120,87,.03)); }
         .week-card h4 { font-size: .9rem; margin-right: auto; }
         .week-item { text-align: center; }
@@ -21,9 +21,11 @@
     document.head.appendChild(st);
 
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
     const sum = a => a.reduce((s, t) => s + (t.profitLoss || 0), 0);
     const wr = a => a.length ? Math.round(a.filter(t => t.profitLoss > 0).length / a.length * 100) : 0;
@@ -232,11 +234,13 @@
         weekReview();
         achievements();
     });
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 
     const mc = document.getElementById('mainContent');
     if (mc) {
-        new MutationObserver(() => { if (mc.style.display === 'block') weekReview(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+        new MutationObserver(() => {
+            if (mc.style.display === 'block' && !(typeof dashboard !== 'undefined' && dashboard._isLoading)) weekReview();
+        }).observe(mc, { attributes: true, attributeFilter: ['style'] });
     }
 })();

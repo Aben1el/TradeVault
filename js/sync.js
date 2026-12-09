@@ -11,9 +11,11 @@
     document.head.appendChild(st);
 
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
 
     let pill = null;
@@ -27,9 +29,8 @@
 
     async function autoImport() {
         if (!window.tvClient) return { signedIn: false, count: 0 };
-        const { data: s } = await tvClient.auth.getSession();
-        if (!s || !s.session) return { signedIn: false, count: 0 };
-        const uid = s.session.user.id;
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (!uid) return { signedIn: false, count: 0 };
         if (!localStorage.getItem('tv_active_account_id')) return { signedIn: true, count: 0 };
         const { data } = await tvClient.from('broker_trades').select('*').eq('user_id', uid).eq('imported', false);
         if (!data || !data.length) return { signedIn: true, count: 0 };
@@ -63,6 +64,6 @@
 
     function boot() { tick(); setInterval(tick, 30000); }
     window.addEventListener('tv-scope-changed', () => tick());
-    if (document.readyState === 'complete') setTimeout(boot, 400);
-    else window.addEventListener('load', () => setTimeout(boot, 400));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 })();

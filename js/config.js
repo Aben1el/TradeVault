@@ -48,19 +48,31 @@ function tvEnforceSessionOnlyGuard() {
 }
 
 function tvBootClient() {
-  if (tvClient || !window.supabase || !tvConfigured) return;
+  if (tvClient) {
+    window.__tvClientResolved = true;
+    return tvClient;
+  }
+  if (!window.supabase || !tvConfigured) return null;
   tvEnforceSessionOnlyGuard();
   try {
     tvClient = window.supabase.createClient(TV_SUPABASE_URL, TV_SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
     });
     window.tvClient = tvClient;
+    window.__tvClientResolved = true;
     window.dispatchEvent(new Event('tv-client-ready'));
+    window.dispatchEvent(new Event('tv-client-done'));
+    return tvClient;
   } catch (e) { console.warn('Supabase client error', e); }
+  return null;
 }
 
 (async () => {
-  if (!tvConfigured) return;
+  if (!tvConfigured) {
+    window.__tvClientResolved = true;
+    window.dispatchEvent(new Event('tv-client-done'));
+    return;
+  }
   if (window.supabase && typeof window.supabase.createClient === 'function') {
     tvBootClient();
     return;
@@ -70,14 +82,24 @@ function tvBootClient() {
     'https://esm.sh/@supabase/supabase-js@2',
     'https://cdn.skypack.dev/@supabase/supabase-js@2'
   ];
-  for (const url of sources) {
-    try {
-      const m = await import(url);
-      if (m && m.createClient) { window.supabase = { createClient: m.createClient }; break; }
-    } catch (e) { console.warn('CDN failed:', url); }
+  try {
+    const mod = await Promise.race([
+      Promise.any(sources.map(url => import(url).then(m => {
+        if (m && m.createClient) return m;
+        throw new Error('Missing createClient');
+      }))),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase CDN timeout')), 950))
+    ]);
+    if (mod && mod.createClient && !window.supabase) {
+      window.supabase = { createClient: mod.createClient };
+    }
+  } catch (e) {
+    console.warn('CDN failed or timed out');
   }
   tvBootClient();
+  window.__tvClientResolved = true;
   window.dispatchEvent(new Event('tv-supabase-ready'));
+  window.dispatchEvent(new Event('tv-client-done'));
 })();
 
 window.addEventListener('tv-supabase-ready', tvBootClient);

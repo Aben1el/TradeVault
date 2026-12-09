@@ -50,9 +50,9 @@
                 start = parseFloat(localAcc.starting_balance) || 0;
             } else if (window.tvClient) {
                 try {
-                    const { data: s } = await tvClient.auth.getSession();
-                    if (s && s.session) {
-                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).eq('user_id', s.session.user.id).maybeSingle();
+                    const u = (typeof tvUid === 'function') ? await tvUid() : null;
+                    if (u) {
+                        const { data: a } = await tvClient.from('trading_accounts').select('starting_balance').eq('id', accId).eq('user_id', u).maybeSingle();
                         if (a) start = parseFloat(a.starting_balance) || 0;
                     }
                 } catch (e) {}
@@ -148,10 +148,12 @@
             dashboard.loadDashboard = async function () { const r = await od(); syncBalance(); return r; };
         }
     }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 
     window.addEventListener('tv-scope-changed', () => syncBalance());
     const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') syncBalance(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    if (mc) new MutationObserver(() => {
+        if (mc.style.display === 'block' && !(typeof dashboard !== 'undefined' && dashboard._isLoading)) syncBalance();
+    }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

@@ -8,9 +8,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
-    <link rel="stylesheet" href="css/main.css?v=12">
+    <link rel="stylesheet" href="css/main.css?v=20">
     <link rel="stylesheet" href="css/profile.css?v=9">
-    <link rel="stylesheet" href="css/theme-light.css?v=7">
+    <link rel="stylesheet" href="css/theme-light.css?v=8">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="profile-body">
@@ -160,20 +160,12 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script type="module">
-        if (!window.supabase) {
-            try {
-                const m = await import('https://esm.sh/@supabase/supabase-js@2');
-                window.supabase = { createClient: m.createClient };
-            } catch (e) { console.warn('Supabase CDN load failed', e); }
-        }
-        window.dispatchEvent(new Event('tv-supabase-ready'));
-    </script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=3"></script>
+    <script src="js/config.js?v=4"></script>
     <script src="js/utils.js?v=3"></script>
-    <script src="js/db.js?v=10"></script>
+    <script src="js/db.js?v=16"></script>
     <script src="js/profile-logic.js?v=3"></script>
     <script src="js/profile.js?v=6"></script>
+    <script src="js/scroll-fx.js?v=5"></script>
 </body>
 </html>

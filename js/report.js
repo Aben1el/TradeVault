@@ -150,8 +150,8 @@
     }
 
     function boot() { buildReportBtn(); upgradeToggles(); }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
     const mc = document.getElementById('mainContent');
     if (mc) new MutationObserver(() => { if (mc.style.display === 'block') buildReportBtn(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

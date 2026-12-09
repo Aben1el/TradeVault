@@ -6,29 +6,27 @@
         /* ONE modal visible — forever */
         .modal-overlay { flex-direction: column !important; }
         .modal-overlay > .modal:not(:last-child) { display: none !important; }
-        .tv-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 500;
-            background: linear-gradient(90deg, #E2E8EE, #99A3AE);
-            box-shadow: 0 0 12px rgba(217,224,231,.45); }
         @keyframes tvFade { from { opacity: 0; } to { opacity: 1; } }
         .tv-confetti { position: fixed; top: -14px; z-index: 650; width: 8px; height: 14px; border-radius: 2px;
             pointer-events: none; animation: tvFall linear forwards; }
         @keyframes tvFall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
         .tv-scroll-pending {
             opacity: 0 !important;
-            transform: translate3d(0, 14px, 0) !important;
+            transform: translate3d(var(--tv-scroll-dx, 0px), 44px, 0) scale(0.94) !important;
             animation: none !important;
             will-change: transform, opacity;
         }
         .tv-scroll-in {
             opacity: 1 !important;
-            transform: translate3d(0, 0, 0) !important;
-            transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            transform: translate3d(0, 0, 0) scale(1) !important;
+            transition: opacity 0.36s ease-out, transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) !important;
             transition-delay: var(--tv-scroll-delay, 0ms) !important;
         }
         @media (prefers-reduced-motion: reduce) {
-            .tv-confetti, .tv-progress { display: none; }
+            .tv-confetti { display: none; }
             .tv-scroll-pending, .tv-scroll-in {
                 opacity: 1 !important;
+                filter: none !important;
                 transform: none !important;
                 transition: none !important;
             }
@@ -55,17 +53,7 @@
         if (typeof goals !== 'undefined') guard(goals, 'showGoalModal');
     }
 
-    // ---- 1. scroll progress (landing) ----
-    if (document.getElementById('landing-page')) {
-        const bar = document.createElement('div');
-        bar.className = 'tv-progress';
-        document.body.appendChild(bar);
-        addEventListener('scroll', () => {
-            const h = document.documentElement;
-            const max = h.scrollHeight - h.clientHeight;
-            bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
-        }, { passive: true });
-    }
+    // ---- 1. scroll progress handled site-wide by scroll-fx.js ----
 
     // ---- 2. feature card 3D tilt ----
     document.querySelectorAll('.feature-card').forEach(card => {
@@ -123,6 +111,9 @@
 
     // ---- 5. chill scroll reveal (in-app cards below the fold) ----
     const SCROLL_SEL = [
+        '#mainContent .section.active .today-card',
+        '#mainContent .section.active .stat-card',
+        '#mainContent .section.active .quote-card',
         '#mainContent .section.active .chart-container',
         '#mainContent .section.active .tv-cal',
         '#mainContent .section.active .week-card',
@@ -137,70 +128,130 @@
         '#mainContent .section.active .review-item',
         '#mainContent .section.active .insights-container',
         '#mainContent .section.active .emotion-stats',
-        '#mainContent .section.active .table-container'
+        '#mainContent .section.active .table-container',
+        '#mainContent .section.active .onb-card'
     ].join(',');
 
     let scrollObs = null;
+    function applyGridSlideOffset(el, idx) {
+        const parent = el.parentElement;
+        if (!parent) return;
+        const isTwoCol = parent.classList.contains('analytics-grid')
+            || parent.classList.contains('dash-two-col')
+            || parent.classList.contains('analytics-full-grid');
+        if (isTwoCol && !el.classList.contains('large') && window.innerWidth > 900) {
+            el.style.setProperty('--tv-scroll-dx', (idx % 2 === 0 ? -28 : 28) + 'px');
+        } else {
+            el.style.removeProperty('--tv-scroll-dx');
+        }
+    }
+
     function revealEl(el) {
         if (!el || el.dataset.tvRevealing) return;
         el.dataset.tvRevealing = '1';
         el.dataset.tvScrolled = '1';
         if (scrollObs) scrollObs.unobserve(el);
-        requestAnimationFrame(() => {
-            el.classList.add('tv-scroll-in');
-            el.classList.remove('tv-scroll-pending');
-            const finish = () => {
-                el.classList.remove('tv-scroll-in');
-                el.style.removeProperty('--tv-scroll-delay');
-            };
-            el.addEventListener('transitionend', (e) => {
-                if (e.target === el && e.propertyName === 'transform') finish();
-            }, { once: true });
-            setTimeout(finish, 720);
+        void el.offsetWidth;
+        el.classList.remove('tv-scroll-pending');
+        el.classList.add('tv-scroll-in');
+        const finish = () => {
+            delete el.dataset.tvRevealing;
+            el.classList.remove('tv-scroll-in');
+            el.style.removeProperty('--tv-scroll-delay');
+            el.style.removeProperty('--tv-scroll-dx');
+        };
+        el.addEventListener('transitionend', (e) => {
+            if (e.target === el && e.propertyName === 'transform') finish();
+        }, { once: true });
+        setTimeout(finish, 680);
+    }
+
+    function restageBelowFold(el) {
+        if (!el || el.dataset.tvRevealing || el.classList.contains('tv-scroll-pending')) return;
+        if (!el.dataset.tvScrolled || el.dataset.tvFoldInit === '1') return;
+        if (el.contains(document.activeElement)) return;
+        const colIdx = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+        const modIdx = Math.max(0, colIdx) % 3;
+        if (modIdx > 0) el.style.setProperty('--tv-scroll-delay', `${modIdx * 45}ms`);
+        applyGridSlideOffset(el, Math.max(0, colIdx));
+        delete el.dataset.tvScrolled;
+        el.classList.remove('tv-scroll-in');
+        el.classList.add('tv-scroll-pending');
+        if (scrollObs) scrollObs.observe(el);
+    }
+
+    function checkPendingInView() {
+        const doc = document.documentElement;
+        const vh = window.innerHeight || 900;
+        const scrollY = window.scrollY || doc.scrollTop || 0;
+        const atBottom = scrollY + vh >= doc.scrollHeight - 48;
+        const triggerY = atBottom ? vh : vh * 0.96;
+        const resetY = vh * 1.18;
+        document.querySelectorAll('.tv-scroll-pending').forEach(el => {
+            if (el.offsetParent === null) return;
+            const r = el.getBoundingClientRect();
+            if (r.top <= triggerY) revealEl(el);
         });
+        if (!atBottom) {
+            document.querySelectorAll(SCROLL_SEL).forEach(el => {
+                if (el.offsetParent === null || el.classList.contains('tv-scroll-pending')) return;
+                const r = el.getBoundingClientRect();
+                if ((r.width > 0 || r.height > 0) && r.top > resetY) restageBelowFold(el);
+            });
+        }
     }
 
     if (!reduced && 'IntersectionObserver' in window) {
         scrollObs = new IntersectionObserver((entries) => {
+            const doc = document.documentElement;
+            const vh = window.innerHeight || 900;
+            const scrollY = window.scrollY || doc.scrollTop || 0;
+            const triggerY = (scrollY + vh >= doc.scrollHeight - 48) ? vh : vh * 0.96;
             entries.forEach(entry => {
-                if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight - 12) {
+                if (entry.isIntersecting || entry.boundingClientRect.top <= triggerY) {
                     revealEl(entry.target);
                 }
             });
-        }, { threshold: 0.02, rootMargin: '20px 0px -24px 0px' });
+        }, { threshold: 0.01, rootMargin: '0px 0px -2% 0px' });
 
         let scrollTick = 0;
-        window.addEventListener('scroll', () => {
-            if (scrollTick) return;
-            scrollTick = requestAnimationFrame(() => {
-                scrollTick = 0;
-                document.querySelectorAll('.tv-scroll-pending').forEach(el => {
-                    if (el.offsetParent === null) return;
-                    const r = el.getBoundingClientRect();
-                    if (r.top <= window.innerHeight - 12) revealEl(el);
+        let settleTimer = null;
+        const onViewportMove = () => {
+            if (!scrollTick) {
+                scrollTick = requestAnimationFrame(() => {
+                    scrollTick = 0;
+                    checkPendingInView();
                 });
-            });
-        }, { passive: true });
+            }
+            if (settleTimer) clearTimeout(settleTimer);
+            settleTimer = setTimeout(checkPendingInView, 100);
+        };
+        window.addEventListener('scroll', onViewportMove, { passive: true });
+        window.addEventListener('resize', onViewportMove, { passive: true });
     }
 
     function scanScrollables() {
         if (reduced || !scrollObs) return;
         const mc = document.getElementById('mainContent');
         if (!mc || getComputedStyle(mc).display === 'none') return;
-        const cutoff = window.innerHeight * 0.93;
+        const cutoff = (window.innerHeight || 900) * 0.92;
         document.querySelectorAll(SCROLL_SEL).forEach(el => {
             if (el.dataset.tvScrolled || el.classList.contains('tv-scroll-pending') || el.offsetParent === null) return;
             const r = el.getBoundingClientRect();
             if (r.height === 0 && r.width === 0) return;
             if (r.top <= cutoff) {
                 el.dataset.tvScrolled = '1';
+                el.dataset.tvFoldInit = '1';
                 return;
             }
-            const colIdx = el.parentElement ? [...el.parentElement.children].indexOf(el) % 2 : 0;
-            if (colIdx > 0) el.style.setProperty('--tv-scroll-delay', '65ms');
+            const colIdx = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+            const modIdx = Math.max(0, colIdx) % 3;
+            if (modIdx > 0) el.style.setProperty('--tv-scroll-delay', `${modIdx * 45}ms`);
+            applyGridSlideOffset(el, Math.max(0, colIdx));
             el.classList.add('tv-scroll-pending');
             scrollObs.observe(el);
         });
+        checkPendingInView();
     }
 
     // ---- hook into dashboard renders & section navigation ----

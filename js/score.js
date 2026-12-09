@@ -2,7 +2,7 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        .score-card { margin: 0 0 1.5rem; padding: 1.4rem 1.6rem; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-card); backdrop-filter: blur(14px); display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; animation: cardIn .5s ease backwards; }
+        .score-card { margin: 0 0 1.5rem; padding: 1.4rem 1.6rem; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-card); backdrop-filter: blur(14px); display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
         .score-gauge { position: relative; width: 120px; height: 120px; flex: 0 0 auto; }
         .score-gauge svg { width: 120px; height: 120px; transform: rotate(-90deg); }
         .score-gauge .num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -138,8 +138,10 @@
         }
     }
     window.addEventListener('tv-theme-changed', () => scorecard());
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
     const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') scorecard(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    if (mc) new MutationObserver(() => {
+        if (mc.style.display === 'block' && !(typeof dashboard !== 'undefined' && dashboard._isLoading)) scorecard();
+    }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

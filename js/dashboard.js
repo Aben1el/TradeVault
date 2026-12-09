@@ -291,10 +291,18 @@ class Dashboard {
             const n = Number(v);
             return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(5)));
         };
-        const recent = [...tradeList].sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate)).slice(0, 5);
+        const recent = [...tradeList].sort((a, b) => {
+            const diff = parseDate(b.entryDate) - parseDate(a.entryDate);
+            if (diff !== 0) return diff;
+            const ca = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const cb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            if (cb !== ca) return cb - ca;
+            return String(b.id ?? '').localeCompare(String(a.id ?? ''));
+        }).slice(0, 5);
         el.innerHTML = recent.map(t => {
             const idStr = String(t.id ?? '');
             const dir = String(t.direction || '').toLowerCase();
+            const dirLabel = dir === 'long' ? 'LONG' : dir === 'short' ? 'SHORT' : (t.direction || 'N/A');
             const levels = [
                 ['Entry', fmtLevel(t.entryPrice)],
                 ['Exit', fmtLevel(t.exitPrice)],
@@ -312,7 +320,7 @@ class Dashboard {
             <div class="recent-row" role="button" tabindex="0" aria-expanded="false" data-trade-id="${esc(idStr)}">
                 <div class="recent-main">
                     <div class="recent-left">
-                        <span class="badge ${dir === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
+                        <span class="badge ${dir === 'long' ? 'badge-long' : 'badge-short'}">${esc(dirLabel)}</span>
                         <div class="recent-info">
                             <div class="recent-symbol">${esc(t.symbol || 'Unknown')}</div>
                             <div class="recent-meta">${formatDate(t.entryDate)} · ${esc(t.strategy || 'No strategy')} · ${formatNumber(t.rMultiple, 2)}R</div>
@@ -325,7 +333,7 @@ class Dashboard {
                         </span>
                     </div>
                 </div>
-                <div class="recent-detail">
+                <div class="recent-detail" hidden>
                     ${levels.length ? `<div class="recent-detail-grid">${levels.map(([k, v]) => `
                         <div class="recent-detail-item">
                             <span class="recent-detail-label">${k}</span>
@@ -349,10 +357,14 @@ class Dashboard {
                     if (r !== row) {
                         r.classList.remove('is-open');
                         r.setAttribute('aria-expanded', 'false');
+                        const det = r.querySelector('.recent-detail');
+                        if (det) det.hidden = true;
                     }
                 });
                 row.classList.toggle('is-open', willOpen);
                 row.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                const detail = row.querySelector('.recent-detail');
+                if (detail) detail.hidden = !willOpen;
             };
             el.addEventListener('click', (e) => {
                 const fullBtn = e.target.closest('.recent-full-btn');

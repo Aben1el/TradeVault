@@ -1,5 +1,5 @@
 /* TradeVault service worker — network-first, always fresh, offline-safe */
-const CACHE = 'tv-cache-v18';
+const CACHE = 'tv-cache-v28';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -16,7 +16,10 @@ self.addEventListener('fetch', (e) => {
     if (e.request.method !== 'GET' || url.origin !== location.origin) return;
     e.respondWith((async () => {
         try {
-            const fresh = await fetch(e.request);          // always try network first
+            const req = e.request.mode === 'navigate'
+                ? e.request
+                : new Request(e.request, { cache: 'no-cache' });
+            const fresh = await fetch(req);          // always revalidate on network first
             if (fresh && fresh.status === 200 && fresh.type === 'basic') {
                 const cache = await caches.open(CACHE);
                 cache.put(e.request, fresh.clone());

@@ -1,8 +1,10 @@
 // ============ TradeVault Accounts (Live / Funded / Demo) ============
 (function () {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=4';
-    document.head.appendChild(link);
+    if (!document.querySelector('link[href*="css/accounts.css"]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=5';
+        document.head.appendChild(link);
+    }
 
     const EMO = { live: '🟢', funded: '🟡', demo: '🔵' };
     const LBL = { live: 'Live Account', funded: 'Funded Account', demo: 'Demo Account' };
@@ -15,6 +17,7 @@
     }
 
     async function uid() {
+        if (typeof tvUid === 'function') return tvUid();
         if (!window.tvClient) return null;
         try {
             const { data } = await tvClient.auth.getSession();
@@ -442,12 +445,12 @@
         await renderSwitcher();
         if (!window.tvClient) return;
         try {
-            const { data } = await tvClient.auth.getSession();
-            if (!data || !data.session) return;
+            const u = await uid();
+            if (!u) return;
             const mc = document.getElementById('mainContent');
             const appVisible = mc && mc.style.display === 'block';
             if (!appVisible) return;
-            const accs = await getAccounts();
+            const accs = Array.isArray(window.tvAccountsList) ? window.tvAccountsList : await getAccounts();
             if (accs.length === 0 && !document.getElementById('accModalOverlay')) openModal();
         } catch (e) {}
     }
@@ -471,13 +474,13 @@
         window.tvAccountsList = [];
         renderSwitcher();
     });
-    window.addEventListener('tv-client-ready', () => setTimeout(ensureAccounts, 300));
+    window.addEventListener('tv-client-ready', () => ensureAccounts());
     window.addEventListener('tv-navbar-ready', () => renderSwitcher());
     const mc = document.getElementById('mainContent');
     if (mc) {
         const mo = new MutationObserver(() => { if (mc.style.display === 'block') ensureAccounts(); });
         mo.observe(mc, { attributes: true, attributeFilter: ['style'] });
     }
-    if (document.readyState !== 'loading') setTimeout(ensureAccounts, 300);
-    else document.addEventListener('DOMContentLoaded', () => setTimeout(ensureAccounts, 300));
+    if (document.readyState !== 'loading') ensureAccounts();
+    else document.addEventListener('DOMContentLoaded', ensureAccounts);
 })();

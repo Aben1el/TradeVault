@@ -170,6 +170,7 @@
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: { duration: 180, easing: 'easeOutCubic' },
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { ticks: { color: light ? '#1E293B' : '#8a8a93', callback: v => '$' + Math.abs(v) }, grid: { color: light ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.05)' } },
@@ -194,6 +195,6 @@
             }
         }
     }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 })();

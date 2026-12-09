@@ -1,8 +1,10 @@
 // ============ TradeVault P&L Calendar (heatmap) ============
 (function () {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=8';
-    document.head.appendChild(css);
+    if (!document.querySelector('link[href*="css/calendar.css"]')) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=9';
+        document.head.appendChild(css);
+    }
 
     let view = new Date(); view.setDate(1);
     let renderSeq = 0;
@@ -301,8 +303,10 @@
     }
     function boot() { hook(); render(); }
 
-    if (document.readyState === 'complete') boot();
-    else window.addEventListener('load', boot);
-    window.addEventListener('tv-client-ready', () => setTimeout(boot, 600));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
+    window.addEventListener('tv-client-ready', () => {
+        if (!(typeof dashboard !== 'undefined' && dashboard._isLoading)) boot();
+    });
     window.addEventListener('tv-theme-changed', () => render());
 })();

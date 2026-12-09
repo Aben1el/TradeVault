@@ -101,11 +101,83 @@
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
+    const LIGHT_TRADE_COLUMNS = [
+        'id', 'user_id', 'account_id', 'symbol', 'market', 'direction',
+        'entry_date', 'entry_price', 'exit_price', 'stop_loss', 'take_profit',
+        'position_size', 'leverage', 'fees', 'swap', 'profit_loss', 'r_multiple',
+        'strategy', 'setup_type', 'timeframe', 'session', 'market_condition',
+        'emotion_before', 'discipline', 'confidence', 'mistakes', 'rule_broken',
+        'trade_grade', 'trade_score', 'risk_amount', 'risk_pct', 'potential_profit',
+        'notes', 'tags', 'checklist', 'created_at'
+    ];
+
+    function stripUnsupportedSelectColumn(columns, colName) {
+        const list = Array.isArray(columns) ? columns.slice() : [];
+        if (!colName) return list;
+        return list.filter(c => c !== colName);
+    }
+
+    function createQueryCache(ttlMs = 4000) {
+        let entries = Object.create(null);
+        let inFlight = Object.create(null);
+        let generation = 0;
+
+        async function getOrFetch(key, fetcher, nowFn) {
+            const now = typeof nowFn === 'function' ? nowFn() : Date.now();
+            const cached = entries[key];
+            if (cached && (now - cached.ts) < ttlMs) {
+                return Array.isArray(cached.value) ? cached.value.slice() : cached.value;
+            }
+            if (inFlight[key]) {
+                const shared = await inFlight[key];
+                return Array.isArray(shared) ? shared.slice() : shared;
+            }
+            const reqGen = generation;
+            const promise = new Promise((resolve, reject) => {
+                try {
+                    Promise.resolve(fetcher()).then(resolve, reject);
+                } catch (err) {
+                    reject(err);
+                }
+            }).then((val) => {
+                if (reqGen === generation) {
+                    const ts = typeof nowFn === 'function' ? nowFn() : Date.now();
+                    entries[key] = { value: val, ts };
+                }
+                if (inFlight[key] === promise) delete inFlight[key];
+                return val;
+            }).catch((err) => {
+                if (inFlight[key] === promise) delete inFlight[key];
+                throw err;
+            });
+            inFlight[key] = promise;
+            const result = await promise;
+            return Array.isArray(result) ? result.slice() : result;
+        }
+
+        function invalidate(key) {
+            if (key !== undefined) {
+                delete entries[key];
+                delete inFlight[key];
+                generation++;
+            } else {
+                entries = Object.create(null);
+                inFlight = Object.create(null);
+                generation++;
+            }
+        }
+
+        return { getOrFetch, invalidate, getGeneration: () => generation };
+    }
+
     const api = {
         BAD_EMOTIONS,
+        LIGHT_TRADE_COLUMNS,
         computeTradeMetrics,
         computeTradeGrade,
         extractUnsupportedColumn,
+        stripUnsupportedSelectColumn,
+        createQueryCache,
         parseLocalDate,
         getLocalDateKey
     };

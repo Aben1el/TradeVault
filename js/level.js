@@ -1,9 +1,11 @@
 // ============ TradeVault Level Up ============
 (function () {
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
     const sum = a => a.reduce((s, t) => s + (t.profitLoss || 0), 0);
 
@@ -145,6 +147,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: { duration: 180, easing: 'easeOutCubic' },
                 plugins: {
                     legend: { display: false },
                     tooltip: { callbacks: { label: c => ' ' + formatCurrency(c.parsed.y) } }
@@ -164,21 +167,18 @@
 
     // ================= 2. SHARE PROFILE CARD =================
     async function loadProfileCardTrades() {
-        if (window.tvClient) {
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (uid && window.tvClient) {
             try {
-                const res = await tvClient.auth.getSession();
-                const sess = res && res.data ? res.data.session : null;
-                if (sess && sess.user) {
-                    const { data } = await tvClient.from('trades')
-                        .select('*')
-                        .eq('user_id', sess.user.id)
-                        .order('entry_date', { ascending: true });
-                    if (Array.isArray(data)) {
-                        return data.map(r => Object.assign({}, r, {
-                            profitLoss: Number(r.profit_loss != null ? r.profit_loss : (r.profitLoss || 0)),
-                            entryDate: r.entry_date || r.entryDate || r.created_at
-                        }));
-                    }
+                const { data } = await tvClient.from('trades')
+                    .select('*')
+                    .eq('user_id', uid)
+                    .order('entry_date', { ascending: true });
+                if (Array.isArray(data)) {
+                    return data.map(r => Object.assign({}, r, {
+                        profitLoss: Number(r.profit_loss != null ? r.profit_loss : (r.profitLoss || 0)),
+                        entryDate: r.entry_date || r.entryDate || r.created_at
+                    }));
                 }
             } catch (e) {}
         }
@@ -453,6 +453,6 @@
         if (eq) eq.remove();
         analyticsEquity();
     });
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 })();

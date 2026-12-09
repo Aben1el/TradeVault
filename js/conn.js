@@ -1,9 +1,11 @@
 // ============ TradeVault Connections (pro panel) ============
 (function () {
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
 
     function eaFile(token) {
@@ -52,12 +54,12 @@ void Sync() {
     }
 
     async function getKey() {
-        const { data: s } = await tvClient.auth.getSession();
-        if (!s.session) return null;
-        const sel = await tvClient.from('sync_keys').select('*').eq('user_id', s.session.user.id).maybeSingle();
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (!uid) return null;
+        const sel = await tvClient.from('sync_keys').select('*').eq('user_id', uid).maybeSingle();
         if (sel.error) return { __err: sel.error.message };
         if (sel.data) return sel.data;
-        const ins = await tvClient.from('sync_keys').insert({ user_id: s.session.user.id }).select().single();
+        const ins = await tvClient.from('sync_keys').insert({ user_id: uid }).select().single();
         if (ins.error) return { __err: ins.error.message };
         return ins.data;
     }
@@ -68,11 +70,7 @@ void Sync() {
         if (!grid || !window.tvClient) return;
         const old = document.getElementById('connCard');
         if (old) old.remove();
-        let uid = null;
-        try {
-            const { data: sess } = await tvClient.auth.getSession();
-            uid = (sess && sess.session && sess.session.user) ? sess.session.user.id : null;
-        } catch (e) { uid = null; }
+        const uid = (typeof tvUid === 'function') ? await tvUid() : null;
         if (!uid) return;
 
         document.querySelectorAll('.broker-status').forEach(el => {
@@ -180,6 +178,6 @@ void Sync() {
     }
 
     window.addEventListener('tv-scope-changed', () => build());
-    if (document.readyState === 'complete') setTimeout(build, 400);
-    else window.addEventListener('load', () => setTimeout(build, 400));
+    if (document.readyState !== 'loading') build();
+    else window.addEventListener('DOMContentLoaded', build);
 })();

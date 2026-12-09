@@ -3,13 +3,15 @@
     async function activeAccount() {
         const id = localStorage.getItem('tv_active_account_id');
         if (!id) return null;
+        const cached = (window.tvAccountsList || []).find(a => String(a.id) === String(id));
+        if (cached) return cached;
         if (window.tvClient) {
             try {
-                const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).single();
+                const { data } = await tvClient.from('trading_accounts').select('*').eq('id', id).maybeSingle();
                 if (data) return data;
             } catch (e) {}
         }
-        return (window.tvAccountsList || []).find(a => String(a.id) === String(id)) || null;
+        return null;
     }
 
     let fundedSeq = 0;
@@ -129,8 +131,10 @@
         renderFunded();
     }
 
-    if (document.readyState === 'complete') boot();
-    else window.addEventListener('load', boot);
-    window.addEventListener('tv-client-ready', () => setTimeout(boot, 600));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
+    window.addEventListener('tv-client-ready', () => {
+        if (!(typeof dashboard !== 'undefined' && dashboard._isLoading)) boot();
+    });
     window.addEventListener('tv-theme-changed', () => renderFunded());
 })();

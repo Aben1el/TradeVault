@@ -8,7 +8,13 @@
         .plan-view { margin-top: .6rem; padding: .7rem .9rem; border-radius: 12px; background: rgba(46,189,133,.07); border: 1px solid rgba(46,189,133,.3); font-size: .75rem; color: var(--text-secondary); white-space: pre-wrap; display: none; }
     `;
     document.head.appendChild(st);
-    const wait = () => new Promise(r => { if (window.tvClient) return r(); window.addEventListener('tv-client-ready', () => r(), { once: true }); setTimeout(() => r(), 2500); });
+    const wait = () => new Promise(r => {
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
+    });
 
     /* ---- All Accounts overview in switcher ---- */
     async function refreshAccSummary(menu) {
@@ -223,6 +229,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: { duration: 180, easing: 'easeOutCubic' },
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: pal.text } },
@@ -350,8 +357,8 @@
             }
         }
     }
-    if (document.readyState === 'complete') setTimeout(boot, 400);
-    else window.addEventListener('load', () => setTimeout(boot, 400));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
     const mc = document.getElementById('mainContent');
     if (mc) new MutationObserver(() => { if (mc.style.display === 'block') { planButton(); reviewFilters(); deleteAccountBtn(); } }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

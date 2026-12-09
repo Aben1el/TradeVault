@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import tradesLogic from './trades-logic.js';
 
-const { computeTradeMetrics, computeTradeGrade, extractUnsupportedColumn, parseLocalDate, getLocalDateKey } = tradesLogic;
+const {
+    computeTradeMetrics, computeTradeGrade, extractUnsupportedColumn,
+    parseLocalDate, getLocalDateKey, LIGHT_TRADE_COLUMNS,
+    stripUnsupportedSelectColumn, createQueryCache
+} = tradesLogic;
 
 test('computeTradeMetrics computes Long risk, reward, R:R, risk%, auto P&L, and R multiple', () => {
     const res = computeTradeMetrics({
@@ -96,4 +100,54 @@ test('parseLocalDate and getLocalDateKey avoid UTC-midnight off-by-one-day shift
     assert.equal(getLocalDateKey('2026-12-06'), '2026-12-06');
     assert.equal(getLocalDateKey(new Date(2026, 11, 6, 23, 45)), '2026-12-06');
     assert.equal(Number.isNaN(parseLocalDate('').getTime()), true);
+});
+
+test('LIGHT_TRADE_COLUMNS excludes heavy screenshot blobs and supports column stripping', () => {
+    assert.equal(LIGHT_TRADE_COLUMNS.includes('screenshot_url'), false);
+    assert.equal(LIGHT_TRADE_COLUMNS.includes('screenshots'), false);
+    assert.equal(LIGHT_TRADE_COLUMNS.includes('profit_loss'), true);
+    const trimmed = stripUnsupportedSelectColumn(LIGHT_TRADE_COLUMNS, 'trade_grade');
+    assert.equal(trimmed.includes('trade_grade'), false);
+    assert.equal(LIGHT_TRADE_COLUMNS.includes('trade_grade'), true);
+});
+
+test('createQueryCache coalesces concurrent requests, serves TTL hits, and invalidates safely across mutations', async () => {
+    let now = 1000;
+    let fetches = 0;
+    const cache = createQueryCache(3000);
+
+    const [a, b, c] = await Promise.all([
+        cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 1 }, { id: 2 }]; }, () => now),
+        cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 1 }, { id: 2 }]; }, () => now),
+        cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 1 }, { id: 2 }]; }, () => now)
+    ]);
+    assert.equal(fetches, 1);
+    assert.deepEqual(a, [{ id: 1 }, { id: 2 }]);
+    assert.deepEqual(b, [{ id: 1 }, { id: 2 }]);
+    assert.deepEqual(c, [{ id: 1 }, { id: 2 }]);
+
+    // Returned array copy prevents caller in-place sort/splice from poisoning cache
+    a.reverse();
+    now = 2500;
+    const cachedHit = await cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 99 }]; }, () => now);
+    assert.equal(fetches, 1);
+    assert.deepEqual(cachedHit, [{ id: 1 }, { id: 2 }]);
+
+    // After TTL expires, fetches fresh data
+    now = 4500;
+    const expiredHit = await cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 3 }]; }, () => now);
+    assert.equal(fetches, 2);
+    assert.deepEqual(expiredHit, [{ id: 3 }]);
+
+    // In-flight stale fetch invalidated mid-flight must not populate cache
+    now = 8000;
+    let resolveStale!: (v: Array<{ id: number }>) => void;
+    const stalePromise = cache.getOrFetch('acc1', () => new Promise(res => { resolveStale = res; fetches++; }), () => now);
+    cache.invalidate();
+    resolveStale([{ id: 999 }]);
+    await stalePromise;
+
+    const freshAfterInvalidation = await cache.getOrFetch('acc1', async () => { fetches++; return [{ id: 4 }]; }, () => now);
+    assert.equal(fetches, 4);
+    assert.deepEqual(freshAfterInvalidation, [{ id: 4 }]);
 });

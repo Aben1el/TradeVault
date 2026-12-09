@@ -2,7 +2,7 @@
 (function () {
     const st = document.createElement('style');
     st.textContent = `
-        .onb-card { margin: 0 0 1.5rem; padding: 1.25rem 1.5rem; border-radius: 14px; border: 1px solid rgba(217,224,231,.2); background: linear-gradient(90deg, rgba(217,224,231,.07), rgba(217,224,231,.02)); animation: cardIn .5s ease backwards; }
+        .onb-card { margin: 0 0 1.5rem; padding: 1.25rem 1.5rem; border-radius: 14px; border: 1px solid rgba(217,224,231,.2); background: linear-gradient(90deg, rgba(217,224,231,.07), rgba(217,224,231,.02)); }
         .onb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
         .onb-head strong { font-size: .95rem; }
         #onbX { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: .9rem; }
@@ -12,9 +12,11 @@
     document.head.appendChild(st);
 
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
     const sum = a => a.reduce((s, t) => s + (t.profitLoss || 0), 0);
     const wr = a => a.length ? Math.round(a.filter(t => t.profitLoss > 0).length / a.length * 100) : 0;
@@ -121,14 +123,14 @@
         if (!(main && main.style.display === 'block')) return;
         const uid = (typeof tvUid === 'function') ? await tvUid() : null;
         if (seq !== onbSeq) return;
-        let accList = [];
-        if (uid && window.tvClient) {
-            const { data } = await tvClient.from('trading_accounts').select('id').eq('user_id', uid);
-            accList = data || [];
-        } else {
-            accList = (Array.isArray(window.tvAccountsList) && window.tvAccountsList.length)
-                ? window.tvAccountsList
-                : JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+        let accList = Array.isArray(window.tvAccountsList) ? window.tvAccountsList : [];
+        if (!accList.length) {
+            if (uid && window.tvClient) {
+                const { data } = await tvClient.from('trading_accounts').select('id').eq('user_id', uid);
+                accList = data || [];
+            } else {
+                accList = JSON.parse(localStorage.getItem('tv_local_accounts') || '[]');
+            }
         }
         if (seq !== onbSeq) return;
         const [trades, reviews] = await Promise.all([db.getAllTrades(), db.getAllReviews()]);
@@ -231,9 +233,11 @@
         if (old) old.remove();
         buildOnboarding();
     });
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 
     const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') buildOnboarding(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    if (mc) new MutationObserver(() => {
+        if (mc.style.display === 'block' && !(typeof dashboard !== 'undefined' && dashboard._isLoading)) buildOnboarding();
+    }).observe(mc, { attributes: true, attributeFilter: ['style'] });
 })();

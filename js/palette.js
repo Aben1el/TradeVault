@@ -281,10 +281,18 @@
         html[data-theme="light"] .recent-detail-label,
         html[data-theme="light"] .recent-chevron { color: #475569 !important; }
         html[data-theme="light"] .recent-detail-val,
-        html[data-theme="light"] .recent-row.is-open .recent-chevron,
-        html[data-theme="light"] .recent-full-btn:hover { color: #0B111E !important; }
-        html[data-theme="light"] .recent-detail-note,
-        html[data-theme="light"] .recent-full-btn { color: #1E293B !important; }
+        html[data-theme="light"] .recent-row.is-open .recent-chevron { color: #0B111E !important; }
+        html[data-theme="light"] .recent-detail-note { color: #1E293B !important; }
+        html[data-theme="light"] .recent-full-btn {
+          background: rgba(255, 255, 255, 0.36) !important;
+          border-color: rgba(15, 23, 42, 0.14) !important;
+          color: #0B111E !important;
+        }
+        html[data-theme="light"] .recent-full-btn:hover {
+          background: rgba(255, 255, 255, 0.60) !important;
+          border-color: rgba(15, 23, 42, 0.24) !important;
+          color: #0B111E !important;
+        }
         html[data-theme="light"] .recent-detail-chip {
           background: rgba(15, 23, 42, 0.06) !important;
           border-color: rgba(15, 23, 42, 0.13) !important;

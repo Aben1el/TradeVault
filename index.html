@@ -12,10 +12,10 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=12">
-    <link rel="stylesheet" href="css/components.css?v=2">
-    <link rel="stylesheet" href="css/dashboard.css?v=5">
-    <link rel="stylesheet" href="css/trades.css?v=3">
+    <link rel="stylesheet" href="css/main.css?v=18">
+    <link rel="stylesheet" href="css/components.css?v=3">
+    <link rel="stylesheet" href="css/dashboard.css?v=6">
+    <link rel="stylesheet" href="css/trades.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -134,6 +134,10 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="hero-scroll-cue" id="heroScrollCue" aria-label="Scroll to features">
+                <span>Scroll to explore</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
         </div>
 
         <div class="cinematic-divider reveal">
@@ -165,8 +169,8 @@
                 </div>
 
                 <div class="testimonials">
-                    <div class="t-card reveal">"Finally a journal that thinks like a trader. The funded dashboard alone saved my challenge."<span>— Prop firm trader</span></div>
-                    <div class="t-card reveal">"Clean, fast, honest. No gimmicks — just my data, organized beautifully."<span>— Full-time day trader</span></div>
+                    <div class="t-card reveal reveal-left">"Finally a journal that thinks like a trader. The funded dashboard alone saved my challenge."<span>— Prop firm trader</span></div>
+                    <div class="t-card reveal reveal-right">"Clean, fast, honest. No gimmicks — just my data, organized beautifully."<span>— Full-time day trader</span></div>
                 </div>
 
                 <div class="features-cta reveal">
@@ -177,15 +181,15 @@
 
         <footer class="site-footer">
             <div class="footer-grid">
-                <div class="footer-brand">
+                <div class="footer-brand reveal">
                     <div class="footer-logo" aria-label="TradeVault"><span class="tv-brand-mark">TrV</span></div>
                     <p>The professional trading journal for traders who take improvement seriously.</p>
                 </div>
-                <div class="footer-col"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a></div>
-                <div class="footer-col"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#journal">Calculators</a><a href="index.html#journal">Funded Dashboard</a></div>
-                <div class="footer-col"><h4>Account</h4><a href="profile.html">Profile</a><a href="profile.html">Settings</a><a href="index.html#journal">Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a></div>
+                <div class="footer-col reveal"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#journal">Calculators</a><a href="index.html#journal">Funded Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Account</h4><a href="profile.html">Profile</a><a href="profile.html">Settings</a><a href="index.html#journal">Dashboard</a></div>
             </div>
-            <div class="footer-bottom"><span>© 2026 TradeVault — Trade smarter.</span><span>Built for traders, by traders.</span></div>
+            <div class="footer-bottom reveal"><span>© 2026 TradeVault — Trade smarter.</span><span>Built for traders, by traders.</span></div>
         </footer>
     </section>
 
@@ -467,11 +471,12 @@
     <script src="js/session-scope.js?v=3"></script>
     <script src="js/config.js?v=3"></script>
     <script src="js/trades-logic.js?v=1"></script>
-    <script src="js/db.js?v=10"></script>
+    <script src="js/db.js?v=15"></script>
+    <script src="js/scroll-fx.js?v=3"></script>
     <script src="js/utils.js?v=3"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=10"></script> 
+    <script src="js/dashboard.js?v=11"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
@@ -718,7 +723,10 @@ if (typeof dashboard === 'undefined') {
                 landingPage.style.display = 'block';
                 landingPage.classList.add('visible');
                 window.scrollTo(0, 0);
-                setTimeout(() => { landingPage.style.opacity = '1'; }, 20);
+                setTimeout(() => {
+                    landingPage.style.opacity = '1';
+                    if (typeof window.tvRefreshReveals === 'function') window.tvRefreshReveals();
+                }, 20);
             }
             window.tvShowLanding = () => setView('landing');
 
@@ -888,6 +896,10 @@ if (typeof dashboard === 'undefined') {
         else tvBootApp();
 
        function initScrollReveal() {
+    if (typeof window.tvRefreshReveals === 'function') {
+        window.tvRefreshReveals();
+        return;
+    }
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); }

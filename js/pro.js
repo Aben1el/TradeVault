@@ -20,9 +20,11 @@
     document.head.appendChild(st);
 
     const wait = () => new Promise(r => {
-        if (window.tvClient) return r();
-        window.addEventListener('tv-client-ready', () => r(), { once: true });
-        setTimeout(() => r(), 2500);
+        if (window.tvClient || window.__tvClientResolved) return r();
+        const done = () => r();
+        window.addEventListener('tv-client-ready', done, { once: true });
+        window.addEventListener('tv-client-done', done, { once: true });
+        setTimeout(done, 950);
     });
     const sum = a => a.reduce((s, t) => s + (t.profitLoss || 0), 0);
     const showDetail = (id) => { if (typeof app !== 'undefined') app.closeModal(); if (typeof trades !== 'undefined') trades.showTradeDetail(id); };
@@ -208,6 +210,6 @@
             ha.appendChild(b);
         }
     }
-    if (document.readyState === 'complete') setTimeout(boot, 300);
-    else window.addEventListener('load', () => setTimeout(boot, 300));
+    if (document.readyState !== 'loading') boot();
+    else window.addEventListener('DOMContentLoaded', boot);
 })();
