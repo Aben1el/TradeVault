@@ -56,7 +56,12 @@ function tvBootClient() {
   tvEnforceSessionOnlyGuard();
   try {
     tvClient = window.supabase.createClient(TV_SUPABASE_URL, TV_SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true }
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: 'implicit'
+      }
     });
     window.tvClient = tvClient;
     window.__tvClientResolved = true;
@@ -80,6 +85,7 @@ function tvBootClient() {
   const sources = [
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
     'https://esm.sh/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2?module',
     'https://cdn.skypack.dev/@supabase/supabase-js@2'
   ];
   try {
@@ -88,7 +94,7 @@ function tvBootClient() {
         if (m && m.createClient) return m;
         throw new Error('Missing createClient');
       }))),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase CDN timeout')), 950))
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase CDN timeout')), 4000))
     ]);
     if (mod && mod.createClient && !window.supabase) {
       window.supabase = { createClient: mod.createClient };

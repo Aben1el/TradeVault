@@ -418,9 +418,13 @@
         try {
             const url = force ? '/api/news?force=1' : '/api/news';
             const resp = await fetch(url);
-            const data = await resp.json();
+            const data = await resp.json().catch(() => null);
             if (!resp.ok || !data || !data.ok) {
-                throw new Error((data && data.error) || 'Failed to load market news');
+                const msg = (data && data.error)
+                    || (resp.status === 404
+                        ? 'Live economic news requires the TradeVault server backend.'
+                        : 'Failed to load market news');
+                throw new Error(msg);
             }
             newsState.rawEvents = Array.isArray(data.events) ? data.events : [];
             newsState.fetchedAt = data.fetchedAt || Date.now();

@@ -6,6 +6,7 @@ const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = '0.0.0.0';
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 app.get(['/healthz', '/health'], (req, res) => {
   res.status(200).json({ ok: true });
@@ -15,6 +16,12 @@ const fs = require('fs');
 const nodemailer = require('nodemailer');
 const { createAuthHandoffStore } = require('./js/auth-handoff.js');
 const { createAuthCodeStore } = require('./js/auth-code-store.js');
+const {
+  getPrimaryMailSummary,
+  sendMailWithFailover,
+  verifyMailPlans,
+  triggerSupabaseOtp
+} = require('./js/mail-delivery.js');
 
 function resolveSupabasePublicConfig() {
   let url = process.env.SUPABASE_URL || '';
@@ -39,7 +46,7 @@ function resolveSupabasePublicConfig() {
 }
 
 const SUPABASE_CONFIG = resolveSupabasePublicConfig();
-const authHandoffStore = createAuthHandoffStore();
+const authHandoffStore = createAuthHandoffStore({ challengeTtlMs: 10 * 60 * 1000 });
 const handoffCreateRate = new Map();
 
 function checkHandoffCreateRate(ip) {
@@ -212,55 +219,30 @@ function checkAuthCodeRate(key, maxPerWindow = 25, windowMs = 5 * 60 * 1000) {
 }
 
 function getMailProviderConfig() {
-  const gmailUser = String(process.env.GMAIL_USER || '').trim();
-  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '').trim();
-  if (gmailUser && gmailPass) {
-    return {
-      provider: 'gmail',
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      user: gmailUser,
-      pass: gmailPass,
-      from: String(process.env.EMAIL_FROM || '').trim() || `TradeVault <${gmailUser}>`
-    };
-  }
+  const summary = getPrimaryMailSummary(process.env);
+  return summary.configured ? summary : null;
+}
 
-  const smtpHost = String(process.env.SMTP_HOST || '').trim();
-  const smtpUser = String(process.env.SMTP_USER || '').trim();
-  const smtpPass = String(process.env.SMTP_PASS || '').trim();
-  if (smtpHost && smtpUser && smtpPass) {
-    const port = parseInt(process.env.SMTP_PORT || '465', 10) || 465;
-    return {
-      provider: 'smtp',
-      host: smtpHost,
-      port,
-      secure: port === 465,
-      user: smtpUser,
-      pass: smtpPass,
-      from: String(process.env.EMAIL_FROM || '').trim() || `TradeVault <${smtpUser}>`
-    };
+function resolveSafeRedirectUrl(req, challengeId) {
+  const host = String(req.get('host') || '').trim();
+  const proto = String(req.protocol || 'http').toLowerCase() === 'https' ? 'https' : 'http';
+  let origin = host ? `${proto}://${host}` : '';
+  const requested = req.body && typeof req.body.redirectOrigin === 'string' ? req.body.redirectOrigin.trim() : '';
+  if (requested && host) {
+    try {
+      const parsed = new URL(requested);
+      if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.host === host) {
+        origin = parsed.origin;
+      }
+    } catch (e) {}
   }
-
-  const resendKey = String(process.env.RESEND_API_KEY || '').trim();
-  if (resendKey) {
-    return {
-      provider: 'resend',
-      apiKey: resendKey,
-      from: String(process.env.EMAIL_FROM || '').trim() || 'TradeVault <onboarding@resend.dev>'
-    };
-  }
-
-  return null;
+  if (!origin) return '';
+  return challengeId
+    ? `${origin}/auth.html?confirm=${encodeURIComponent(challengeId)}`
+    : `${origin}/auth.html`;
 }
 
 async function sendVerificationCodeEmail({ to, code, purpose }) {
-  const cfg = getMailProviderConfig();
-  if (!cfg) {
-    const err = new Error('Email sender is not configured yet.');
-    err.code = 'MAILER_NOT_CONFIGURED';
-    throw err;
-  }
   if (!/^\d{6}$/.test(String(code || ''))) {
     throw new Error('Invalid verification code format.');
   }
@@ -286,83 +268,68 @@ async function sendVerificationCodeEmail({ to, code, purpose }) {
     </div>
   `.trim();
 
-  if (cfg.provider === 'resend') {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    try {
-      const resp = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          Authorization: `Bearer ${cfg.apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: cfg.from,
-          to: [to],
-          subject,
-          text,
-          html
-        })
-      });
-      if (!resp.ok) {
-        let detail = `Resend HTTP ${resp.status}`;
-        try {
-          const body = await resp.json();
-          if (body && body.message) detail = String(body.message);
-        } catch (e) {}
-        throw new Error(detail);
-      }
-      return { provider: 'resend' };
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: cfg.host,
-    port: cfg.port,
-    secure: cfg.secure,
-    auth: {
-      user: cfg.user,
-      pass: cfg.pass
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 12000
-  });
-
-  await transporter.sendMail({
-    from: cfg.from,
+  return sendMailWithFailover({
     to,
     subject,
     text,
-    html
+    html,
+    env: process.env,
+    createTransporter: (cfg) => nodemailer.createTransport(cfg)
   });
-  return { provider: cfg.provider };
+}
+
+async function sendSupabaseBackupOtp(req, verifiedEmail) {
+  const handoff = authHandoffStore.createChallenge(verifiedEmail);
+  const redirectTo = resolveSafeRedirectUrl(req, handoff ? handoff.challengeId : '');
+  const backupRes = await triggerSupabaseOtp({
+    supabaseUrl: SUPABASE_CONFIG.url,
+    anonKey: SUPABASE_CONFIG.anonKey,
+    email: verifiedEmail,
+    redirectTo
+  });
+  return { handoff, backupRes };
 }
 
 app.use('/api/auth-code', express.json({ limit: '16kb' }));
 
-app.get('/api/auth-code/status', (req, res) => {
+app.get('/api/auth-code/status', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const cfg = getMailProviderConfig();
-  return res.status(200).json({
+  const summary = getPrimaryMailSummary(process.env);
+  const backupAvailable = !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+  const payload = {
     ok: true,
-    configured: !!cfg,
-    provider: cfg ? cfg.provider : null
-  });
+    configured: summary.configured,
+    provider: summary.provider,
+    backupAvailable,
+    ready24x7: summary.configured || backupAvailable
+  };
+  const rawRemote = String((req.socket && req.socket.remoteAddress) || '');
+  const isDirectLoopback = !req.headers['x-forwarded-for'] &&
+    (rawRemote === '127.0.0.1' || rawRemote === '::1' || rawRemote === '::ffff:127.0.0.1');
+  if (req.query.check === '1' && isDirectLoopback) {
+    const verification = await verifyMailPlans({
+      env: process.env,
+      createTransporter: (cfg) => nodemailer.createTransport(cfg)
+    });
+    payload.verified = !!verification.ok;
+    payload.planId = verification.planId || null;
+    if (!verification.ok && verification.reason) {
+      payload.reason = verification.reason;
+    }
+  }
+  return res.status(200).json(payload);
 });
 
 app.post('/api/auth-code/send', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!checkAuthCodeRate(`send:${req.ip}`, 20, 5 * 60 * 1000)) {
-    return res.status(429).json({ ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
-  }
-
   const purpose = req.body && req.body.purpose === 'signup' ? 'signup' : 'login';
   const reqEmail = req.body && typeof req.body.email === 'string' ? req.body.email : '';
   const reqPassword = req.body && typeof req.body.password === 'string' ? req.body.password : '';
+  const rateEmailKey = reqEmail.trim().toLowerCase() || 'token';
+  if (!checkAuthCodeRate(`send:${req.ip}:${rateEmailKey}`, 25, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
+  }
+
   let accessToken = req.body && typeof req.body.access_token === 'string' ? req.body.access_token : '';
   let refreshToken = req.body && typeof req.body.refresh_token === 'string' ? req.body.refresh_token : '';
   let verifiedEmail = '';
@@ -386,56 +353,80 @@ app.post('/api/auth-code/send', async (req, res) => {
     verifiedEmail = verifiedUser.email;
   }
 
-  if (!getMailProviderConfig()) {
-    return res.status(503).json({
-      ok: false,
-      code: 'MAILER_NOT_CONFIGURED',
-      error: 'Email sender not set up yet. Add GMAIL_USER and GMAIL_APP_PASSWORD in Secrets, then try again.'
-    });
-  }
-
-  const created = authCodeStore.createChallenge({
-    verifiedEmail,
-    accessToken,
-    refreshToken,
-    purpose
-  });
-  if (!created.ok) {
-    return res.status(400).json({ ok: false, error: 'Unable to start verification.' });
-  }
-
-  try {
-    await sendVerificationCodeEmail({
-      to: created.email,
-      code: created.code,
+  let primaryError = '';
+  if (getMailProviderConfig()) {
+    const created = authCodeStore.createChallenge({
+      verifiedEmail,
+      accessToken,
+      refreshToken,
       purpose
     });
+    if (!created.ok) {
+      return res.status(400).json({ ok: false, error: 'Unable to start verification.' });
+    }
+
+    try {
+      const sent = await sendVerificationCodeEmail({
+        to: created.email,
+        code: created.code,
+        purpose
+      });
+      return res.status(200).json({
+        ok: true,
+        delivery: 'server-code',
+        provider: sent.provider,
+        challengeId: created.challengeId,
+        challengeSecret: created.challengeSecret,
+        email: created.email,
+        expiresAt: created.expiresAt
+      });
+    } catch (err) {
+      authCodeStore.deleteChallenge(created.challengeId);
+      primaryError = err && err.message ? String(err.message) : 'Primary mail delivery failed';
+      console.warn('[auth-code] primary mail send failed, falling back to backup OTP:', primaryError);
+    }
+  }
+
+  // Backup 24/7 Email OTP via Supabase Auth (tokens above are NEVER returned before OTP verification)
+  const { handoff, backupRes } = await sendSupabaseBackupOtp(req, verifiedEmail);
+  if (backupRes.ok) {
     return res.status(200).json({
       ok: true,
-      challengeId: created.challengeId,
-      challengeSecret: created.challengeSecret,
-      email: created.email,
-      expiresAt: created.expiresAt
-    });
-  } catch (err) {
-    authCodeStore.deleteChallenge(created.challengeId);
-    const msg = err && err.message ? String(err.message) : 'Failed to send verification email.';
-    return res.status(502).json({
-      ok: false,
-      code: err && err.code === 'MAILER_NOT_CONFIGURED' ? 'MAILER_NOT_CONFIGURED' : 'MAIL_SEND_FAILED',
-      error: `Could not send verification email (${msg}). Check your email Secrets and try again.`
+      delivery: 'supabase-otp',
+      email: verifiedEmail,
+      challengeId: handoff ? handoff.challengeId : '',
+      pollSecret: handoff ? handoff.pollSecret : '',
+      expiresAt: handoff ? handoff.expiresAt : Date.now() + 10 * 60 * 1000,
+      fallbackUsed: true
     });
   }
+
+  if (backupRes.rateLimited) {
+    return res.status(429).json({
+      ok: false,
+      code: 'OTP_RATE_LIMITED',
+      error: getMailProviderConfig()
+        ? `Too many verification emails sent right now. Wait a minute and try again.`
+        : 'Email limit reached right now. Wait a minute and try again, or add GMAIL_USER and GMAIL_APP_PASSWORD in Secrets for instant 24/7 codes.'
+    });
+  }
+
+  const detail = primaryError || backupRes.error || 'Email service temporarily unavailable.';
+  return res.status(502).json({
+    ok: false,
+    code: 'MAIL_SEND_FAILED',
+    error: `Could not send verification email (${detail}).`
+  });
 });
 
 app.post('/api/auth-code/resend', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!checkAuthCodeRate(`resend:${req.ip}`, 15, 5 * 60 * 1000)) {
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  const challengeSecret = req.body && typeof req.body.challengeSecret === 'string' ? req.body.challengeSecret : '';
+  if (!checkAuthCodeRate(`resend:${req.ip}:${challengeId.slice(0, 16) || 'anon'}`, 20, 5 * 60 * 1000)) {
     return res.status(429).json({ ok: false, error: 'Too many resend requests. Wait a moment and try again.' });
   }
 
-  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
-  const challengeSecret = req.body && typeof req.body.challengeSecret === 'string' ? req.body.challengeSecret : '';
   const rotated = authCodeStore.rotateCodeForResend(challengeId, challengeSecret);
 
   if (!rotated.ok) {
@@ -451,29 +442,58 @@ app.post('/api/auth-code/resend', async (req, res) => {
     return res.status(410).json({ ok: false, error: 'Verification session expired. Go back and log in again.' });
   }
 
-  try {
-    await sendVerificationCodeEmail({
-      to: rotated.email,
-      code: rotated.code,
-      purpose: rotated.purpose
-    });
-    return res.status(200).json({ ok: true, expiresAt: rotated.expiresAt });
-  } catch (err) {
-    const msg = err && err.message ? String(err.message) : 'Failed to send verification email.';
-    return res.status(502).json({
-      ok: false,
-      error: `Could not resend verification email (${msg}).`
+  let primaryError = '';
+  if (getMailProviderConfig()) {
+    try {
+      const sent = await sendVerificationCodeEmail({
+        to: rotated.email,
+        code: rotated.code,
+        purpose: rotated.purpose
+      });
+      return res.status(200).json({
+        ok: true,
+        delivery: 'server-code',
+        provider: sent.provider,
+        expiresAt: rotated.expiresAt
+      });
+    } catch (err) {
+      primaryError = err && err.message ? String(err.message) : 'Failed to send verification email.';
+      console.warn('[auth-code] primary mail resend failed, attempting backup OTP:', primaryError);
+    }
+  }
+
+  // Try backup Supabase Email OTP if primary SMTP fails during resend
+  const { handoff, backupRes } = await sendSupabaseBackupOtp(req, rotated.email);
+  if (backupRes.ok) {
+    authCodeStore.deleteChallenge(challengeId);
+    return res.status(200).json({
+      ok: true,
+      delivery: 'supabase-otp',
+      email: rotated.email,
+      challengeId: handoff ? handoff.challengeId : '',
+      pollSecret: handoff ? handoff.pollSecret : '',
+      expiresAt: handoff ? handoff.expiresAt : rotated.expiresAt
     });
   }
+
+  // Both failed: restore prior code & cooldown so user isn't locked out
+  authCodeStore.rollbackResend(challengeId, rotated.rollbackSnapshot);
+  const msg = backupRes.rateLimited
+    ? 'Please wait a minute before requesting another code.'
+    : (primaryError || backupRes.error || 'Failed to resend verification email.');
+  return res.status(backupRes.rateLimited ? 429 : 502).json({
+    ok: false,
+    error: `Could not resend verification email (${msg}).`
+  });
 });
 
 app.post('/api/auth-code/verify', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!checkAuthCodeRate(`verify:${req.ip}`, 30, 5 * 60 * 1000)) {
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  if (!checkAuthCodeRate(`verify:${req.ip}:${challengeId.slice(0, 16) || 'anon'}`, 35, 5 * 60 * 1000)) {
     return res.status(429).json({ ok: false, error: 'Too many verification attempts. Please wait and try again.' });
   }
 
-  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
   const challengeSecret = req.body && typeof req.body.challengeSecret === 'string' ? req.body.challengeSecret : '';
   const code = req.body && typeof req.body.code === 'string' ? req.body.code : '';
   const result = authCodeStore.verifyChallenge(challengeId, challengeSecret, code);
@@ -776,10 +796,28 @@ app.get('/api/news', async (req, res) => {
   }
 });
 
+app.use('/api', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(404).json({ ok: false, error: 'API route not found.' });
+});
+
+app.use('/api', (err, req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ ok: false, error: 'Invalid request payload.' });
+  }
+  const status = err && Number.isInteger(err.status) && err.status >= 400 ? err.status : 500;
+  return res.status(status).json({
+    ok: false,
+    error: status >= 500 ? 'Server verification error. Please try again.' : (err.message || 'Bad request.')
+  });
+});
+
 const BLOCKED_BASENAMES = new Set([
   'server.js',
   'auth-handoff.js',
   'auth-code-store.js',
+  'mail-delivery.js',
   'package.json',
   'package-lock.json',
   'bun.lock',

@@ -127,3 +127,39 @@ test('createAuthCodeStore enforces resend cooldown, invalidates old code on rese
     'expired'
   );
 });
+
+test('createAuthCodeStore rollbackResend preserves prior code and avoids cooldown lock on send failure', () => {
+  let now = 1_700_000_000_000;
+  let seq = 0;
+  const codes = ['111222', '333444', '555666'];
+  const store = createAuthCodeStore({
+    now: () => now,
+    resendCooldownMs: 45 * 1000,
+    generateCode: () => codes[seq++] || '999999'
+  });
+
+  const created = store.createChallenge({
+    verifiedEmail: 'trader@example.com',
+    accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.token_rollback',
+    refreshToken: 'refresh_rollback_123'
+  });
+
+  now += 46_000;
+  const rotated = store.rotateCodeForResend(created.challengeId, created.challengeSecret);
+  assert.equal(rotated.ok, true);
+  assert.equal(rotated.code, '333444');
+
+  // Simulate mailer failure -> roll back
+  assert.equal(store.rollbackResend(created.challengeId, rotated.rollbackSnapshot), true);
+
+  // User can retry immediately without hitting 45s cooldown lock
+  const retry = store.rotateCodeForResend(created.challengeId, created.challengeSecret);
+  assert.equal(retry.ok, true);
+  assert.equal(retry.code, '555666');
+
+  // And rolling back before verifying keeps old code valid if user cancels resend
+  assert.equal(store.rollbackResend(created.challengeId, retry.rollbackSnapshot), true);
+  const verified = store.verifyChallenge(created.challengeId, created.challengeSecret, '111222');
+  assert.equal(verified.status, 'verified');
+});
+

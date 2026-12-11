@@ -149,6 +149,16 @@ function createAuthCodeStore(options = {}) {
       };
     }
 
+    const prevLastEmailSentAt = lastEmailSendAt.get(entry.email);
+    const rollbackSnapshot = {
+      codeSalt: entry.codeSalt,
+      codeHash: entry.codeHash,
+      attempts: entry.attempts,
+      lastSentAt: entry.lastSentAt,
+      expiresAt: entry.expiresAt,
+      prevLastEmailSentAt
+    };
+
     const newSalt = crypto.randomBytes(16).toString('hex');
     const newCode = String(codeGen()).padStart(6, '0').slice(0, 6);
     entry.codeSalt = newSalt;
@@ -164,8 +174,26 @@ function createAuthCodeStore(options = {}) {
       email: entry.email,
       purpose: entry.purpose,
       code: newCode,
-      expiresAt: entry.expiresAt
+      expiresAt: entry.expiresAt,
+      rollbackSnapshot
     };
+  }
+
+  function rollbackResend(challengeId, snapshot) {
+    if (typeof challengeId !== 'string' || !snapshot) return false;
+    const entry = entries.get(challengeId.trim());
+    if (!entry) return false;
+    entry.codeSalt = snapshot.codeSalt;
+    entry.codeHash = snapshot.codeHash;
+    entry.attempts = snapshot.attempts;
+    entry.lastSentAt = snapshot.lastSentAt;
+    entry.expiresAt = snapshot.expiresAt;
+    if (typeof snapshot.prevLastEmailSentAt === 'number') {
+      lastEmailSendAt.set(entry.email, snapshot.prevLastEmailSentAt);
+    } else {
+      lastEmailSendAt.delete(entry.email);
+    }
+    return true;
   }
 
   function verifyChallenge(challengeId, challengeSecret, rawCode) {
@@ -215,6 +243,7 @@ function createAuthCodeStore(options = {}) {
   return {
     createChallenge,
     rotateCodeForResend,
+    rollbackResend,
     verifyChallenge,
     deleteChallenge,
     size: () => entries.size

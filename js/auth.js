@@ -11,18 +11,23 @@
         return 'index.html#journal';
     }
 
-    function waitForClient(timeoutMs = 3000) {
+    function waitForClient(timeoutMs = 7000) {
         if (window.tvClient) return Promise.resolve(window.tvClient);
+        if (window.__tvClientResolved) return Promise.resolve(window.tvClient || null);
         return new Promise((resolve) => {
-            const onReady = () => {
+            const onDone = () => {
                 clearTimeout(timer);
+                window.removeEventListener('tv-client-ready', onDone);
+                window.removeEventListener('tv-client-done', onDone);
                 resolve(window.tvClient || null);
             };
             const timer = setTimeout(() => {
-                window.removeEventListener('tv-client-ready', onReady);
+                window.removeEventListener('tv-client-ready', onDone);
+                window.removeEventListener('tv-client-done', onDone);
                 resolve(window.tvClient || null);
             }, timeoutMs);
-            window.addEventListener('tv-client-ready', onReady, { once: true });
+            window.addEventListener('tv-client-ready', onDone, { once: true });
+            window.addEventListener('tv-client-done', onDone, { once: true });
         });
     }
 
@@ -192,7 +197,7 @@
                         awaitingEmailConfirmation = false;
                         isSubmittingAuth = true;
                         if ($('otpWaitLabel')) $('otpWaitLabel').textContent = 'Confirmed! Signing you in…';
-                        const activeClient = client || await waitForClient(3000);
+                        const activeClient = client || await waitForClient();
                         if (!activeClient) {
                             isSubmittingAuth = false;
                             return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -219,7 +224,10 @@
         };
 
         const sendServerVerificationCode = async (payload, purpose) => {
-            const body = { purpose: purpose === 'signup' ? 'signup' : 'login' };
+            const body = {
+                purpose: purpose === 'signup' ? 'signup' : 'login',
+                redirectOrigin: location.origin
+            };
             if (payload && payload.email && payload.password) {
                 body.email = payload.email;
                 body.password = payload.password;
@@ -227,7 +235,7 @@
                 body.access_token = payload.access_token;
                 body.refresh_token = payload.refresh_token;
             } else {
-                return { ok: false, error: 'Could not start verification session. Please try again.' };
+                return { ok: false, httpStatus: 400, networkError: false, error: 'Could not start verification session. Please try again.' };
             }
             try {
                 const resp = await fetch('/api/auth-code/send', {
@@ -239,18 +247,22 @@
                 if (!resp.ok || !data || !data.ok) {
                     return {
                         ok: false,
+                        httpStatus: resp.status,
+                        networkError: false,
                         code: (data && data.code) || '',
                         error: (data && data.error) || 'Could not send verification code right now.'
                     };
                 }
                 return {
                     ok: true,
-                    challengeId: data.challengeId,
-                    challengeSecret: data.challengeSecret,
+                    delivery: data.delivery || 'server-code',
+                    challengeId: data.challengeId || '',
+                    challengeSecret: data.challengeSecret || '',
+                    pollSecret: data.pollSecret || '',
                     email: data.email || ''
                 };
             } catch (e) {
-                return { ok: false, error: 'Unable to reach verification server. Please try again.' };
+                return { ok: false, httpStatus: 0, networkError: true, code: 'NETWORK_ERROR', error: 'Unable to reach verification server. Please try again.' };
             }
         };
 
@@ -264,16 +276,23 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         challengeId: serverChallenge.challengeId,
-                        challengeSecret: serverChallenge.challengeSecret
+                        challengeSecret: serverChallenge.challengeSecret,
+                        redirectOrigin: location.origin
                     })
                 });
                 const data = await resp.json().catch(() => null);
                 if (!resp.ok || !data || !data.ok) {
-                    return { ok: false, error: (data && data.error) || 'Could not resend verification code.' };
+                    return { ok: false, httpStatus: resp.status, error: (data && data.error) || 'Could not resend verification code.' };
                 }
-                return { ok: true };
+                return {
+                    ok: true,
+                    delivery: data.delivery || 'server-code',
+                    challengeId: data.challengeId || '',
+                    pollSecret: data.pollSecret || '',
+                    email: data.email || ''
+                };
             } catch (e) {
-                return { ok: false, error: 'Unable to reach verification server. Please try again.' };
+                return { ok: false, httpStatus: 0, error: 'Unable to reach verification server. Please try again.' };
             }
         };
 
@@ -309,6 +328,10 @@
             inRecovery = false;
             inOtpStep = false;
             stopHandoffPolling();
+            if (resendTimer) {
+                clearInterval(resendTimer);
+                resendTimer = null;
+            }
             if ($('authTabs')) $('authTabs').style.display = 'flex';
             if ($('recoveryForm')) $('recoveryForm').style.display = 'none';
             if ($('otpForm')) $('otpForm').style.display = 'none';
@@ -363,12 +386,7 @@
             }, 1000);
         };
 
-        const showOtpForm = (config) => {
-            pendingOtp = config;
-            inOtpStep = true;
-            inRecovery = false;
-            awaitingEmailConfirmation = false;
-            hideAlerts();
+        const applyOtpUiCopy = (config) => {
             const copy = typeof L.getOtpPromptCopy === 'function'
                 ? L.getOtpPromptCopy(config.flow || config.returnTab || 'signup')
                 : {
@@ -377,14 +395,36 @@
                     submitLabel: config.flow === 'login' ? 'Verify & Log In' : 'Verify & Continue',
                     backLabel: config.flow === 'login' ? '← Back to Log In' : '← Use a different email'
                 };
+            const isServerCode = config.mode === 'server-code';
+            if ($('otpTitle')) $('otpTitle').textContent = copy.title;
+            if ($('otpSubPrefix')) $('otpSubPrefix').textContent = isServerCode ? 'We sent a 6-digit code to' : copy.subPrefix;
+            if ($('otpCodeLabel')) {
+                $('otpCodeLabel').textContent = isServerCode ? '6-digit verification code' : 'Verification code (or click email link)';
+            }
+            if ($('otpHint')) {
+                $('otpHint').textContent = isServerCode
+                    ? 'Enter the 6-digit code from your inbox. Expires in 10 minutes.'
+                    : 'Enter the 6–8 digit code from your inbox, or tap the confirmation link inside the email.';
+            }
+            if ($('otpCode')) {
+                $('otpCode').maxLength = 12;
+            }
+            return copy;
+        };
+
+        const showOtpForm = (config) => {
+            pendingOtp = config;
+            inOtpStep = true;
+            inRecovery = false;
+            awaitingEmailConfirmation = false;
+            hideAlerts();
+            const copy = applyOtpUiCopy(config);
             if ($('activeSessionCard')) $('activeSessionCard').style.display = 'none';
             if ($('authTabs')) $('authTabs').style.display = 'none';
             if ($('loginForm')) $('loginForm').style.display = 'none';
             if ($('signupForm')) $('signupForm').style.display = 'none';
             if ($('recoveryForm')) $('recoveryForm').style.display = 'none';
             if ($('otpForm')) $('otpForm').style.display = 'flex';
-            if ($('otpTitle')) $('otpTitle').textContent = copy.title;
-            if ($('otpSubPrefix')) $('otpSubPrefix').textContent = config.mode === 'server-code' ? 'We sent a 6-digit code to' : copy.subPrefix;
             if ($('otpEmailDisplay')) $('otpEmailDisplay').textContent = config.email;
             if ($('verifyOtpBtn')) {
                 $('verifyOtpBtn').dataset.label = copy.submitLabel;
@@ -409,7 +449,10 @@
 
         if ($('otpCode')) {
             $('otpCode').addEventListener('input', () => {
-                const cleaned = $('otpCode').value.replace(/\D+/g, '').slice(0, 6);
+                const isServerCode = !pendingOtp || pendingOtp.mode === 'server-code';
+                const cleaned = isServerCode
+                    ? $('otpCode').value.replace(/\D+/g, '').slice(0, 6)
+                    : $('otpCode').value.replace(/[^A-Za-z0-9]+/g, '').slice(0, 8);
                 if ($('otpCode').value !== cleaned) $('otpCode').value = cleaned;
             });
         }
@@ -577,7 +620,7 @@
                 hideAlerts();
                 const btn = $('switchSessionBtn');
                 setLoading(btn, true);
-                const client = await waitForClient(2500);
+                const client = await waitForClient();
                 if (window.tvScope) window.tvScope.handleLogout();
                 if (client) {
                     try { await client.auth.signOut(); } catch (e) {}
@@ -602,7 +645,7 @@
             if (!password) return showError('Enter your password.');
 
             setLoading(btn, true);
-            const client = await waitForClient(3000);
+            const client = await waitForClient();
             if (!client) {
                 setLoading(btn, false);
                 return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -617,9 +660,9 @@
 
             isSubmittingAuth = true;
             const sendRes = await sendServerVerificationCode({ email, password }, 'login');
-            setLoading(btn, false);
             if (!sendRes.ok) {
                 if (String(sendRes.error || '').toLowerCase().includes('email not confirmed')) {
+                    setLoading(btn, false);
                     const resendChallenge = await createAuthHandoff(email);
                     try {
                         await client.auth.resend({
@@ -643,8 +686,70 @@
                     showSuccess(`Your email isn't verified yet. We sent a confirmation email to ${email}.`);
                     return;
                 }
+
+                // If the server mail endpoint had a network/5xx/404 outage, verify password directly via Supabase
+                // and trigger Supabase Email OTP as 24/7 backup (strictly after password check succeeds).
+                if (sendRes.networkError || sendRes.httpStatus === 404 || sendRes.httpStatus >= 500) {
+                    const pwRes = await client.auth.signInWithPassword({ email, password });
+                    if (pwRes.error) {
+                        setLoading(btn, false);
+                        isSubmittingAuth = false;
+                        return showError(mapErr(pwRes.error));
+                    }
+                    try { await client.auth.signOut({ scope: 'local' }); } catch (signOutErr) {}
+                    if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
+                    activeSession = null;
+
+                    const backupChallenge = await createAuthHandoff(email);
+                    const otpRes = await client.auth.signInWithOtp({
+                        email,
+                        options: {
+                            shouldCreateUser: false,
+                            emailRedirectTo: buildEmailRedirectWithChallenge(backupChallenge && backupChallenge.challengeId)
+                        }
+                    });
+                    setLoading(btn, false);
+                    if (otpRes && otpRes.error) {
+                        isSubmittingAuth = false;
+                        return showError(mapErr(otpRes.error));
+                    }
+                    showOtpForm({
+                        email,
+                        flow: 'login',
+                        mode: 'supabase-otp',
+                        type: 'email',
+                        returnTab: 'login',
+                        allowCreate: false,
+                        profileFields: null,
+                        client,
+                        challenge: backupChallenge
+                    });
+                    showSuccess(`Verification email sent to ${email}. Enter the code from your inbox or tap the link.`);
+                    return;
+                }
+
+                setLoading(btn, false);
                 isSubmittingAuth = false;
                 return showError(mapErr({ message: sendRes.error || 'Could not send verification code.' }));
+            }
+
+            setLoading(btn, false);
+            if (sendRes.delivery === 'supabase-otp') {
+                showOtpForm({
+                    email: sendRes.email || email,
+                    flow: 'login',
+                    mode: 'supabase-otp',
+                    type: 'email',
+                    returnTab: 'login',
+                    allowCreate: false,
+                    profileFields: null,
+                    client,
+                    challenge: (sendRes.challengeId && sendRes.pollSecret)
+                        ? { challengeId: sendRes.challengeId, pollSecret: sendRes.pollSecret }
+                        : null
+                });
+                showSuccess(`Verification email sent to ${sendRes.email || email}. Enter the code from your inbox or tap the link.`);
+                return;
             }
 
             showOtpForm({
@@ -682,14 +787,14 @@
             if (password !== confirm) return showError('Passwords do not match.');
 
             setLoading(btn, true);
-            const client = await waitForClient(3000);
+            const client = await waitForClient(7000);
             if (!client) {
                 setLoading(btn, false);
                 return showError('Authentication service unavailable right now. Refresh and try again.');
             }
 
             if (activeSession) {
-                try { await client.auth.signOut(); } catch (err) {}
+                try { await client.auth.signOut({ scope: 'local' }); } catch (err) {}
                 if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
                 activeSession = null;
             }
@@ -732,19 +837,67 @@
             }
 
             if (data && data.session && data.user) {
-                // Auto-confirm was active on Supabase; verify & send our 6-digit code on the server,
-                // and clear only browser storage (do NOT call signOut, which revokes the session on Supabase!)
-                const preSession = data.session;
+                // Auto-confirm was active on Supabase; save initial profile, sign out browser session cleanly,
+                // then trigger server 6-digit OTP using verified { email, password } so the server holds a fresh unrevoked session.
                 await bestEffortUpsertProfile(client, data.user, profileFields);
+                try { await client.auth.signOut({ scope: 'local' }); } catch (signOutErr) {}
                 if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
                 activeSession = null;
 
-                const sendRes = await sendServerVerificationCode(preSession, 'signup');
-                setLoading(btn, false);
+                const sendRes = await sendServerVerificationCode({ email, password }, 'signup');
                 if (!sendRes.ok) {
+                    if (sendRes.networkError || sendRes.httpStatus === 404 || sendRes.httpStatus >= 500) {
+                        const backupChallenge = signupChallenge || await createAuthHandoff(email);
+                        const otpRes = await client.auth.signInWithOtp({
+                            email,
+                            options: {
+                                shouldCreateUser: false,
+                                emailRedirectTo: buildEmailRedirectWithChallenge(backupChallenge && backupChallenge.challengeId)
+                            }
+                        });
+                        setLoading(btn, false);
+                        if (otpRes && otpRes.error) {
+                            isSubmittingAuth = false;
+                            return showError(mapErr(otpRes.error));
+                        }
+                        showOtpForm({
+                            email,
+                            flow: 'signup',
+                            mode: 'supabase-otp',
+                            type: 'email',
+                            returnTab: 'signup',
+                            allowCreate: false,
+                            profileFields,
+                            client,
+                            challenge: backupChallenge
+                        });
+                        showSuccess(`Verification email sent to ${email}. Enter the code from your inbox to finish signing up.`);
+                        return;
+                    }
+                    setLoading(btn, false);
                     isSubmittingAuth = false;
                     return showError(sendRes.error || 'Could not send verification code.');
                 }
+
+                setLoading(btn, false);
+                if (sendRes.delivery === 'supabase-otp') {
+                    showOtpForm({
+                        email: sendRes.email || email,
+                        flow: 'signup',
+                        mode: 'supabase-otp',
+                        type: 'email',
+                        returnTab: 'signup',
+                        allowCreate: false,
+                        profileFields,
+                        client,
+                        challenge: (sendRes.challengeId && sendRes.pollSecret)
+                            ? { challengeId: sendRes.challengeId, pollSecret: sendRes.pollSecret }
+                            : null
+                    });
+                    showSuccess(`Verification email sent to ${sendRes.email || email}. Enter the code from your inbox or tap the link.`);
+                    return;
+                }
+
                 showOtpForm({
                     email: sendRes.email || email,
                     flow: 'signup',
@@ -793,7 +946,7 @@
                     }
                     const btn = $('verifyOtpBtn');
                     setLoading(btn, true);
-                    const client = await waitForClient(3000);
+                    const client = await waitForClient();
                     if (!client) {
                         setLoading(btn, false);
                         return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -809,8 +962,8 @@
                         access_token: verifyRes.access_token,
                         refresh_token: verifyRes.refresh_token
                     });
-                    setLoading(btn, false);
                     if (sessErr) {
+                        setLoading(btn, false);
                         isSubmittingAuth = false;
                         return showError(mapErr(sessErr));
                     }
@@ -826,7 +979,7 @@
 
                 const btn = $('verifyOtpBtn');
                 setLoading(btn, true);
-                const client = await waitForClient(3000);
+                const client = await waitForClient();
                 if (!client) {
                     setLoading(btn, false);
                     return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -873,12 +1026,27 @@
                         btn.disabled = false;
                         return showError(resendRes.error || 'Could not resend code.');
                     }
+                    if (resendRes.delivery === 'supabase-otp') {
+                        pendingOtp.mode = 'supabase-otp';
+                        pendingOtp.type = 'email';
+                        pendingOtp.serverChallenge = null;
+                        applyOtpUiCopy(pendingOtp);
+                        if (resendRes.challengeId && resendRes.pollSecret) {
+                            startHandoffPolling(pendingOtp.client || null, {
+                                challengeId: resendRes.challengeId,
+                                pollSecret: resendRes.pollSecret
+                            });
+                        }
+                        startResendCooldown();
+                        showSuccess(`Verification email sent to ${pendingOtp.email}.`);
+                        return;
+                    }
                     startResendCooldown();
                     showSuccess(`New 6-digit code sent to ${pendingOtp.email}.`);
                     return;
                 }
 
-                const client = await waitForClient(3000);
+                const client = await waitForClient();
                 if (!client) {
                     btn.disabled = false;
                     return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -920,9 +1088,12 @@
             hideAlerts();
             const email = typeof L.normalizeEmail === 'function' ? L.normalizeEmail($('loginEmail').value) : $('loginEmail').value.trim();
             if (!emailOk(email)) return showError('Type your email in the field first, then tap "Forgot password?".');
-            const client = await waitForClient(3000);
+            const client = await waitForClient(7000);
             if (!client) return showError('Authentication service unavailable right now. Refresh and try again.');
-            const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/auth.html' });
+            const resetRedirect = typeof L.buildOAuthRedirectUrl === 'function'
+                ? L.buildOAuthRedirectUrl(location.origin, location.pathname)
+                : (location.origin + location.pathname);
+            const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: resetRedirect });
             if (error) return showError(mapErr(error));
             showSuccess('Password reset email sent. Check your inbox.');
         };
@@ -937,7 +1108,7 @@
                 if (pw !== conf) return showError('Passwords do not match.');
                 const btn = $('recoveryBtn');
                 setLoading(btn, true);
-                const client = await waitForClient(3000);
+                const client = await waitForClient();
                 if (!client) {
                     setLoading(btn, false);
                     return showError('Authentication service unavailable right now. Refresh and try again.');
@@ -955,7 +1126,7 @@
         }
 
         // Bind auth session state once Supabase client is ready
-        waitForClient(3500).then(async (client) => {
+        waitForClient(7000).then(async (client) => {
             if (!client) {
                 if ($('configWarning')) $('configWarning').style.display = 'block';
                 if (window.tvScope) window.tvScope.syncUser(null);
@@ -976,6 +1147,14 @@
                 return true;
             };
 
+            const checkActiveTabConfirmation = async () => {
+                if (!inOtpStep || !awaitingEmailConfirmation || !pendingOtp) return;
+                try {
+                    const { data } = await client.auth.getSession();
+                    if (data && data.session) await checkEmailLinkConfirmed(data.session);
+                } catch (e) {}
+            };
+
             client.auth.onAuthStateChange(async (event, session) => {
                 if (isSubmittingAuth) return;
                 if (event === 'PASSWORD_RECOVERY') {
@@ -992,12 +1171,12 @@
             });
 
             window.addEventListener('storage', async (ev) => {
-                if (!inOtpStep || !awaitingEmailConfirmation || !pendingOtp) return;
                 if (!ev.key || !/^sb-.*-auth-token/.test(ev.key)) return;
-                try {
-                    const { data } = await client.auth.getSession();
-                    if (data && data.session) await checkEmailLinkConfirmed(data.session);
-                } catch (e) {}
+                await checkActiveTabConfirmation();
+            });
+            window.addEventListener('focus', checkActiveTabConfirmation);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) checkActiveTabConfirmation();
             });
 
             try {
