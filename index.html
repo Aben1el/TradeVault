@@ -556,7 +556,7 @@ if (typeof dashboard === 'undefined') {
                     email: user.email || '',
                     username: meta.username || prefix || 'trader',
                     full_name: meta.full_name || meta.name || '',
-                    avatar_url: meta.avatar_url || null,
+                    avatar_url: meta.avatar_url || meta.picture || null,
                     preferred_currency: 'USD',
                     timezone: 'UTC'
                 };
@@ -725,9 +725,27 @@ if (typeof dashboard === 'undefined') {
                 }
             };
 
+            const tvLandedFromOAuth = (location.hash || '').includes('access_token=') || (location.search || '').includes('code=');
             tvCheckAuth().then(u => {
                 if (window.tvClient && !u && currentView === 'journal') {
                     location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal');
+                    return;
+                }
+                if (u && tvLandedFromOAuth) {
+                    let storedNext = '';
+                    try {
+                        storedNext = sessionStorage.getItem('tv_oauth_next') || '';
+                        sessionStorage.removeItem('tv_oauth_next');
+                    } catch (e) {}
+                    if (storedNext === 'profile.html') {
+                        location.href = 'profile.html';
+                        return;
+                    }
+                    if (storedNext === 'index.html') {
+                        if (history.replaceState) history.replaceState(null, '', 'index.html');
+                        return;
+                    }
+                    setView('journal', true);
                 }
             });
 
