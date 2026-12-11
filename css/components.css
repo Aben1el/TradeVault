@@ -35,16 +35,21 @@ select.form-control { cursor: pointer; }
 /* Modal */
 .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.72);
     display: none; align-items: center; justify-content: center; z-index: 1050; padding: 1rem;
 }
 .modal-overlay.active { display: flex; }
 .modal {
     background: var(--bg-secondary); border: 1px solid var(--border-color);
     border-radius: 12px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto;
-    animation: modalSlideIn 0.3s ease;
+    animation: modalGrowIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
 }
-@keyframes modalSlideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes modalGrowIn {
+    from { opacity: 0; transform: scale3d(0.86, 0.86, 1); }
+    to { opacity: 1; transform: scale3d(1, 1, 1); }
+}
 .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
 .modal-header h2 { font-size: 1.5rem; font-weight: 600; }
 .modal-close { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.5rem; border-radius: 6px; transition: all var(--transition-fast); }

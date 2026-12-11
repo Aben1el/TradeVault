@@ -112,4 +112,21 @@ test('generateRawNonce, bytesToHex, and sha256Hex produce valid SHA-256 hex nonc
     assert.match(mapAuthErrorMessage(new Error('Passed nonce and nonce in id_token')), /security check failed/i);
 });
 
+test('getOtpPromptCopy and resolveOtpVerifyTypes differentiate login confirmation vs signup verification', () => {
+    const loginCopy = authLogic.getOtpPromptCopy('login');
+    assert.match(loginCopy.title, /confirm it/i);
+    assert.equal(loginCopy.submitLabel, 'Verify & Log In');
+    assert.match(loginCopy.backLabel, /Back to Log In/i);
+
+    const signupCopy = authLogic.getOtpPromptCopy('signup');
+    assert.equal(signupCopy.title, 'Verify your email');
+    assert.equal(signupCopy.submitLabel, 'Verify & Continue');
+
+    assert.deepEqual(authLogic.resolveOtpVerifyTypes('email'), ['email', 'magiclink']);
+    assert.deepEqual(authLogic.resolveOtpVerifyTypes('signup'), ['signup', 'email']);
+
+    assert.equal(authLogic.isMatchingConfirmedSession({ user: { email: 'Trader@Example.com' } }, 'trader@example.com'), true);
+    assert.equal(authLogic.isMatchingConfirmedSession({ user: { email: 'other@example.com' } }, 'trader@example.com'), false);
+    assert.equal(authLogic.isMatchingConfirmedSession(null, 'trader@example.com'), false);
+});
 

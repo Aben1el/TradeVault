@@ -13,10 +13,11 @@
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="css/main.css?v=19">
-    <link rel="stylesheet" href="css/components.css?v=3">
-    <link rel="stylesheet" href="css/dashboard.css?v=7">
+    <link rel="stylesheet" href="css/components.css?v=4">
+    <link rel="stylesheet" href="css/dashboard.css?v=8">
     <link rel="stylesheet" href="css/trades.css?v=5">
     <link rel="stylesheet" href="css/news.css?v=3">
+    <link rel="stylesheet" href="css/theme-dark.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -38,10 +39,10 @@
         .btn:active { transform: translateY(0) scale(0.97) !important; }
         .table-action-btn { transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
         .table-action-btn:active { transform: scale(0.88) !important; }
-        .modal-overlay { animation: overlayFade 0.25s ease; }
+        .modal-overlay { animation: overlayFade 0.16s ease-out; }
         @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
-        .modal { animation: modalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-        @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+        .modal { animation: modalGrowIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important; transform-origin: center center; }
+        @keyframes modalGrowIn { from { opacity: 0; transform: scale3d(0.74, 0.74, 1); } to { opacity: 1; transform: scale3d(1, 1, 1); } }
         .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card { animation: cardIn 0.55s var(--ease-smooth) backwards; }
         .section.active .chart-container { animation: chartCardIn 0.55s var(--ease-smooth) backwards; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -434,12 +435,6 @@
                     <div id="settingsAccountsList" class="settings-acc-list"></div>
                 </div>
                 <div class="settings-card">
-                    <h3>Profile</h3>
-                    <div class="form-group"><label>Your Name</label><input type="text" class="form-control" id="settingsName" placeholder="Trader"></div>
-                    <div class="form-group"><label>Starting Balance ($)</label><input type="number" class="form-control" id="settingsBalance" step="0.01" placeholder="10000"></div>
-                    <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
-                </div>
-                <div class="settings-card">
                     <h3>Broker & Platform Connections</h3>
                     <div class="broker-status"><span class="broker-chip">Architecture ready · integrations pending backend</span></div>
                     <p class="broker-note">MT4/MT5, Exness and cTrader require a <strong>server-side bridge</strong> (OAuth / EA webhook) with encrypted credentials. GitHub Pages can't store secrets safely, so real sync will run on <strong>Supabase Edge Functions</strong> in a future phase. Today, the supported sync path is <strong>CSV import</strong> (Trades → Import CSV).</p>
@@ -494,21 +489,21 @@
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=3"></script>
+    <script src="js/config.js?v=7"></script>
     <script src="js/trades-logic.js?v=2"></script>
-    <script src="js/db.js?v=15"></script>
+    <script src="js/db.js?v=17"></script>
     <script src="js/scroll-fx.js?v=3"></script>
     <script src="js/utils.js?v=3"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=13"></script> 
+    <script src="js/dashboard.js?v=14"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js?v=8"></script>
+    <script src="js/trades.js?v=9"></script>
     <script src="js/daily-plan.js?v=2"></script>
     <script src="js/strategies.js"></script>
     <script src="js/psychology.js"></script>
@@ -726,12 +721,31 @@ if (typeof dashboard === 'undefined') {
             };
 
             const tvLandedFromOAuth = (location.hash || '').includes('access_token=') || (location.search || '').includes('code=');
-            tvCheckAuth().then(u => {
+            const tvConfirmChallengeId = new URLSearchParams(location.search).get('confirm') || '';
+            tvCheckAuth().then(async u => {
                 if (window.tvClient && !u && currentView === 'journal') {
                     location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal');
                     return;
                 }
-                if (u && tvLandedFromOAuth) {
+                if (u && (tvLandedFromOAuth || tvConfirmChallengeId)) {
+                    try {
+                        if (window.tvClient && window.tvClient.auth) {
+                            const { data: sData } = await window.tvClient.auth.getSession();
+                            const sess = sData && sData.session;
+                            if (sess && sess.access_token && sess.refresh_token) {
+                                await fetch('/api/auth-handoff/complete', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    keepalive: true,
+                                    body: JSON.stringify({
+                                        challengeId: tvConfirmChallengeId,
+                                        access_token: sess.access_token,
+                                        refresh_token: sess.refresh_token
+                                    })
+                                }).catch(() => {});
+                            }
+                        }
+                    } catch (e) {}
                     let storedNext = '';
                     try {
                         storedNext = sessionStorage.getItem('tv_oauth_next') || '';

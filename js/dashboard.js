@@ -225,9 +225,10 @@ class Dashboard {
             : ((!isNaN(savedBal) && savedBal > 0) ? savedBal : 0);
         const hasAccountOrBal = !!actAcc || (!isNaN(savedBal) && savedBal > 0);
         const balSub = hasAccountOrBal ? `Starting: ${formatCurrency(starting)}` : 'No account yet';
+        const balCls = hasAccountOrBal ? (s.currentBalance >= starting ? 'text-success' : 'text-danger') : '';
         el.innerHTML = `
             <div class="today-card"><div class="today-label">Today's P&L</div><div class="today-value ${s.todayPL >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(s.todayPL)}</div><div class="today-sub">${s.todayTrades} ${s.todayTrades === 1 ? 'trade' : 'trades'} today</div></div>
-            <div class="today-card"><div class="today-label">Current Balance</div><div class="today-value">${formatCurrency(s.currentBalance)}</div><div class="today-sub">${balSub}</div></div>
+            <div class="today-card today-card--balance"><div class="today-label">Current Balance</div><div class="today-value ${balCls}">${formatCurrency(s.currentBalance)}</div><div class="today-sub">${balSub}</div></div>
             <div class="today-card"><div class="today-label">Total P&L</div><div class="today-value ${s.totalPL >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(s.totalPL)}</div><div class="today-sub">All time</div></div>
             <div class="today-card"><div class="today-label">Trading Streak</div><div class="today-value ${s.streak.type === 'win' ? 'text-success' : s.streak.type === 'loss' ? 'text-danger' : ''}">${s.streak.count}${s.streak.type !== 'none' ? ' ' + (s.streak.type === 'win' ? (s.streak.count === 1 ? 'win' : 'wins') : (s.streak.count === 1 ? 'loss' : 'losses')) : ''}</div><div class="today-sub">Current streak</div></div>`;
     }

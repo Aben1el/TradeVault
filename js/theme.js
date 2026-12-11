@@ -10,13 +10,18 @@
         /* per-user background hook: none = Liquid Black */
         body::after { background-image: var(--tv-bg, none) !important; }
         html::before { opacity: var(--tv-veil-o, 1); }
-        /* Liquid Black depth: soft sheen so the glass has something to refract (dark mode only) */
+        /* Liquid Black depth: dimensional obsidian mist so the glass has luminous light to refract (dark mode only) */
         html:not([data-theme="light"]):not(.tv-has-bg) body {
+          background-color: #07080B !important;
           background-image:
-            radial-gradient(70% 55% at 50% -5%, rgba(217,224,231,.06), transparent 70%),
-            radial-gradient(45% 40% at 88% 112%, rgba(107,115,125,.09), transparent 70%) !important;
+            radial-gradient(62% 50% at 15% 4%, rgba(212, 219, 228, 0.20), transparent 64%),
+            radial-gradient(50% 44% at 86% 16%, rgba(168, 176, 188, 0.15), transparent 64%),
+            radial-gradient(46% 40% at 50% 48%, rgba(202, 208, 218, 0.085), transparent 66%),
+            radial-gradient(60% 48% at 52% 96%, rgba(182, 190, 202, 0.18), transparent 68%),
+            linear-gradient(180deg, #0D0F13 0%, #050608 52%, #0B0D11 100%) !important;
         }
-        html:not([data-theme="light"]):not(.tv-has-bg) body::before { opacity: 1 !important; }
+        html:not([data-theme="light"]):not(.tv-has-bg)::before { background: transparent !important; opacity: 0 !important; }
+        html:not([data-theme="light"]):not(.tv-has-bg) body::before { opacity: 0.76 !important; }
         /* studio UI */
         .tv-studio { display: grid; gap: .8rem; }
         .tv-studio-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }

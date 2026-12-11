@@ -12,6 +12,496 @@ app.get(['/healthz', '/health'], (req, res) => {
 });
 
 const fs = require('fs');
+const nodemailer = require('nodemailer');
+const { createAuthHandoffStore } = require('./js/auth-handoff.js');
+const { createAuthCodeStore } = require('./js/auth-code-store.js');
+
+function resolveSupabasePublicConfig() {
+  let url = process.env.SUPABASE_URL || '';
+  let anonKey = process.env.SUPABASE_ANON_KEY || '';
+  if (!url || !anonKey) {
+    try {
+      const cfg = fs.readFileSync(path.join(__dirname, 'js', 'config.js'), 'utf8');
+      if (!url) {
+        const um = cfg.match(/const\s+TV_SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
+        if (um) url = um[1];
+      }
+      if (!anonKey) {
+        const km = cfg.match(/const\s+TV_SUPABASE_ANON_KEY\s*=\s*['"]([^'"]+)['"]/);
+        if (km) anonKey = km[1];
+      }
+    } catch (e) {}
+  }
+  return {
+    url: String(url || '').replace(/\/+$/, ''),
+    anonKey: String(anonKey || '')
+  };
+}
+
+const SUPABASE_CONFIG = resolveSupabasePublicConfig();
+const authHandoffStore = createAuthHandoffStore();
+const handoffCreateRate = new Map();
+
+function checkHandoffCreateRate(ip) {
+  const key = String(ip || 'unknown');
+  const now = Date.now();
+  const windowMs = 5 * 60 * 1000;
+  const maxPerWindow = 40;
+  const entry = handoffCreateRate.get(key);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    if (handoffCreateRate.size > 1000) handoffCreateRate.clear();
+    handoffCreateRate.set(key, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= maxPerWindow) return false;
+  entry.count += 1;
+  return true;
+}
+
+async function verifySupabaseAccessToken(accessToken) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return null;
+  if (typeof accessToken !== 'string' || accessToken.length < 20 || accessToken.length > 8192) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const resp = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/user`, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        apikey: SUPABASE_CONFIG.anonKey,
+        Accept: 'application/json'
+      }
+    });
+    if (!resp.ok) return null;
+    const user = await resp.json();
+    if (!user || typeof user.email !== 'string' || !user.email.trim()) return null;
+    return { id: user.id || '', email: user.email.trim().toLowerCase() };
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function signInSupabaseWithPassword(email, password) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
+    return { ok: false, status: 503, error: 'Authentication service is not configured.' };
+  }
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const rawPassword = String(password || '');
+  if (!cleanEmail || !rawPassword || rawPassword.length > 512) {
+    return { ok: false, status: 400, error: 'Enter a valid email and password.' };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const resp = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        email: cleanEmail,
+        password: rawPassword
+      })
+    });
+    const data = await resp.json().catch(() => null);
+    if (!resp.ok || !data || !data.access_token || !data.refresh_token) {
+      const msg = (data && (data.error_description || data.msg || data.message || data.error)) || 'Incorrect email or password.';
+      return { ok: false, status: resp.status === 400 ? 401 : resp.status, error: String(msg) };
+    }
+    const verifiedEmail = (data.user && typeof data.user.email === 'string' && data.user.email.trim())
+      ? data.user.email.trim().toLowerCase()
+      : cleanEmail;
+    return {
+      ok: true,
+      email: verifiedEmail,
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token
+    };
+  } catch (e) {
+    return { ok: false, status: 502, error: 'Could not reach authentication service. Please try again.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.use('/api/auth-handoff', express.json({ limit: '16kb' }));
+
+app.post('/api/auth-handoff/create', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkHandoffCreateRate(req.ip)) {
+    return res.status(429).json({ ok: false, error: 'Too many confirmation requests. Wait a moment and try again.' });
+  }
+  const email = req.body && typeof req.body.email === 'string' ? req.body.email : '';
+  const created = authHandoffStore.createChallenge(email);
+  if (!created) {
+    return res.status(400).json({ ok: false, error: 'Valid email required.' });
+  }
+  return res.status(200).json({
+    ok: true,
+    challengeId: created.challengeId,
+    pollSecret: created.pollSecret,
+    expiresAt: created.expiresAt
+  });
+});
+
+app.post('/api/auth-handoff/complete', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  const accessToken = req.body && typeof req.body.access_token === 'string' ? req.body.access_token : '';
+  const refreshToken = req.body && typeof req.body.refresh_token === 'string' ? req.body.refresh_token : '';
+  if (!accessToken || !refreshToken) {
+    return res.status(400).json({ ok: false, error: 'Session tokens required.' });
+  }
+  const verifiedUser = await verifySupabaseAccessToken(accessToken);
+  if (!verifiedUser) {
+    return res.status(401).json({ ok: false, error: 'Could not verify session token.' });
+  }
+  const result = authHandoffStore.completeChallenge({
+    challengeId,
+    verifiedEmail: verifiedUser.email,
+    accessToken,
+    refreshToken
+  });
+  return res.status(200).json({ ok: true, matched: !!result.matched });
+});
+
+app.post('/api/auth-handoff/poll', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  const pollSecret = req.body && typeof req.body.pollSecret === 'string' ? req.body.pollSecret : '';
+  const result = authHandoffStore.pollChallenge(challengeId, pollSecret);
+  if (result.status === 'invalid') {
+    return res.status(400).json({ ok: false, status: 'invalid' });
+  }
+  if (result.status === 'unauthorized') {
+    return res.status(401).json({ ok: false, status: 'unauthorized' });
+  }
+  if (result.status === 'confirmed') {
+    return res.status(200).json({
+      ok: true,
+      status: 'confirmed',
+      access_token: result.access_token,
+      refresh_token: result.refresh_token
+    });
+  }
+  return res.status(200).json({ ok: true, status: result.status });
+});
+
+// ---- 6-Digit Email Verification Code Sender (Gmail App Password / SMTP / Resend) ----
+const authCodeStore = createAuthCodeStore();
+const authCodeIpRate = new Map();
+
+function checkAuthCodeRate(key, maxPerWindow = 25, windowMs = 5 * 60 * 1000) {
+  const bucketKey = String(key || 'unknown');
+  const now = Date.now();
+  const entry = authCodeIpRate.get(bucketKey);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    if (authCodeIpRate.size > 1500) authCodeIpRate.clear();
+    authCodeIpRate.set(bucketKey, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= maxPerWindow) return false;
+  entry.count += 1;
+  return true;
+}
+
+function getMailProviderConfig() {
+  const gmailUser = String(process.env.GMAIL_USER || '').trim();
+  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '').trim();
+  if (gmailUser && gmailPass) {
+    return {
+      provider: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      user: gmailUser,
+      pass: gmailPass,
+      from: String(process.env.EMAIL_FROM || '').trim() || `TradeVault <${gmailUser}>`
+    };
+  }
+
+  const smtpHost = String(process.env.SMTP_HOST || '').trim();
+  const smtpUser = String(process.env.SMTP_USER || '').trim();
+  const smtpPass = String(process.env.SMTP_PASS || '').trim();
+  if (smtpHost && smtpUser && smtpPass) {
+    const port = parseInt(process.env.SMTP_PORT || '465', 10) || 465;
+    return {
+      provider: 'smtp',
+      host: smtpHost,
+      port,
+      secure: port === 465,
+      user: smtpUser,
+      pass: smtpPass,
+      from: String(process.env.EMAIL_FROM || '').trim() || `TradeVault <${smtpUser}>`
+    };
+  }
+
+  const resendKey = String(process.env.RESEND_API_KEY || '').trim();
+  if (resendKey) {
+    return {
+      provider: 'resend',
+      apiKey: resendKey,
+      from: String(process.env.EMAIL_FROM || '').trim() || 'TradeVault <onboarding@resend.dev>'
+    };
+  }
+
+  return null;
+}
+
+async function sendVerificationCodeEmail({ to, code, purpose }) {
+  const cfg = getMailProviderConfig();
+  if (!cfg) {
+    const err = new Error('Email sender is not configured yet.');
+    err.code = 'MAILER_NOT_CONFIGURED';
+    throw err;
+  }
+  if (!/^\d{6}$/.test(String(code || ''))) {
+    throw new Error('Invalid verification code format.');
+  }
+
+  const actionLabel = purpose === 'signup' ? 'create your TradeVault account' : 'sign in to TradeVault';
+  const subject = `TradeVault verification code: ${code}`;
+  const text = [
+    `Your TradeVault verification code is: ${code}`,
+    '',
+    `Enter this 6-digit code in TradeVault to ${actionLabel}.`,
+    'This code expires in 10 minutes and can only be used once.',
+    '',
+    'If you did not request this code, you can safely ignore this email.'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:460px;margin:0 auto;padding:28px 24px;background:#0f1115;color:#f3f4f6;border-radius:16px;border:1px solid #262a33;">
+      <div style="font-size:20px;font-weight:800;letter-spacing:-0.04em;color:#ffffff;margin-bottom:18px;">TrV · TradeVault</div>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#d1d5db;">Use this 6-digit code to ${actionLabel}:</p>
+      <div style="margin:20px 0;padding:18px 16px;background:#171a21;border:1px solid #2e3440;border-radius:12px;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:0.32em;color:#ffffff;">${code}</div>
+      <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#9ca3af;">This code expires in 10 minutes and can only be used once.</p>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;">If you didn’t try to sign in, you can safely ignore this email.</p>
+    </div>
+  `.trim();
+
+  if (cfg.provider === 'resend') {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          Authorization: `Bearer ${cfg.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: cfg.from,
+          to: [to],
+          subject,
+          text,
+          html
+        })
+      });
+      if (!resp.ok) {
+        let detail = `Resend HTTP ${resp.status}`;
+        try {
+          const body = await resp.json();
+          if (body && body.message) detail = String(body.message);
+        } catch (e) {}
+        throw new Error(detail);
+      }
+      return { provider: 'resend' };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: {
+      user: cfg.user,
+      pass: cfg.pass
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 12000
+  });
+
+  await transporter.sendMail({
+    from: cfg.from,
+    to,
+    subject,
+    text,
+    html
+  });
+  return { provider: cfg.provider };
+}
+
+app.use('/api/auth-code', express.json({ limit: '16kb' }));
+
+app.get('/api/auth-code/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = getMailProviderConfig();
+  return res.status(200).json({
+    ok: true,
+    configured: !!cfg,
+    provider: cfg ? cfg.provider : null
+  });
+});
+
+app.post('/api/auth-code/send', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkAuthCodeRate(`send:${req.ip}`, 20, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many code requests. Wait a few minutes and try again.' });
+  }
+
+  const purpose = req.body && req.body.purpose === 'signup' ? 'signup' : 'login';
+  const reqEmail = req.body && typeof req.body.email === 'string' ? req.body.email : '';
+  const reqPassword = req.body && typeof req.body.password === 'string' ? req.body.password : '';
+  let accessToken = req.body && typeof req.body.access_token === 'string' ? req.body.access_token : '';
+  let refreshToken = req.body && typeof req.body.refresh_token === 'string' ? req.body.refresh_token : '';
+  let verifiedEmail = '';
+
+  if (reqEmail && reqPassword) {
+    const authRes = await signInSupabaseWithPassword(reqEmail, reqPassword);
+    if (!authRes.ok) {
+      return res.status(authRes.status || 401).json({ ok: false, error: authRes.error });
+    }
+    verifiedEmail = authRes.email;
+    accessToken = authRes.accessToken;
+    refreshToken = authRes.refreshToken;
+  } else {
+    if (!accessToken || !refreshToken) {
+      return res.status(400).json({ ok: false, error: 'Valid login credentials required.' });
+    }
+    const verifiedUser = await verifySupabaseAccessToken(accessToken);
+    if (!verifiedUser) {
+      return res.status(401).json({ ok: false, error: 'Could not verify your login session. Please try again.' });
+    }
+    verifiedEmail = verifiedUser.email;
+  }
+
+  if (!getMailProviderConfig()) {
+    return res.status(503).json({
+      ok: false,
+      code: 'MAILER_NOT_CONFIGURED',
+      error: 'Email sender not set up yet. Add GMAIL_USER and GMAIL_APP_PASSWORD in Secrets, then try again.'
+    });
+  }
+
+  const created = authCodeStore.createChallenge({
+    verifiedEmail,
+    accessToken,
+    refreshToken,
+    purpose
+  });
+  if (!created.ok) {
+    return res.status(400).json({ ok: false, error: 'Unable to start verification.' });
+  }
+
+  try {
+    await sendVerificationCodeEmail({
+      to: created.email,
+      code: created.code,
+      purpose
+    });
+    return res.status(200).json({
+      ok: true,
+      challengeId: created.challengeId,
+      challengeSecret: created.challengeSecret,
+      email: created.email,
+      expiresAt: created.expiresAt
+    });
+  } catch (err) {
+    authCodeStore.deleteChallenge(created.challengeId);
+    const msg = err && err.message ? String(err.message) : 'Failed to send verification email.';
+    return res.status(502).json({
+      ok: false,
+      code: err && err.code === 'MAILER_NOT_CONFIGURED' ? 'MAILER_NOT_CONFIGURED' : 'MAIL_SEND_FAILED',
+      error: `Could not send verification email (${msg}). Check your email Secrets and try again.`
+    });
+  }
+});
+
+app.post('/api/auth-code/resend', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkAuthCodeRate(`resend:${req.ip}`, 15, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many resend requests. Wait a moment and try again.' });
+  }
+
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  const challengeSecret = req.body && typeof req.body.challengeSecret === 'string' ? req.body.challengeSecret : '';
+  const rotated = authCodeStore.rotateCodeForResend(challengeId, challengeSecret);
+
+  if (!rotated.ok) {
+    if (rotated.status === 'cooldown') {
+      return res.status(429).json({
+        ok: false,
+        error: `Please wait ${rotated.retryAfterSec || 45}s before requesting another code.`
+      });
+    }
+    if (rotated.status === 'unauthorized') {
+      return res.status(401).json({ ok: false, error: 'Invalid verification session.' });
+    }
+    return res.status(410).json({ ok: false, error: 'Verification session expired. Go back and log in again.' });
+  }
+
+  try {
+    await sendVerificationCodeEmail({
+      to: rotated.email,
+      code: rotated.code,
+      purpose: rotated.purpose
+    });
+    return res.status(200).json({ ok: true, expiresAt: rotated.expiresAt });
+  } catch (err) {
+    const msg = err && err.message ? String(err.message) : 'Failed to send verification email.';
+    return res.status(502).json({
+      ok: false,
+      error: `Could not resend verification email (${msg}).`
+    });
+  }
+});
+
+app.post('/api/auth-code/verify', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkAuthCodeRate(`verify:${req.ip}`, 30, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many verification attempts. Please wait and try again.' });
+  }
+
+  const challengeId = req.body && typeof req.body.challengeId === 'string' ? req.body.challengeId : '';
+  const challengeSecret = req.body && typeof req.body.challengeSecret === 'string' ? req.body.challengeSecret : '';
+  const code = req.body && typeof req.body.code === 'string' ? req.body.code : '';
+  const result = authCodeStore.verifyChallenge(challengeId, challengeSecret, code);
+
+  if (result.status === 'verified') {
+    return res.status(200).json({
+      ok: true,
+      access_token: result.access_token,
+      refresh_token: result.refresh_token
+    });
+  }
+  if (result.status === 'invalid_code') {
+    return res.status(400).json({ ok: false, error: 'Enter the 6-digit code sent to your email.' });
+  }
+  if (result.status === 'unauthorized' || result.status === 'invalid') {
+    return res.status(401).json({ ok: false, error: 'Invalid verification session. Go back and log in again.' });
+  }
+  if (result.status === 'locked') {
+    return res.status(429).json({ ok: false, error: 'Too many incorrect codes. Go back and log in again.' });
+  }
+  if (result.status === 'expired') {
+    return res.status(410).json({ ok: false, error: 'Code expired. Go back and log in again for a fresh code.' });
+  }
+  return res.status(400).json({
+    ok: false,
+    error: `Incorrect code. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? '' : 's'} remaining.`
+  });
+});
 
 const NEWS_JSON_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 const NEWS_XML_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.xml';
@@ -288,6 +778,8 @@ app.get('/api/news', async (req, res) => {
 
 const BLOCKED_BASENAMES = new Set([
   'server.js',
+  'auth-handoff.js',
+  'auth-code-store.js',
   'package.json',
   'package-lock.json',
   'bun.lock',

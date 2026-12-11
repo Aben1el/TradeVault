@@ -124,6 +124,33 @@
         }
     }
 
+    function getOtpPromptCopy(flow) {
+        if (flow === 'login') {
+            return {
+                title: "Confirm it\u2019s you",
+                subPrefix: 'We sent a confirmation email to',
+                submitLabel: 'Verify & Log In',
+                backLabel: '\u2190 Back to Log In'
+            };
+        }
+        return {
+            title: 'Verify your email',
+            subPrefix: 'We sent a verification email to',
+            submitLabel: 'Verify & Continue',
+            backLabel: '\u2190 Use a different email'
+        };
+    }
+
+    function resolveOtpVerifyTypes(primaryType) {
+        if (primaryType === 'signup') return ['signup', 'email'];
+        return ['email', 'magiclink'];
+    }
+
+    function isMatchingConfirmedSession(session, expectedEmail) {
+        if (!session || !session.user || !session.user.email || !expectedEmail) return false;
+        return normalizeEmail(session.user.email) === normalizeEmail(expectedEmail);
+    }
+
     const api = {
         sanitizeNextTarget,
         normalizeEmail,
@@ -139,7 +166,10 @@
         bytesToHex,
         generateRawNonce,
         sha256Hex,
-        isEmbeddedWindow
+        isEmbeddedWindow,
+        getOtpPromptCopy,
+        resolveOtpVerifyTypes,
+        isMatchingConfirmedSession
     };
 
     if (typeof window !== 'undefined') {

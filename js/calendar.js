@@ -2,7 +2,7 @@
 (function () {
     if (!document.querySelector('link[href*="css/calendar.css"]')) {
         const css = document.createElement('link');
-        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=11';
+        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=14';
         document.head.appendChild(css);
     }
 
@@ -33,18 +33,38 @@
         </div>`;
     }
 
-    function closePopup() {
+    function closePopup(immediate = false) {
         const ov = document.getElementById('tvCalPopupOverlay');
-        if (!ov || ov.classList.contains('is-closing')) return;
-        const pop = ov.querySelector('.tv-cal-popup');
-        ov.classList.add('is-closing');
-        const finish = () => { if (ov.parentNode) ov.remove(); };
-        if (pop) {
-            pop.addEventListener('animationend', (e) => {
-                if (e.target === pop && e.animationName === 'tvCalSpringOut') finish();
-            }, { once: true });
+        if (!ov) return;
+        if (immediate) {
+            ov.remove();
+            return;
         }
-        setTimeout(finish, 210);
+        if (ov.classList.contains('is-closing')) return;
+        ov.classList.add('is-closing');
+        const pop = ov.querySelector('.tv-cal-popup');
+        const finish = () => { if (ov.parentNode) ov.remove(); };
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced && pop && typeof pop.animate === 'function') {
+            const dx = Math.round((ov.__tvDx || 0) * 0.45);
+            const dy = Math.round((ov.__tvDy || 0) * 0.45);
+            ov.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: 155,
+                easing: 'ease-in',
+                fill: 'forwards'
+            });
+            const anim = pop.animate(
+                [
+                    { opacity: 1, transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)' },
+                    { opacity: 0, transform: `translate3d(${dx}px, ${dy}px, 0) scale3d(0.68, 0.68, 1)` }
+                ],
+                { duration: 165, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+            );
+            anim.onfinish = finish;
+            setTimeout(finish, 220);
+        } else {
+            finish();
+        }
     }
 
     function openPopup(title, list, sourceRect) {
@@ -52,9 +72,10 @@
         const old = document.getElementById('tvCalPopupOverlay');
         if (old) old.remove();
 
+        const tradeById = new Map();
         const totalPl = list.reduce((s, t) => s + (Number(t.profitLoss) || 0), 0);
         const netCls = totalPl > 0 ? 'win' : totalPl < 0 ? 'loss' : 'flat';
-        const itemsHtml = list.map((t, idx) => {
+        const itemsHtml = list.map((t) => {
             const dir = String(t.direction || '').toLowerCase();
             const pl = Number(t.profitLoss) || 0;
             const levels = [
@@ -71,8 +92,9 @@
             ].filter(Boolean);
             const note = (t.notes || '').trim();
             const idStr = String(t.id ?? '');
+            if (idStr) tradeById.set(idStr, t);
             return `
-            <div class="tv-cal-pop-item" style="--tv-row-delay:${Math.min(idx, 5) * 55 + 70}ms;">
+            <div class="tv-cal-pop-item">
                 <div class="tv-cal-pop-top">
                     <div class="tv-cal-pop-left">
                         <span class="badge ${dir === 'long' ? 'badge-long' : 'badge-short'}">${esc(t.direction || 'N/A')}</span>
@@ -94,14 +116,21 @@
         const ov = document.createElement('div');
         ov.id = 'tvCalPopupOverlay';
         ov.className = 'tv-cal-pop-overlay';
-        if (sourceRect) {
-            const cx = sourceRect.left + sourceRect.width / 2;
-            const cy = sourceRect.top + sourceRect.height / 2;
-            const dx = Math.max(-220, Math.min(220, Math.round(cx - window.innerWidth / 2)));
-            const dy = Math.max(-220, Math.min(220, Math.round(cy - window.innerHeight / 2)));
-            ov.style.setProperty('--tv-pop-dx', dx + 'px');
-            ov.style.setProperty('--tv-pop-dy', dy + 'px');
+        let dx = 0, dy = 0;
+        if (sourceRect && window.innerWidth > 0 && window.innerHeight > 0) {
+            const cellCx = sourceRect.left + sourceRect.width / 2;
+            const cellCy = sourceRect.top + sourceRect.height / 2;
+            dx = Math.max(-110, Math.min(110, Math.round((cellCx - window.innerWidth / 2) * 0.34)));
+            dy = Math.max(-84, Math.min(84, Math.round((cellCy - window.innerHeight / 2) * 0.34)));
+            const cxPct = (cellCx / window.innerWidth) * 100;
+            const cyPct = (cellCy / window.innerHeight) * 100;
+            const ox = Math.max(22, Math.min(78, Math.round(cxPct)));
+            const oy = Math.max(22, Math.min(78, Math.round(cyPct)));
+            ov.style.setProperty('--tv-pop-ox', ox + '%');
+            ov.style.setProperty('--tv-pop-oy', oy + '%');
         }
+        ov.__tvDx = dx;
+        ov.__tvDy = dy;
         ov.innerHTML = `
             <div class="tv-cal-popup" role="dialog" aria-modal="true" aria-label="${esc(title)}">
                 <div class="tv-cal-pop-head">
@@ -118,6 +147,22 @@
             </div>`;
 
         document.body.appendChild(ov);
+        const popEl = ov.querySelector('.tv-cal-popup');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced && popEl && typeof popEl.animate === 'function') {
+            ov.animate([{ opacity: 0 }, { opacity: 1 }], {
+                duration: 200,
+                easing: 'ease-out',
+                fill: 'both'
+            });
+            popEl.animate(
+                [
+                    { opacity: 0, transform: `translate3d(${dx}px, ${dy}px, 0) scale3d(0.45, 0.45, 1)` },
+                    { opacity: 1, transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)' }
+                ],
+                { duration: 260, easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)', fill: 'both' }
+            );
+        }
         const onKey = (e) => { if (e.key === 'Escape') { document.removeEventListener('keydown', onKey); closePopup(); } };
         document.addEventListener('keydown', onKey);
         ov.addEventListener('click', (e) => {
@@ -129,10 +174,11 @@
             const fullBtn = e.target.closest('.tv-cal-pop-full');
             if (fullBtn) {
                 const tid = fullBtn.dataset.fullId;
+                const tradeObj = tradeById.get(tid) || null;
                 document.removeEventListener('keydown', onKey);
-                closePopup();
+                closePopup(true);
                 if (window.trades && typeof window.trades.showTradeDetail === 'function') {
-                    setTimeout(() => window.trades.showTradeDetail(tid), 110);
+                    window.trades.showTradeDetail(tid, tradeObj);
                 }
             }
         });
@@ -140,10 +186,6 @@
 
     function triggerCell(cell) {
         if (!cell || !cell.classList.contains('has-trades')) return;
-        cell.classList.remove('is-popping');
-        void cell.offsetWidth;
-        cell.classList.add('is-popping');
-        setTimeout(() => cell.classList.remove('is-popping'), 360);
         const { y, m, byDay, byWeek } = calState;
         const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const rect = cell.getBoundingClientRect();

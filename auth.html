@@ -9,7 +9,8 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="stylesheet" href="css/main.css?v=20">
-    <link rel="stylesheet" href="css/auth.css?v=10">
+    <link rel="stylesheet" href="css/auth.css?v=12">
+    <link rel="stylesheet" href="css/theme-dark.css?v=2">
     <link rel="stylesheet" href="css/theme-light.css?v=8">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
@@ -66,7 +67,7 @@
                     <button type="button" class="link-btn" id="forgotBtn">Forgot password?</button>
                 </div>
                 <button class="btn btn-primary auth-submit" id="loginBtn" type="submit">Log In</button>
-                <button type="button" class="auth-alt-btn" id="emailCodeToggleBtn">Use a one-time email code instead</button>
+                <div class="pw-hint" style="text-align:center;">We’ll email a 6-digit code to confirm it’s you.</div>
             </form>
 
             <form id="signupForm" class="auth-form" style="display:none;" novalidate>
@@ -103,18 +104,18 @@
 
             <form id="otpForm" class="auth-form" style="display:none;" novalidate>
                 <div>
-                    <div class="auth-rec-title">Verify your email</div>
-                    <div class="auth-rec-sub">We sent a verification code to <strong id="otpEmailDisplay"></strong>.</div>
+                    <div class="auth-rec-title" id="otpTitle">Confirm it’s you</div>
+                    <div class="auth-rec-sub"><span id="otpSubPrefix">We sent a 6-digit code to</span> <strong id="otpEmailDisplay"></strong>.</div>
                 </div>
                 <div class="form-group">
-                    <label for="otpCode">Verification code</label>
-                    <input class="form-control otp-input" type="text" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000" required>
-                    <div class="pw-hint">Enter the 6-digit code from your email (or click the verification link in your inbox).</div>
+                    <label for="otpCode">6-digit verification code</label>
+                    <input class="form-control otp-input" type="text" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+                    <div class="pw-hint" id="otpHint">Enter the 6-digit code from your inbox. Expires in 10 minutes.</div>
                 </div>
-                <button class="btn btn-primary auth-submit" id="verifyOtpBtn" type="submit">Verify &amp; Continue</button>
+                <button class="btn btn-primary auth-submit" id="verifyOtpBtn" type="submit">Verify &amp; Log In</button>
                 <div class="auth-otp-actions">
                     <button type="button" class="link-btn" id="resendOtpBtn">Resend code</button>
-                    <button type="button" class="link-btn" id="otpBackBtn">← Use a different email</button>
+                    <button type="button" class="link-btn" id="otpBackBtn">← Back to Log In</button>
                 </div>
             </form>
 
@@ -150,10 +151,10 @@
     <!-- Supabase loader: tries UMD build, falls back to ESM. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=6"></script>
+    <script src="js/config.js?v=7"></script>
     <script src="js/utils.js?v=3"></script>
-    <script src="js/auth-logic.js?v=4"></script>
-    <script src="js/auth.js?v=8"></script>
+    <script src="js/auth-logic.js?v=6"></script>
+    <script src="js/auth.js?v=13"></script>
     <script src="js/scroll-fx.js?v=5"></script>
 </body>
 </html>

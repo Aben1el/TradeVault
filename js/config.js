@@ -19,7 +19,7 @@ window.tvClient = null;
             : t;
     }
     const s = document.createElement('script');
-    s.src = 'js/theme.js?v=5';
+    s.src = 'js/theme.js?v=7';
     document.body.appendChild(s);
 })();
 

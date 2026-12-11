@@ -1,0 +1,527 @@
+/* ============ DARK THEME — OBSIDIAN LIQUID GLASS (UNIFIED) ============ */
+html:not([data-theme="light"]) {
+    color-scheme: dark;
+    overflow-x: clip;
+    --bg-primary: #07080B;
+    --bg-secondary: rgba(14, 16, 20, 0.74);
+    --bg-tertiary: rgba(255, 255, 255, 0.068);
+    --bg-card: linear-gradient(135deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.036) 50%, rgba(235, 240, 248, 0.082) 100%);
+    --bg-glass: rgba(255, 255, 255, 0.07);
+    --text-primary: #F5F7FA;
+    --text-secondary: #B8C0CC;
+    --text-tertiary: #87909E;
+    --accent-primary: #EAEFF5;
+    --accent-secondary: #BFC7D2;
+    --accent-gradient: linear-gradient(135deg, #F8FAFC 0%, #CBD2DC 100%);
+    --success: #34D399;
+    --danger: #F87171;
+    --warning: #FBBF24;
+    --success-bg: rgba(52, 211, 153, 0.14);
+    --danger-bg: rgba(248, 113, 113, 0.14);
+    --border-color: rgba(255, 255, 255, 0.155);
+    --border-hover: rgba(255, 255, 255, 0.27);
+    --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.60);
+}
+
+/* Dimensional Smoked Obsidian Canvas (gives translucent black glass silver-pearl light to refract) */
+html:not([data-theme="light"]):not(.tv-has-bg) body,
+html:not([data-theme="light"]):not(.tv-has-bg) .auth-body,
+html:not([data-theme="light"]):not(.tv-has-bg) .profile-body {
+    overflow-x: clip;
+    background-color: #07080B !important;
+    background-image:
+        radial-gradient(62% 50% at 15% 4%, rgba(212, 219, 228, 0.20), transparent 64%),
+        radial-gradient(50% 44% at 86% 16%, rgba(168, 176, 188, 0.15), transparent 64%),
+        radial-gradient(46% 40% at 50% 48%, rgba(202, 208, 218, 0.085), transparent 66%),
+        radial-gradient(60% 48% at 52% 96%, rgba(182, 190, 202, 0.18), transparent 68%),
+        linear-gradient(180deg, #0D0F13 0%, #050608 52%, #0B0D11 100%) !important;
+    color: #F5F7FA;
+}
+
+/* Remove heavy black veil when no custom user image is active */
+html:not([data-theme="light"]):not(.tv-has-bg)::before {
+    background: transparent !important;
+    opacity: 0 !important;
+}
+
+/* Soft drifting ambient silver-mist light pools behind glass */
+html:not([data-theme="light"]):not(.tv-has-bg) body::before {
+    opacity: 0.76 !important;
+    background:
+        radial-gradient(38% 34% at 22% 18%, rgba(235, 240, 246, 0.14), transparent 60%),
+        radial-gradient(32% 30% at 78% 30%, rgba(176, 184, 196, 0.14), transparent 60%),
+        radial-gradient(36% 38% at 50% 84%, rgba(224, 230, 238, 0.11), transparent 60%) !important;
+}
+
+html:not([data-theme="light"]) .main-content::before {
+    background: radial-gradient(ellipse at center, rgba(230, 235, 242, 0.075) 0%, transparent 62%);
+}
+
+/* Smooth theme switching */
+html:not([data-theme="light"]) body,
+html:not([data-theme="light"]) .trade-card,
+html:not([data-theme="light"]) .stat-card,
+html:not([data-theme="light"]) .today-card,
+html:not([data-theme="light"]) .chart-container,
+html:not([data-theme="light"]) .tv-cal,
+html:not([data-theme="light"]) #tvNavbar {
+    transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* ============ PRIMARY & SECONDARY LIQUID GLASS CARDS ============ */
+html:not([data-theme="light"]) .card,
+html:not([data-theme="light"]) .today-card,
+html:not([data-theme="light"]) .stat-card,
+html:not([data-theme="light"]) .chart-container,
+html:not([data-theme="light"]) .trade-card,
+html:not([data-theme="light"]) .strategy-card,
+html:not([data-theme="light"]) .goal-card,
+html:not([data-theme="light"]) .calculator-card,
+html:not([data-theme="light"]) .settings-card,
+html:not([data-theme="light"]) .insights-container,
+html:not([data-theme="light"]) .emotion-stats,
+html:not([data-theme="light"]) .review-form-card,
+html:not([data-theme="light"]) .review-item,
+html:not([data-theme="light"]) .table-container,
+html:not([data-theme="light"]) .tv-cal,
+html:not([data-theme="light"]) .funded-card,
+html:not([data-theme="light"]) .score-card,
+html:not([data-theme="light"]) .coach-card,
+html:not([data-theme="light"]) .onb-card,
+html:not([data-theme="light"]) .quote-card,
+html:not([data-theme="light"]) .plan-card,
+html:not([data-theme="light"]) .plan-card2,
+html:not([data-theme="light"]) .week-card,
+html:not([data-theme="light"]) .profile-card,
+html:not([data-theme="light"]) .edit-card,
+html:not([data-theme="light"]) .pstat,
+html:not([data-theme="light"]) .auth-card,
+html:not([data-theme="light"]) .profile-fallback-card,
+html:not([data-theme="light"]) .badge-grid-wrap,
+html:not([data-theme="light"]) .journal-plan-card,
+html:not([data-theme="light"]) .news-stat-card,
+html:not([data-theme="light"]) .news-day-group,
+html:not([data-theme="light"]) .news-empty-card,
+html:not([data-theme="light"]) .empty-state,
+html:not([data-theme="light"]) #trades .filters-bar {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.125) 0%,
+        rgba(255, 255, 255, 0.036) 50%,
+        rgba(236, 240, 246, 0.082) 100%
+    ) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 1px 0 0 rgba(255, 255, 255, 0.09),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.38) !important;
+    color: #F5F7FA;
+}
+
+/* Clean rounded corners on empty states */
+html:not([data-theme="light"]) .empty-state {
+    border-radius: 20px;
+}
+
+/* Remove duplicate pseudo-element hairlines where inset rim already gleams */
+html:not([data-theme="light"]) .today-card::before,
+html:not([data-theme="light"]) .funded-card::before,
+html:not([data-theme="light"]) .pstat::before {
+    display: none;
+}
+
+/* Interactive card hover elevation & luminous rim brightening */
+html:not([data-theme="light"]) .card:hover,
+html:not([data-theme="light"]) .today-card:hover,
+html:not([data-theme="light"]) .stat-card:hover,
+html:not([data-theme="light"]) .chart-container:hover,
+html:not([data-theme="light"]) .trade-card:hover,
+html:not([data-theme="light"]) .strategy-card:hover,
+html:not([data-theme="light"]) .goal-card:hover,
+html:not([data-theme="light"]) .funded-card:hover,
+html:not([data-theme="light"]) .profile-card:hover,
+html:not([data-theme="light"]) .edit-card:hover,
+html:not([data-theme="light"]) .pstat:hover,
+html:not([data-theme="light"]) .news-stat-card:hover {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.165) 0%,
+        rgba(255, 255, 255, 0.056) 50%,
+        rgba(242, 246, 252, 0.112) 100%
+    ) !important;
+    border-color: rgba(255, 255, 255, 0.27) !important;
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 1px 0 0 rgba(255, 255, 255, 0.13),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Subtle accent highlight on today's news group only (week-card uses unified liquid glass matching Light Mode) */
+html:not([data-theme="light"]) .news-day-group.is-today {
+    border-color: rgba(52, 211, 153, 0.30) !important;
+}
+
+/* ============ RECESSED NESTED SURFACES ============ */
+html:not([data-theme="light"]) .monthly-item,
+html:not([data-theme="light"]) .smart-insight,
+html:not([data-theme="light"]) .band-card,
+html:not([data-theme="light"]) .emotion-item,
+html:not([data-theme="light"]) .insight-item,
+html:not([data-theme="light"]) .calculator-result,
+html:not([data-theme="light"]) .trade-detail-section,
+html:not([data-theme="light"]) .tf-calc,
+html:not([data-theme="light"]) .tf-more,
+html:not([data-theme="light"]) .conn-block,
+html:not([data-theme="light"]) .settings-acc-item,
+html:not([data-theme="light"]) .acc-type,
+html:not([data-theme="light"]) .ach,
+html:not([data-theme="light"]) .jp-check-item,
+html:not([data-theme="light"]) .auth-session-card,
+html:not([data-theme="light"]) .news-seg {
+    background: rgba(8, 12, 18, 0.38) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28) !important;
+}
+html:not([data-theme="light"]) .settings-acc-item.active,
+html:not([data-theme="light"]) .acc-type.selected {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+}
+html:not([data-theme="light"]) .conn-cred {
+    background: rgba(5, 8, 13, 0.52) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.40) !important;
+}
+html:not([data-theme="light"]) .recent-row {
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+html:not([data-theme="light"]) .recent-row:hover,
+html:not([data-theme="light"]) .recent-row.is-open {
+    background: rgba(255, 255, 255, 0.095) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html:not([data-theme="light"]) .tv-cal-cell:not(.win):not(.loss):not(.empty) {
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+}
+html:not([data-theme="light"]) .tv-cal-dow {
+    background: rgba(255, 255, 255, 0.055) !important;
+    color: #B4C0CE !important;
+}
+
+/* ============ FLOATING GLASS NAVBAR & DROPDOWNS ============ */
+html:not([data-theme="light"]) #tvNavbar {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(182, 200, 224, 0.055) 52%,
+        rgba(226, 236, 248, 0.095) 100%
+    ) !important;
+    backdrop-filter: blur(28px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.30) !important;
+}
+html:not([data-theme="light"]) #tvNavbar:hover {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.165) 0%,
+        rgba(192, 210, 232, 0.075) 52%,
+        rgba(232, 241, 252, 0.12) 100%
+    ) !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
+}
+html:not([data-theme="light"]) .tv-nav-link {
+    color: rgba(232, 240, 248, 0.78);
+}
+html:not([data-theme="light"]) .tv-nav-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+}
+html:not([data-theme="light"]) .tv-nav-link.active {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(217, 228, 242, 0.10) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
+    color: #FFFFFF !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        0 4px 12px rgba(0, 0, 0, 0.24) !important;
+}
+html:not([data-theme="light"]) .tv-icon-btn,
+html:not([data-theme="light"]) .tv-profile-btn,
+html:not([data-theme="light"]) .tv-acc-btn {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(204, 218, 236, 0.05) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    color: #F3F6FA !important;
+}
+html:not([data-theme="light"]) .tv-icon-btn:hover,
+html:not([data-theme="light"]) .tv-profile-btn:hover,
+html:not([data-theme="light"]) .tv-acc-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.19) 0%, rgba(214, 226, 242, 0.09) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html:not([data-theme="light"]) .tv-dropdown-menu,
+html:not([data-theme="light"]) .acc-menu,
+html:not([data-theme="light"]) .navbar-menu-dropdown {
+    background: linear-gradient(145deg, rgba(24, 30, 40, 0.80) 0%, rgba(13, 17, 24, 0.74) 100%) !important;
+    backdrop-filter: blur(32px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+/* ============ LIQUID GLASS BUTTONS & CONTROLS ============ */
+html:not([data-theme="light"]) .btn-secondary,
+html:not([data-theme="light"]) .filter-btn,
+html:not([data-theme="light"]) .month-btn,
+html:not([data-theme="light"]) .tv-cal-btn,
+html:not([data-theme="light"]) .pagination-btn,
+html:not([data-theme="light"]) .table-action-btn,
+html:not([data-theme="light"]) .back-btn,
+html:not([data-theme="light"]) .profile-back,
+html:not([data-theme="light"]) .profile-theme-btn,
+html:not([data-theme="light"]) .jp-toggle-btn,
+html:not([data-theme="light"]) .news-nearest-chip,
+html:not([data-theme="light"]) .recent-full-btn,
+html:not([data-theme="light"]) .auth-alt-btn {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.115) 0%, rgba(196, 212, 232, 0.048) 100%) !important;
+    backdrop-filter: blur(16px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #F0F4F9 !important;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html:not([data-theme="light"]) .btn-secondary:hover,
+html:not([data-theme="light"]) .filter-btn:hover,
+html:not([data-theme="light"]) .month-btn:hover,
+html:not([data-theme="light"]) .tv-cal-btn:hover,
+html:not([data-theme="light"]) .pagination-btn:hover,
+html:not([data-theme="light"]) .table-action-btn:hover,
+html:not([data-theme="light"]) .back-btn:hover,
+html:not([data-theme="light"]) .profile-back:hover,
+html:not([data-theme="light"]) .profile-theme-btn:hover,
+html:not([data-theme="light"]) .jp-toggle-btn:hover,
+html:not([data-theme="light"]) .news-nearest-chip:hover,
+html:not([data-theme="light"]) .recent-full-btn:hover,
+html:not([data-theme="light"]) .auth-alt-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.175) 0%, rgba(210, 224, 240, 0.085) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #FFFFFF !important;
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+/* Active pill buttons & primary CTA */
+html:not([data-theme="light"]) .filter-btn.active,
+html:not([data-theme="light"]) .month-btn.active,
+html:not([data-theme="light"]) .pagination-btn.active,
+html:not([data-theme="light"]) .news-seg-btn.active,
+html:not([data-theme="light"]) .auth-tab.active {
+    background: linear-gradient(135deg, #F3F6FA 0%, #CBD5E1 100%) !important;
+    color: #090C12 !important;
+    border-color: rgba(255, 255, 255, 0.70) !important;
+    font-weight: 600;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+html:not([data-theme="light"]) .btn-primary,
+html:not([data-theme="light"]) .btn-primary:hover {
+    background: linear-gradient(135deg, #F4F7FB 0%, #C8D3E0 100%) !important;
+    color: #090C12 !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+html:not([data-theme="light"]) .btn-primary:hover {
+    box-shadow:
+        0 12px 28px rgba(214, 226, 240, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+html:not([data-theme="light"]) .btn-danger {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.28) 0%, rgba(220, 38, 38, 0.16) 100%) !important;
+    color: #FEE2E2 !important;
+    border: 1px solid rgba(248, 113, 113, 0.42) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.30),
+        inset 0 1px 0 rgba(254, 202, 202, 0.28) !important;
+}
+html:not([data-theme="light"]) .btn-danger:hover {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.40) 0%, rgba(220, 38, 38, 0.26) 100%) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(248, 113, 113, 0.62) !important;
+}
+
+/* ============ TRANSLUCENT FROSTED INPUTS ============ */
+html:not([data-theme="light"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:not([data-theme="light"]) select,
+html:not([data-theme="light"]) textarea,
+html:not([data-theme="light"]) .form-control,
+html:not([data-theme="light"]) .search-input,
+html:not([data-theme="light"]) .filter-select,
+html:not([data-theme="light"]) #trades .filters-bar input[type="text"],
+html:not([data-theme="light"]) #trades .filters-bar select,
+html:not([data-theme="light"]) #trades .filters-bar input[type="date"] {
+    background-color: rgba(12, 16, 24, 0.46) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #F3F6FA !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 1px 3px rgba(0, 0, 0, 0.30) !important;
+}
+html:not([data-theme="light"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html:not([data-theme="light"]) select:focus,
+html:not([data-theme="light"]) textarea:focus,
+html:not([data-theme="light"]) .form-control:focus,
+html:not([data-theme="light"]) .search-input:focus,
+html:not([data-theme="light"]) .filter-select:focus {
+    background-color: rgba(18, 24, 34, 0.66) !important;
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    box-shadow:
+        0 0 0 3px rgba(217, 228, 242, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+html:not([data-theme="light"]) input::placeholder,
+html:not([data-theme="light"]) textarea::placeholder,
+html:not([data-theme="light"]) .search-input::placeholder {
+    color: rgba(180, 192, 206, 0.56) !important;
+}
+
+/* ============ MODALS, OVERLAYS & TOASTS ============ */
+html:not([data-theme="light"]) .modal,
+html:not([data-theme="light"]) .acc-modal {
+    background: linear-gradient(
+        145deg,
+        rgba(30, 38, 50, 0.76) 0%,
+        rgba(15, 20, 28, 0.66) 55%,
+        rgba(24, 31, 42, 0.72) 100%
+    ) !important;
+    backdrop-filter: blur(16px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.60),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.36) !important;
+    color: #F3F6FA !important;
+}
+html:not([data-theme="light"]) .modal-overlay,
+html:not([data-theme="light"]) .acc-overlay {
+    background: rgba(4, 6, 10, 0.56) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+html:not([data-theme="light"]) .modal-header,
+html:not([data-theme="light"]) .modal-footer {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html:not([data-theme="light"]) .toast {
+    background: linear-gradient(135deg, rgba(28, 36, 48, 0.80) 0%, rgba(16, 21, 30, 0.74) 100%) !important;
+    backdrop-filter: blur(26px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    color: #F3F6FA !important;
+}
+
+/* ============ TABLES & READABILITY POLISH ============ */
+html:not([data-theme="light"]) .trades-table thead,
+html:not([data-theme="light"]) .news-day-head {
+    background: rgba(255, 255, 255, 0.045) !important;
+}
+html:not([data-theme="light"]) .trades-table th,
+html:not([data-theme="light"]) .news-cols-head {
+    color: #B4C0CE !important;
+    border-bottom-color: rgba(255, 255, 255, 0.11) !important;
+}
+html:not([data-theme="light"]) .trades-table td {
+    border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+    color: #E8EEF5 !important;
+}
+html:not([data-theme="light"]) .trades-table tbody tr:hover,
+html:not([data-theme="light"]) .news-row-btn:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+html:not([data-theme="light"]) .dash-header h1,
+html:not([data-theme="light"]) #greetingTitle,
+html:not([data-theme="light"]) .section-header h1 {
+    background: linear-gradient(135deg, #FFFFFF 0%, #DCE4EE 58%, #9AA8BA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+html:not([data-theme="light"]) .dash-subtitle,
+html:not([data-theme="light"]) .today-label,
+html:not([data-theme="light"]) .stat-label,
+html:not([data-theme="light"]) .m-label {
+    color: #B4C0CE;
+}
+html:not([data-theme="light"]) .today-sub,
+html:not([data-theme="light"]) .recent-meta {
+    color: #8492A4;
+}
+
+/* Keep Landing Page hero buttons & pricing cards in their intended dark-hero styling */
+html:not([data-theme="light"]) .landing-section .btn-primary,
+html:not([data-theme="light"]) .landing-section .btn-primary:hover {
+    background: #FFFFFF !important;
+    color: #0A0A0A !important;
+    border-color: transparent !important;
+}
+
+/* Smooth glass on smaller screens without opaque black fallback */
+@media (max-width: 768px) {
+    html:not([data-theme="light"]) .card,
+    html:not([data-theme="light"]) .today-card,
+    html:not([data-theme="light"]) .stat-card,
+    html:not([data-theme="light"]) .chart-container,
+    html:not([data-theme="light"]) .trade-card,
+    html:not([data-theme="light"]) .settings-card,
+    html:not([data-theme="light"]) .journal-plan-card,
+    html:not([data-theme="light"]) .news-stat-card,
+    html:not([data-theme="light"]) .news-day-group,
+    html:not([data-theme="light"]) .empty-state {
+        backdrop-filter: blur(18px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+    }
+}
+@media (max-width: 860px) {
+    html:not([data-theme="light"]) .profile-card,
+    html:not([data-theme="light"]) .edit-card,
+    html:not([data-theme="light"]) .pstat {
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.115) 0%,
+            rgba(190, 208, 230, 0.045) 50%,
+            rgba(232, 240, 250, 0.08) 100%
+        ) !important;
+        backdrop-filter: blur(18px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+    }
+}

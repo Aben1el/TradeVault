@@ -517,7 +517,7 @@ const db = new Database();
 
 // auto-load the Accounts UI module
 (function () {
-    ['js/accounts.js?v=4', 'js/funded.js?v=2', 'js/calendar.js?v=8', 'js/polish.js?v=7', 'js/share.js', 'js/palette.js?v=15', 'js/extra.js', 'js/momentum.js', 'js/report.js?v=2', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=4', 'js/sync.js', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
+    ['js/accounts.js?v=4', 'js/funded.js?v=2', 'js/calendar.js?v=11', 'js/polish.js?v=7', 'js/share.js', 'js/palette.js?v=19', 'js/extra.js', 'js/momentum.js', 'js/report.js?v=2', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=4', 'js/sync.js', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
         s.async = false;

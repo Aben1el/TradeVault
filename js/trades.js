@@ -487,10 +487,12 @@
             if (typeof app !== 'undefined') app.init();
         },
 
-        async showTradeDetail(id) {
+        async showTradeDetail(id, prefetchedTrade) {
             const ov = document.getElementById('modalOverlay');
             if (!ov || ov.classList.contains('active')) return;
-            const t = (await db.getAllTrades()).find(x => String(x.id) === String(id));
+            const t = (prefetchedTrade && String(prefetchedTrade.id) === String(id))
+                ? prefetchedTrade
+                : (await db.getAllTrades()).find(x => String(x.id) === String(id));
             if (!t) return;
             const qid = `'${String(t.id).replace(/'/g, "\\'")}'`;
             const chkList = (window.tvTradesLogic && typeof window.tvTradesLogic.parseChecklist === 'function')
