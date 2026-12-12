@@ -248,6 +248,7 @@
                     return {
                         ok: false,
                         httpStatus: resp.status,
+                        hasJsonBody: !!(data && typeof data === 'object'),
                         networkError: false,
                         code: (data && data.code) || '',
                         error: (data && data.error) || 'Could not send verification code right now.'
@@ -262,7 +263,7 @@
                     email: data.email || ''
                 };
             } catch (e) {
-                return { ok: false, httpStatus: 0, networkError: true, code: 'NETWORK_ERROR', error: 'Unable to reach verification server. Please try again.' };
+                return { ok: false, httpStatus: 0, hasJsonBody: false, networkError: true, code: 'NETWORK_ERROR', error: 'Unable to reach verification server. Please try again.' };
             }
         };
 
@@ -687,9 +688,12 @@
                     return;
                 }
 
-                // If the server mail endpoint had a network/5xx/404 outage, verify password directly via Supabase
-                // and trigger Supabase Email OTP as 24/7 backup (strictly after password check succeeds).
-                if (sendRes.networkError || sendRes.httpStatus === 404 || sendRes.httpStatus >= 500) {
+                // If the server mail endpoint is on a static host (405/404/non-JSON HTML) or had a network/5xx outage,
+                // verify password directly via Supabase and trigger Supabase Email OTP as 24/7 backup.
+                const canFallbackLogin = typeof L.shouldUseClientOtpFallback === 'function'
+                    ? L.shouldUseClientOtpFallback(sendRes)
+                    : (sendRes.networkError || sendRes.hasJsonBody === false || sendRes.httpStatus === 404 || sendRes.httpStatus === 405 || sendRes.httpStatus >= 500);
+                if (canFallbackLogin) {
                     const pwRes = await client.auth.signInWithPassword({ email, password });
                     if (pwRes.error) {
                         setLoading(btn, false);
@@ -846,7 +850,10 @@
 
                 const sendRes = await sendServerVerificationCode({ email, password }, 'signup');
                 if (!sendRes.ok) {
-                    if (sendRes.networkError || sendRes.httpStatus === 404 || sendRes.httpStatus >= 500) {
+                    const canFallbackSignup = typeof L.shouldUseClientOtpFallback === 'function'
+                        ? L.shouldUseClientOtpFallback(sendRes)
+                        : (sendRes.networkError || sendRes.hasJsonBody === false || sendRes.httpStatus === 404 || sendRes.httpStatus === 405 || sendRes.httpStatus >= 500);
+                    if (canFallbackSignup) {
                         const backupChallenge = signupChallenge || await createAuthHandoff(email);
                         const otpRes = await client.auth.signInWithOtp({
                             email,

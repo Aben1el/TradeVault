@@ -421,7 +421,7 @@
             const data = await resp.json().catch(() => null);
             if (!resp.ok || !data || !data.ok) {
                 const msg = (data && data.error)
-                    || (resp.status === 404
+                    || (resp.status === 404 || resp.status === 405 || !data
                         ? 'Live economic news requires the TradeVault server backend.'
                         : 'Failed to load market news');
                 throw new Error(msg);

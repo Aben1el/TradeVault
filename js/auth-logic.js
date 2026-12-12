@@ -151,6 +151,14 @@
         return normalizeEmail(session.user.email) === normalizeEmail(expectedEmail);
     }
 
+    function shouldUseClientOtpFallback(res) {
+        if (!res || res.ok) return false;
+        if (res.networkError) return true;
+        if (res.hasJsonBody === false) return true;
+        const st = Number(res.httpStatus || 0);
+        return st === 404 || st === 405 || st === 501 || st >= 500;
+    }
+
     const api = {
         sanitizeNextTarget,
         normalizeEmail,
@@ -169,7 +177,8 @@
         isEmbeddedWindow,
         getOtpPromptCopy,
         resolveOtpVerifyTypes,
-        isMatchingConfirmedSession
+        isMatchingConfirmedSession,
+        shouldUseClientOtpFallback
     };
 
     if (typeof window !== 'undefined') {

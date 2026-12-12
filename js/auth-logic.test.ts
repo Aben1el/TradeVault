@@ -130,3 +130,17 @@ test('getOtpPromptCopy and resolveOtpVerifyTypes differentiate login confirmatio
     assert.equal(authLogic.isMatchingConfirmedSession(null, 'trader@example.com'), false);
 });
 
+test('shouldUseClientOtpFallback falls back on static-host 405/404/HTML/network errors without bypassing real JSON 400/401/429 errors', () => {
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: true }), false);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 405, hasJsonBody: false, networkError: false }), true);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 404, hasJsonBody: false, networkError: false }), true);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 501, hasJsonBody: false, networkError: false }), true);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 502, hasJsonBody: false, networkError: false }), true);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 200, hasJsonBody: false, networkError: false }), true);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 0, hasJsonBody: false, networkError: true }), true);
+
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 401, hasJsonBody: true, networkError: false }), false);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 400, hasJsonBody: true, networkError: false }), false);
+    assert.equal(authLogic.shouldUseClientOtpFallback({ ok: false, httpStatus: 429, hasJsonBody: true, networkError: false }), false);
+});
+
