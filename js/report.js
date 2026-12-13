@@ -78,7 +78,8 @@
             };
         });
     }
-    new MutationObserver(upgradeToggles).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('tv-navbar-ready', upgradeToggles);
+    window.addEventListener('tv-loader-done', upgradeToggles);
     if ((localStorage.getItem('tv_theme') || 'dark') === 'auto') applyResolved();
 
     // ================= MONTHLY REPORT =================
@@ -152,6 +153,5 @@
     function boot() { buildReportBtn(); upgradeToggles(); }
     if (document.readyState !== 'loading') boot();
     else window.addEventListener('DOMContentLoaded', boot);
-    const mc = document.getElementById('mainContent');
-    if (mc) new MutationObserver(() => { if (mc.style.display === 'block') buildReportBtn(); }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    window.addEventListener('tv-loader-done', () => { buildReportBtn(); upgradeToggles(); });
 })();

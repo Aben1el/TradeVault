@@ -12,12 +12,15 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=21">
+    <link rel="stylesheet" href="css/main.css?v=24">
     <link rel="stylesheet" href="css/components.css?v=5">
     <link rel="stylesheet" href="css/dashboard.css?v=9">
     <link rel="stylesheet" href="css/trades.css?v=6">
     <link rel="stylesheet" href="css/news.css?v=4">
-    <link rel="stylesheet" href="css/theme-dark.css?v=4">
+    <link rel="stylesheet" href="css/theme-dark.css?v=6">
+    <link rel="stylesheet" href="css/hover-motion.css?v=3">
+    <link rel="preconnect" href="https://lwdegtvvlwcrocjajzvd.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -489,14 +492,14 @@
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=8"></script>
+    <script src="js/config.js?v=10"></script>
     <script src="js/trades-logic.js?v=2"></script>
-    <script src="js/db.js?v=17"></script>
-    <script src="js/scroll-fx.js?v=3"></script>
+    <script src="js/db.js?v=18"></script>
+    <script src="js/scroll-fx.js?v=7"></script>
     <script src="js/utils.js?v=3"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=14"></script> 
+    <script src="js/dashboard.js?v=15"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
@@ -511,10 +514,10 @@ if (typeof dashboard === 'undefined') {
     <script src="js/reviews.js"></script>
     <script src="js/news-logic.js?v=3"></script>
     <script src="js/news.js?v=4"></script>
-    <script src="js/app.js?v=5"></script>     
+    <script src="js/app.js?v=6"></script>     
     <script src="js/ux.js?v=4"></script> 
-    <script src="js/platform.js?v=2"></script>
-    <script src="js/grading.js?v=3"></script>
+    <script src="js/platform.js?v=3"></script>
+    <script src="js/grading.js?v=4"></script>
     <script src="js/lightbox.js"></script>
     <script src="js/weekly.js"></script>
     
@@ -766,13 +769,14 @@ if (typeof dashboard === 'undefined') {
 
             function showJournalUI() {
                 landingPage.style.opacity = '0';
+                mainApp.style.display = 'block';
+                document.body.classList.add('tv-app-active');
+                backBtn.style.display = 'block';
+                window.scrollTo(0, 0);
+                if (typeof app !== 'undefined') app.init();
                 setTimeout(() => {
-                    landingPage.style.display = 'none';
-                    mainApp.style.display = 'block';
-                    document.body.classList.add('tv-app-active');
-                    backBtn.style.display = 'block';
-                    if (typeof app !== 'undefined') app.init();
-                }, 450);
+                    if (currentView === 'journal') landingPage.style.display = 'none';
+                }, 180);
             }
 
             function showLandingUI() {
@@ -870,9 +874,9 @@ if (typeof dashboard === 'undefined') {
                     typeTarget.textContent = '';
                     if (twBox) twBox.classList.add('is-typing');
                     let idx = 0;
-                    const stepMs = 85;
-                    const initialPauseMs = 160;
-                    const holdAfterMs = 320;
+                    const stepMs = 34;
+                    const initialPauseMs = 40;
+                    const holdAfterMs = 120;
                     let startAt = null;
                     let lastStepAt = null;
 

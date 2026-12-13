@@ -6,6 +6,7 @@ class App {
     async init() {
         try {
             await db.init();
+            await db.ensureActiveAccount();
             this.guardModals();
             this.applyProfile();
             this.setupNavigation();
@@ -15,12 +16,16 @@ class App {
             initCalculators();
             reviews.init();
 
-            await dashboard.loadDashboard();
-            if (this.currentSection === 'analytics') await dashboard.loadAnalytics();
-            await trades.loadTrades();
-            await strategies.loadStrategies();
-            await psychology.loadPsychology();
-            await goals.loadGoals();
+            const primaryTask = this.currentSection === 'analytics'
+                ? dashboard.loadAnalytics()
+                : dashboard.loadDashboard();
+            await primaryTask;
+            await Promise.allSettled([
+                trades.loadTrades(),
+                strategies.loadStrategies(),
+                psychology.loadPsychology(),
+                goals.loadGoals()
+            ]);
         } catch (error) {
             console.error('App initialization error:', error);
             showToast('Error initializing app', 'error');
@@ -166,7 +171,6 @@ class App {
                 body.sb-collapsed .user-avatar-img { width: 36px; height: 36px; }
                 body.sb-collapsed .acc-switcher { padding: .5rem .6rem; }
                 body.sb-collapsed .acc-current { justify-content: center; padding: .6rem; }
-                body.sb-collapsed .acc-current::before { content: '📊'; font-size: .9rem; }
                 body.sb-collapsed .acc-menu { left: 72px; right: auto; top: -6px; width: 230px; }
 
                 @media (max-width: 1024px) {

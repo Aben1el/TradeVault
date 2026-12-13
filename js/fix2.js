@@ -1,13 +1,11 @@
 // ============ TradeVault Fix2: backdrop close + N shortcut ============
 (function () {
-    // click empty space on account modal background → close it
-    new MutationObserver(() => {
-        document.querySelectorAll('.acc-overlay').forEach(ov => {
-            if (ov.__close) return;
-            ov.__close = true;
-            ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
-        });
-    }).observe(document.body, { childList: true, subtree: true });
+    // click empty space on account modal background → close it (delegated, zero observers)
+    document.addEventListener('click', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('acc-overlay')) {
+            e.target.remove();
+        }
+    });
 
     // press N → new trade (when safe)
     document.addEventListener('keydown', (e) => {

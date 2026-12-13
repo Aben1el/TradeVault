@@ -122,7 +122,7 @@ test('getOtpPromptCopy and resolveOtpVerifyTypes differentiate login confirmatio
     assert.equal(signupCopy.title, 'Verify your email');
     assert.equal(signupCopy.submitLabel, 'Verify & Continue');
 
-    assert.deepEqual(authLogic.resolveOtpVerifyTypes('email'), ['email', 'magiclink']);
+    assert.deepEqual(authLogic.resolveOtpVerifyTypes('email'), ['email', 'magiclink', 'signup']);
     assert.deepEqual(authLogic.resolveOtpVerifyTypes('signup'), ['signup', 'email']);
 
     assert.equal(authLogic.isMatchingConfirmedSession({ user: { email: 'Trader@Example.com' } }, 'trader@example.com'), true);

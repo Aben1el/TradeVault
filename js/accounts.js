@@ -2,11 +2,25 @@
 (function () {
     if (!document.querySelector('link[href*="css/accounts.css"]')) {
         const link = document.createElement('link');
-        link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=6';
+        link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=8';
         document.head.appendChild(link);
     }
 
-    const EMO = { live: '🟢', funded: '🟡', demo: '🔵' };
+    const ACC_SVG = {
+        live: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2.4"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+        funded: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        demo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="7 11.5 10 8.5 13 11 17 7"/></svg>',
+        default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+    };
+    const ACT_SVG = {
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+    };
+    function accBadge(type, size) {
+        const key = (type === 'live' || type === 'funded' || type === 'demo') ? type : 'default';
+        const sz = size === 'lg' ? 'tv-acc-badge--lg' : (size === 'md' ? 'tv-acc-badge--md' : 'tv-acc-badge--sm');
+        return `<span class="tv-acc-badge tv-acc-badge--${key} ${sz}">${ACC_SVG[key]}</span>`;
+    }
     const LBL = { live: 'Live Account', funded: 'Funded Account', demo: 'Demo Account' };
     const LOCAL_KEY = 'tv_local_accounts';
 
@@ -123,7 +137,7 @@
         const navEmoji = document.getElementById('tvAccEmoji');
         const navLabel = document.getElementById('tvAccLabel');
         const navList = document.getElementById('tvAccMenuList');
-        if (navEmoji) navEmoji.textContent = act ? (EMO[act.type] || '📊') : '📊';
+        if (navEmoji) navEmoji.innerHTML = accBadge(act ? act.type : 'default', 'sm');
         if (navLabel) navLabel.textContent = act ? act.name : 'Accounts';
         if (navList) {
             navList.innerHTML = accs.length ? accs.map(a => {
@@ -131,10 +145,10 @@
                 return `
                 <div class="tv-acc-row">
                     <button type="button" class="tv-dropdown-item ${isAct ? 'active' : ''}" data-acc-switch="${esc(a.id)}">
-                        <span class="tv-dropdown-icon">${EMO[a.type] || '📊'}</span>
+                        <span class="tv-dropdown-icon">${accBadge(a.type, 'sm')}</span>
                         <span class="tv-acc-name">${esc(a.name)}</span>
                     </button>
-                    <button type="button" class="tv-acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">🗑</button>
+                    <button type="button" class="tv-acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">${ACT_SVG.trash}</button>
                 </div>`;
             }).join('') : `<div class="tv-acc-empty">No trading accounts yet</div>`;
 
@@ -154,10 +168,10 @@
                 return `
                 <div class="tv-acc-row">
                     <button type="button" class="tv-mobile-link ${isAct ? 'active' : ''}" data-acc-switch="${esc(a.id)}">
-                        <span class="tv-nav-icon">${EMO[a.type] || '📊'}</span>
+                        <span class="tv-nav-icon">${accBadge(a.type, 'sm')}</span>
                         <span>${esc(a.name)}</span>
                     </button>
-                    <button type="button" class="tv-acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">🗑</button>
+                    <button type="button" class="tv-acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">${ACT_SVG.trash}</button>
                 </div>`;
             }).join('') : `<div class="tv-acc-empty">No trading accounts yet</div>`;
 
@@ -184,16 +198,18 @@
                     : `$${Number(a.starting_balance || 0).toLocaleString()}`;
                 return `
                 <div class="settings-acc-item ${isAct ? 'active' : ''}">
-                    <div class="settings-acc-info">
-                        <div class="settings-acc-name"><span>${EMO[a.type] || '📊'}</span><span>${esc(a.name)}</span></div>
-                        <div class="settings-acc-meta">${LBL[a.type] || 'Account'} · ${esc(a.currency || 'USD')} · Start ${bal}${a.firm_name ? ' · ' + esc(a.firm_name) : ''}</div>
+                    <div class="settings-acc-top">
+                        <div class="settings-acc-name">${accBadge(a.type, 'md')}<span>${esc(a.name)}</span></div>
+                        <div class="settings-acc-actions">
+                            <button type="button" class="acc-del" data-acc-edit="${esc(a.id)}" aria-label="Edit account ${esc(a.name)}" title="Edit account">${ACT_SVG.edit}</button>
+                            <button type="button" class="acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">${ACT_SVG.trash}</button>
+                        </div>
                     </div>
-                    <div class="settings-acc-actions">
+                    <div class="settings-acc-bottom">
+                        <div class="settings-acc-meta">${LBL[a.type] || 'Account'} · ${esc(a.currency || 'USD')} · Start ${bal}${a.firm_name ? ' · ' + esc(a.firm_name) : ''}</div>
                         ${isAct
                             ? '<span class="broker-chip">Active</span>'
                             : `<button type="button" class="btn btn-secondary settings-acc-add-btn" data-acc-switch="${esc(a.id)}">Use</button>`}
-                        <button type="button" class="acc-del" data-acc-edit="${esc(a.id)}" aria-label="Edit account ${esc(a.name)}" title="Edit account">✎</button>
-                        <button type="button" class="acc-del" data-acc-del="${esc(a.id)}" aria-label="Delete account ${esc(a.name)}" title="Delete account">🗑</button>
                     </div>
                 </div>`;
             }).join('') : `<div class="settings-acc-empty">No trading accounts yet. Click <strong>+ Add Account</strong> to create your first Live, Funded, or Demo account.</div>`;
@@ -221,14 +237,14 @@
             }
             box.innerHTML = act ? `
                 <button class="acc-current" id="accCurrentBtn">
-                    <span>${EMO[act.type] || '📊'} ${esc(act.name)}</span>
+                    <span class="acc-current-label">${accBadge(act.type, 'sm')}<span>${esc(act.name)}</span></span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="acc-menu" id="accMenu" style="display:none">
                     ${accs.map(a => `
                         <div class="acc-row ${String(a.id) === String(act.id) ? 'active' : ''}">
-                            <button class="acc-item" data-id="${esc(a.id)}">${EMO[a.type] || '📊'} ${esc(a.name)}</button>
-                            <button class="acc-del" data-del="${esc(a.id)}" title="Delete account">🗑</button>
+                            <button class="acc-item" data-id="${esc(a.id)}">${accBadge(a.type, 'sm')}<span>${esc(a.name)}</span></button>
+                            <button class="acc-del" data-del="${esc(a.id)}" title="Delete account">${ACT_SVG.trash}</button>
                         </div>`).join('')}
                     <button class="acc-item acc-add" id="accAddBtn">+ Add Account</button>
                 </div>` : `<button class="acc-current" id="accAddBtn">+ Create Trading Account</button>`;
@@ -266,9 +282,9 @@
                 <button type="button" class="acc-close-x" id="accCloseX" aria-label="Close modal">✕</button>
             </div>
             <div class="acc-types">
-                <button type="button" class="acc-type" data-type="live"><span class="acc-emo">🟢</span><strong>Live Account</strong><small>Trade with your own capital.</small></button>
-                <button type="button" class="acc-type" data-type="funded"><span class="acc-emo">🟡</span><strong>Funded Account</strong><small>Track a prop-firm challenge or funded account.</small></button>
-                <button type="button" class="acc-type" data-type="demo"><span class="acc-emo">🔵</span><strong>Demo Account</strong><small>Practice and analyze simulated trading.</small></button>
+                <button type="button" class="acc-type" data-type="live"><span class="acc-emo">${accBadge('live', 'lg')}</span><strong>Live Account</strong><small>Trade with your own capital.</small></button>
+                <button type="button" class="acc-type" data-type="funded"><span class="acc-emo">${accBadge('funded', 'lg')}</span><strong>Funded Account</strong><small>Track a prop-firm challenge or funded account.</small></button>
+                <button type="button" class="acc-type" data-type="demo"><span class="acc-emo">${accBadge('demo', 'lg')}</span><strong>Demo Account</strong><small>Practice and analyze simulated trading.</small></button>
             </div>
             <form id="accForm" style="display:none">
                 <div class="acc-grid">
@@ -361,7 +377,7 @@
 
             closeModal();
             await renderSwitcher();
-            if (typeof showToast === 'function') showToast(`${LBL[chosenType]} created! 🎉`);
+            if (typeof showToast === 'function') showToast(`${LBL[chosenType]} created!`);
             refreshApp();
         };
     }

@@ -107,12 +107,13 @@ html:not([data-theme="light"]) .empty-state,
 html:not([data-theme="light"]) #trades .filters-bar {
     background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.125) 0%,
+        rgba(255, 255, 255, 0.115) 0%,
         rgba(255, 255, 255, 0.036) 50%,
-        rgba(236, 240, 246, 0.082) 100%
+        rgba(236, 240, 246, 0.075) 100%
     ) !important;
-    backdrop-filter: blur(26px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    contain: layout style;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     box-shadow:
         0 14px 36px rgba(0, 0, 0, 0.48),
@@ -120,6 +121,20 @@ html:not([data-theme="light"]) #trades .filters-bar {
         inset 1px 0 0 rgba(255, 255, 255, 0.07),
         inset 0 -1px 0 rgba(0, 0, 0, 0.36) !important;
     color: #F5F7FA;
+}
+html.tv-has-bg:not([data-theme="light"]) .card,
+html.tv-has-bg:not([data-theme="light"]) .today-card,
+html.tv-has-bg:not([data-theme="light"]) .stat-card,
+html.tv-has-bg:not([data-theme="light"]) .chart-container,
+html.tv-has-bg:not([data-theme="light"]) .trade-card,
+html.tv-has-bg:not([data-theme="light"]) .strategy-card,
+html.tv-has-bg:not([data-theme="light"]) .goal-card,
+html.tv-has-bg:not([data-theme="light"]) .calculator-card,
+html.tv-has-bg:not([data-theme="light"]) .settings-card,
+html.tv-has-bg:not([data-theme="light"]) .tv-cal,
+html.tv-has-bg:not([data-theme="light"]) .news-day-group {
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
 }
 
 /* Clean rounded corners on empty states */
@@ -266,12 +281,12 @@ html:not([data-theme="light"]) .tv-acc-btn:hover {
 html:not([data-theme="light"]) .tv-dropdown-menu,
 html:not([data-theme="light"]) .acc-menu,
 html:not([data-theme="light"]) .navbar-menu-dropdown {
-    background: linear-gradient(145deg, rgba(24, 30, 40, 0.80) 0%, rgba(13, 17, 24, 0.74) 100%) !important;
+    background: linear-gradient(145deg, rgba(20, 25, 34, 0.96) 0%, rgba(12, 16, 23, 0.97) 100%) !important;
     backdrop-filter: blur(32px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
     border: 1px solid rgba(255, 255, 255, 0.18) !important;
     box-shadow:
-        0 22px 54px rgba(0, 0, 0, 0.56),
+        0 22px 54px rgba(0, 0, 0, 0.62),
         inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
 }
 
@@ -290,8 +305,8 @@ html:not([data-theme="light"]) .news-nearest-chip,
 html:not([data-theme="light"]) .recent-full-btn,
 html:not([data-theme="light"]) .auth-alt-btn {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.115) 0%, rgba(196, 212, 232, 0.048) 100%) !important;
-    backdrop-filter: blur(16px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     color: #F0F4F9 !important;
     box-shadow:
@@ -350,8 +365,8 @@ html:not([data-theme="light"]) .btn-danger {
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.28) 0%, rgba(220, 38, 38, 0.16) 100%) !important;
     color: #FEE2E2 !important;
     border: 1px solid rgba(248, 113, 113, 0.42) !important;
-    backdrop-filter: blur(16px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     box-shadow:
         0 6px 18px rgba(0, 0, 0, 0.30),
         inset 0 1px 0 rgba(254, 202, 202, 0.28) !important;

@@ -4,7 +4,7 @@
     window.__tvPaletteLoaded = 1;
 
     // ---- 0. Load plans + upgrade + mobile packs ----
-    ['js/plans.js', 'js/upgrade.js?v=3', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
+    ['js/plans.js?v=2', 'js/upgrade.js?v=3', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
         var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
     });
 
@@ -52,20 +52,15 @@
           background: transparent !important;
           opacity: 0 !important;
         }
-        /* ambient orbs drifting softly behind glass */
-        body::before { content: ''; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+        /* soft static ambient pools behind glass (radial gradients are already feathered; no blur filter needed) */
+        body::before { content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
           background:
             radial-gradient(38% 34% at 22% 18%, rgba(235,240,246,.14), transparent 60%),
             radial-gradient(32% 30% at 78% 30%, rgba(176,184,196,.14), transparent 60%),
             radial-gradient(36% 38% at 50% 84%, rgba(224,230,238,.11), transparent 60%);
-          filter: blur(42px);
-          animation: tvDrift 26s ease-in-out infinite alternate; }
-        @keyframes tvDrift {
-          0%   { transform: translate3d(-2%, -1%, 0) scale(1); }
-          50%  { transform: translate3d(2%, 2%, 0) scale(1.07); }
-          100% { transform: translate3d(-1%, 2%, 0) scale(1.02); } }
+        }
         @keyframes tvFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-        .section { animation: tvFadeUp .45s cubic-bezier(.22,1,.36,1); }
+        .section { animation: tvFadeUp .32s cubic-bezier(.22,1,.36,1); }
 
         /* Obsidian Liquid Glass Frames (unified across every dark card & surface) */
         html:not([data-theme="light"]) .card,
@@ -105,8 +100,9 @@
         html:not([data-theme="light"]) .empty-state,
         html:not([data-theme="light"]) #trades .filters-bar {
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.036) 50%, rgba(236, 240, 246, 0.082) 100%) !important;
-          backdrop-filter: blur(26px) saturate(180%) !important;
-          -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          contain: layout style;
           border: 1px solid rgba(255, 255, 255, 0.12) !important;
           box-shadow:
             0 14px 36px rgba(0, 0, 0, 0.48),
@@ -176,17 +172,16 @@
           backdrop-filter: blur(26px) saturate(175%); -webkit-backdrop-filter: blur(26px) saturate(175%);
           border-right: 1px solid rgba(255,255,255,.14) !important;
           box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 8px 0 32px rgba(0,0,0,.38); }
-        .sidebar .nav-item { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 12px; }
+        .sidebar .nav-item { border-radius: 12px; }
         .sidebar .nav-item:hover { background: rgba(255,255,255,.08) !important; }
         .sidebar .nav-item.active { background: rgba(255,255,255,.14) !important;
           border: 1px solid rgba(255,255,255,.22);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 4px 16px rgba(0,0,0,.28);
-          backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-        .sidebar-footer { background: rgba(10,14,20,.30); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 4px 16px rgba(0,0,0,.28); }
+        .sidebar-footer { background: rgba(10,14,20,.30);
           border-top: 1px solid rgba(255,255,255,.10); }
         .sidebar select, .sidebar .acc-current, .sync-pill, .live-sync, .account-switcher {
           background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.14) !important;
-          backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 12px; }
+          border-radius: 12px; }
 
         /* glass shell: modals, navs */
         html:not([data-theme="light"]) .modal,
@@ -207,7 +202,7 @@
         .navbar, .landing-nav { background: rgba(11,14,20,.42) !important; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-bottom: 1px solid rgba(255,255,255,.10); }
 
         /* liquid buttons */
-        .btn { position: relative; overflow: hidden; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .btn { position: relative; overflow: hidden; }
         .btn::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
           background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent);
           transform: skewX(-18deg); transition: left .55s ease; pointer-events: none; }
@@ -226,8 +221,8 @@
           background: linear-gradient(135deg, rgba(255,255,255,.115) 0%, rgba(196,212,232,.048) 100%) !important;
           border: 1px solid rgba(255,255,255,.16) !important;
           color: #F0F4F9 !important;
-          backdrop-filter: blur(16px) saturate(165%) !important;
-          -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
           box-shadow: 0 4px 14px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.22) !important;
         }
         html:not([data-theme="light"]) .btn-secondary:hover,
@@ -267,7 +262,7 @@
         html:not([data-theme="light"]) textarea,
         html:not([data-theme="light"]) .form-control {
           background-color: rgba(12, 16, 24, 0.46) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important;
-          backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px;
+          border-radius: 12px;
           box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 1px 3px rgba(0,0,0,.30) !important; }
         html:not([data-theme="light"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
         html:not([data-theme="light"]) select:focus,
@@ -282,19 +277,8 @@
         ::-webkit-scrollbar-thumb { background: rgba(217,224,231,.20); border-radius: 8px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(217,224,231,.34); }
 
-        /* phone: keep liquid glass smooth */
+        /* phone: keep cards fast when scrolling */
         @media (max-width: 768px) {
-          html:not([data-theme="light"]) .card,
-          html:not([data-theme="light"]) .stat-card,
-          html:not([data-theme="light"]) .today-card,
-          html:not([data-theme="light"]) .trade-card,
-          html:not([data-theme="light"]) .chart-container,
-          html:not([data-theme="light"]) .calculator-card,
-          html:not([data-theme="light"]) .settings-card,
-          html:not([data-theme="light"]) .journal-plan-card,
-          html:not([data-theme="light"]) .news-stat-card,
-          html:not([data-theme="light"]) .news-day-group,
-          html:not([data-theme="light"]) .empty-state { backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; }
           .sidebar { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -388,15 +372,30 @@
         html[data-theme="light"] .badge-grid-wrap,
         html[data-theme="light"] .empty-state,
         html[data-theme="light"] #trades .filters-bar {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(226, 234, 244, 0.18) 52%, rgba(240, 246, 252, 0.28) 100%) !important;
-          backdrop-filter: blur(22px) saturate(160%) !important;
-          -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.34) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 234, 244, 0.26) 52%, rgba(240, 246, 252, 0.36) 100%) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          contain: layout style;
+          border: 1px solid rgba(255, 255, 255, 0.44) !important;
           box-shadow:
             0 10px 28px rgba(15, 23, 42, 0.10),
-            inset 0 1px 0 rgba(255, 255, 255, 0.48),
+            inset 0 1px 0 rgba(255, 255, 255, 0.56),
             inset 0 -1px 0 rgba(15, 23, 42, 0.06) !important;
           color: #0B111E;
+        }
+        html.tv-has-bg .card,
+        html.tv-has-bg .stat-card,
+        html.tv-has-bg .today-card,
+        html.tv-has-bg .trade-card,
+        html.tv-has-bg .chart-container,
+        html.tv-has-bg .calculator-card,
+        html.tv-has-bg .settings-card,
+        html.tv-has-bg .strategy-card,
+        html.tv-has-bg .goal-card,
+        html.tv-has-bg .tv-cal,
+        html.tv-has-bg .news-day-group {
+          backdrop-filter: blur(12px) saturate(140%) !important;
+          -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
         }
         html[data-theme="light"] .trade-card:hover,
         html[data-theme="light"] .strategy-card:hover,
@@ -683,9 +682,9 @@
         html[data-theme="light"] .back-btn,
         html[data-theme="light"] .profile-back,
         html[data-theme="light"] .profile-theme-btn {
-          background: rgba(255, 255, 255, 0.34) !important;
-          backdrop-filter: blur(14px) saturate(155%) !important;
-          -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+          background: rgba(255, 255, 255, 0.44) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
           color: #0B111E !important;
           border: 1px solid rgba(15, 23, 42, 0.15) !important;
           box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
@@ -748,9 +747,9 @@
         html[data-theme="light"] #trades .filters-bar input[type="text"],
         html[data-theme="light"] #trades .filters-bar select,
         html[data-theme="light"] #trades .filters-bar input[type="date"] {
-          background-color: rgba(255, 255, 255, 0.48) !important;
-          backdrop-filter: blur(10px) saturate(140%) !important;
-          -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+          background-color: rgba(255, 255, 255, 0.56) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
           color: #0B111E !important;
           border: 1px solid rgba(15, 23, 42, 0.16) !important;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;

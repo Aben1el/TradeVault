@@ -129,20 +129,22 @@
         header.insertBefore(mk('‹', idx < all.length - 1 ? all[idx + 1].id : null), closeBtn);
     }).observe(ovEl, { childList: true, subtree: true });
 
-    /* ---------- 4. edit accounts ---------- */
-    new MutationObserver(() => {
-        document.querySelectorAll('.acc-row').forEach(row => {
+    /* ---------- 4. edit accounts (scoped to #sidebar) ---------- */
+    const sidebarHost = document.getElementById('sidebar');
+    if (sidebarHost) new MutationObserver(() => {
+        sidebarHost.querySelectorAll('.acc-row').forEach(row => {
             if (row.querySelector('.acc-edit')) return;
             const del = row.querySelector('.acc-del');
             const id = (del && del.dataset.del) || (row.querySelector('.acc-item') && row.querySelector('.acc-item').dataset.id);
             if (!id) return;
             const b = document.createElement('button');
-            b.className = 'acc-edit'; b.title = 'Edit account'; b.textContent = '✎';
-            b.style.cssText = 'background:transparent;border:none;color:var(--text-tertiary);cursor:pointer;font-size:.8rem;padding:.5rem;border-radius:8px;transition:all .15s ease;';
+            b.className = 'acc-edit'; b.title = 'Edit account'; b.setAttribute('aria-label', 'Edit account');
+            b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+            b.style.cssText = 'background:transparent;border:none;color:var(--text-tertiary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:.5rem;border-radius:8px;transition:all .15s ease;';
             b.onclick = (e) => { e.stopPropagation(); openAccEdit(id); };
             row.insertBefore(b, del);
         });
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(sidebarHost, { childList: true, subtree: true });
 
     async function openAccEdit(id) {
         if (typeof window.tvOpenEditAccountModal === 'function') {

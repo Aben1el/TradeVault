@@ -48,9 +48,10 @@
         return { score, grade };
     }
 
-    // 1. Inject Live Grade into Add Trade Modal
-    new MutationObserver(() => {
-        const modal = document.querySelector('.modal');
+    // 1. Inject Live Grade into Add Trade Modal (scoped to #modalOverlay)
+    const ovRoot = document.getElementById('modalOverlay');
+    if (ovRoot) new MutationObserver(() => {
+        const modal = ovRoot.querySelector('.modal');
         if (!modal || modal.dataset.graded) return;
         const form = document.getElementById('tradeForm');
         if (!form) return;
@@ -83,7 +84,7 @@
                 if (origClick) await origClick(e);
             };
         }
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(ovRoot, { childList: true });
 
     // 2. Hook db.save to include grade when tradeForm is active
     if (typeof db !== 'undefined' && !db.__gradeHook) {

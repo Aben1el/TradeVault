@@ -61,17 +61,7 @@
 
     // ---- 1. scroll progress handled site-wide by scroll-fx.js ----
 
-    // ---- 2. feature card 3D tilt ----
-    document.querySelectorAll('.feature-card').forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            if (reduced) return;
-            const r = card.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            card.style.transform = `translateY(-6px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg)`;
-        });
-        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-    });
+    // ---- 2. feature card hover handled smoothly in CSS ----
 
     // ---- 3. count-up numbers ----
     function animateValue(el) {
@@ -160,7 +150,6 @@
         el.dataset.tvRevealing = '1';
         el.dataset.tvScrolled = '1';
         if (scrollObs) scrollObs.unobserve(el);
-        void el.offsetWidth;
         el.classList.remove('tv-scroll-pending');
         el.classList.add('tv-scroll-in');
         const finish = () => {
@@ -181,39 +170,19 @@
         setTimeout(finish, 680);
     }
 
-    function restageBelowFold(el) {
-        if (!el || el.dataset.tvRevealing || el.classList.contains('tv-scroll-pending')) return;
-        if (!el.dataset.tvScrolled || el.dataset.tvFoldInit === '1') return;
-        if (el.contains(document.activeElement)) return;
-        const colIdx = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
-        const modIdx = Math.max(0, colIdx) % 3;
-        if (modIdx > 0) el.style.setProperty('--tv-scroll-delay', `${modIdx * 45}ms`);
-        applyGridSlideOffset(el, Math.max(0, colIdx));
-        delete el.dataset.tvScrolled;
-        el.classList.remove('tv-scroll-in');
-        el.classList.add('tv-scroll-pending');
-        if (scrollObs) scrollObs.observe(el);
-    }
-
     function checkPendingInView() {
+        const pending = document.querySelectorAll('.tv-scroll-pending');
+        if (!pending.length) return;
         const doc = document.documentElement;
         const vh = window.innerHeight || 900;
         const scrollY = window.scrollY || doc.scrollTop || 0;
         const atBottom = scrollY + vh >= doc.scrollHeight - 48;
         const triggerY = atBottom ? vh : vh * 0.96;
-        const resetY = vh * 1.18;
-        document.querySelectorAll('.tv-scroll-pending').forEach(el => {
+        pending.forEach(el => {
             if (el.offsetParent === null) return;
             const r = el.getBoundingClientRect();
             if (r.top <= triggerY) revealEl(el);
         });
-        if (!atBottom) {
-            document.querySelectorAll(SCROLL_SEL).forEach(el => {
-                if (el.offsetParent === null || el.classList.contains('tv-scroll-pending')) return;
-                const r = el.getBoundingClientRect();
-                if ((r.width > 0 || r.height > 0) && r.top > resetY) restageBelowFold(el);
-            });
-        }
     }
 
     if (!reduced && 'IntersectionObserver' in window) {
@@ -229,20 +198,12 @@
             });
         }, { threshold: 0.01, rootMargin: '0px 0px -2% 0px' });
 
-        let scrollTick = 0;
         let settleTimer = null;
-        const onViewportMove = () => {
-            if (!scrollTick) {
-                scrollTick = requestAnimationFrame(() => {
-                    scrollTick = 0;
-                    checkPendingInView();
-                });
-            }
+        window.addEventListener('scroll', () => {
             if (settleTimer) clearTimeout(settleTimer);
-            settleTimer = setTimeout(checkPendingInView, 100);
-        };
-        window.addEventListener('scroll', onViewportMove, { passive: true });
-        window.addEventListener('resize', onViewportMove, { passive: true });
+            settleTimer = setTimeout(checkPendingInView, 180);
+        }, { passive: true });
+        window.addEventListener('resize', checkPendingInView, { passive: true });
     }
 
     function scanScrollables() {
@@ -304,16 +265,15 @@
     if (document.readyState === 'complete') boot();
     else addEventListener('load', boot);
 
-    // catch late-rendered profile stats & async injected cards
-    let queued = false;
-    new MutationObserver((muts) => {
-        const relevant = muts.some(m => {
-            if (m.type === 'childList') return true;
-            const t = m.target;
-            return t && (t.id === 'mainContent' || (t.classList && t.classList.contains('section')));
-        });
-        if (!relevant || queued) return;
-        queued = true;
-        requestAnimationFrame(() => { queued = false; runCountUps(); scanScrollables(); });
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    // catch late-rendered profile stats & async injected cards inside app/profile containers only
+    const obsRoot = document.getElementById('mainContent') || document.getElementById('profileWrap');
+    if (obsRoot) {
+        let queued = false;
+        new MutationObserver((muts) => {
+            const added = muts.some(m => m.addedNodes && m.addedNodes.length > 0);
+            if (!added || queued) return;
+            queued = true;
+            requestAnimationFrame(() => { queued = false; runCountUps(); scanScrollables(); });
+        }).observe(obsRoot, { childList: true, subtree: true });
+    }
 })();

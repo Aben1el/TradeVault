@@ -53,14 +53,27 @@ async function _safeWrite(execFn, row) {
     return { error: new Error('Unable to save after schema reconciliation') };
 }
 
+let _uidCache = { val: null, at: 0, inflight: null };
+function _clearUidCache() { _uidCache = { val: null, at: 0, inflight: null }; }
 async function tvUid() {
     if (!window.tvClient) return null;
-    try {
-        const { data } = await tvClient.auth.getSession();
-        return data && data.session ? data.session.user.id : null;
-    } catch (e) {
-        return null;
-    }
+    const now = Date.now();
+    if (now - _uidCache.at < 2500 && _uidCache.at > 0) return _uidCache.val;
+    if (_uidCache.inflight) return _uidCache.inflight;
+    _uidCache.inflight = (async () => {
+        try {
+            const { data } = await tvClient.auth.getSession();
+            const id = data && data.session ? data.session.user.id : null;
+            _uidCache.val = id;
+            _uidCache.at = Date.now();
+            return id;
+        } catch (e) {
+            return null;
+        } finally {
+            _uidCache.inflight = null;
+        }
+    })();
+    return _uidCache.inflight;
 }
 function tvActiveId() { return localStorage.getItem('tv_active_account_id'); }
 
@@ -106,6 +119,50 @@ async function _resizeDataUrl(dataUrl, max) {
 }
 
 class Database {
+    constructor() {
+        this._readCache = new Map();
+        this._inflight = new Map();
+    }
+
+    invalidateCache(table) {
+        if (!table) {
+            this._readCache.clear();
+            this._inflight.clear();
+            return;
+        }
+        const prefix = table + ':';
+        for (const k of this._readCache.keys()) {
+            if (k.startsWith(prefix)) this._readCache.delete(k);
+        }
+        for (const k of this._inflight.keys()) {
+            if (k.startsWith(prefix)) this._inflight.delete(k);
+        }
+    }
+
+    async _cachedRead(table, keySuffix, loaderFn, ttlMs = 4000) {
+        const key = `${table}:${keySuffix}`;
+        const now = Date.now();
+        const hit = this._readCache.get(key);
+        if (hit && (now - hit.at) < ttlMs) return hit.data.slice();
+        if (this._inflight.has(key)) {
+            const shared = await this._inflight.get(key);
+            return Array.isArray(shared) ? shared.slice() : shared;
+        }
+        const p = (async () => {
+            try {
+                const rows = await loaderFn();
+                const list = Array.isArray(rows) ? rows : [];
+                this._readCache.set(key, { data: list, at: Date.now() });
+                return list;
+            } finally {
+                this._inflight.delete(key);
+            }
+        })();
+        this._inflight.set(key, p);
+        const res = await p;
+        return res.slice();
+    }
+
     async init() { await tvUid(); return true; }
 
     async ensureActiveAccount() {
@@ -172,19 +229,21 @@ class Database {
     // ---------- TRADES ----------
     async getAllTrades() {
         const uid = await tvUid(); const acc = tvActiveId();
-        if (uid && window.tvClient) {
-            if (!acc) return [];
-            const { data } = await tvClient.from('trades').select('*')
-                .eq('user_id', uid).eq('account_id', acc)
-                .order('entry_date', { ascending: true });
-            return (data || []).map(r => _toCamel(r, T_MAP));
-        }
-        const scopeAcc = acc || 'default';
-        const store = _getLocalStore();
-        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
-        return store.trades
-            .filter(t => String(t.account_id || 'default') === String(scopeAcc))
-            .sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
+        return this._cachedRead('trades', `${uid || 'local'}:${acc || 'default'}`, async () => {
+            if (uid && window.tvClient) {
+                if (!acc) return [];
+                const { data } = await tvClient.from('trades').select('*')
+                    .eq('user_id', uid).eq('account_id', acc)
+                    .order('entry_date', { ascending: true });
+                return (data || []).map(r => _toCamel(r, T_MAP));
+            }
+            const scopeAcc = acc || 'default';
+            const store = _getLocalStore();
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            return store.trades
+                .filter(t => String(t.account_id || 'default') === String(scopeAcc))
+                .sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
+        });
     }
     async getTrade(id) {
         const uid = await tvUid();
@@ -221,6 +280,7 @@ class Database {
             row.user_id = uid; row.account_id = acc;
             const { error } = await _safeWrite(p => tvClient.from('trades').insert(p), row);
             if (error) throw error;
+            this.invalidateCache('trades');
             return true;
         }
         const store = _getLocalStore();
@@ -230,6 +290,7 @@ class Database {
         item.created_at = new Date().toISOString();
         store.trades.push(item);
         _saveLocalStore(store);
+        this.invalidateCache('trades');
         return true;
     }
     async updateTrade(trade) {
@@ -240,6 +301,7 @@ class Database {
             const id = row.id; delete row.id; delete row.user_id; delete row.account_id;
             const { error } = await _safeWrite(p => tvClient.from('trades').update(p).eq('id', id).eq('user_id', uid), row);
             if (error) throw error;
+            this.invalidateCache('trades');
             return true;
         }
         const store = _getLocalStore();
@@ -248,6 +310,7 @@ class Database {
             store.trades[idx] = Object.assign({}, store.trades[idx], prepared);
             _saveLocalStore(store);
         }
+        this.invalidateCache('trades');
         return true;
     }
     async deleteTrade(id) {
@@ -255,31 +318,36 @@ class Database {
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('trades').delete().eq('id', id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('trades');
             return;
         }
         const store = _getLocalStore();
         store.trades = store.trades.filter(x => String(x.id) !== String(id));
         _saveLocalStore(store);
+        this.invalidateCache('trades');
     }
 
     // ---------- STRATEGIES ----------
     async getAllStrategies() {
         const uid = await tvUid(); const acc = tvActiveId();
-        if (uid && window.tvClient) {
-            if (!acc) return [];
-            const { data } = await tvClient.from('strategies').select('*')
-                .eq('user_id', uid).eq('account_id', acc).order('created_at');
-            return data || [];
-        }
-        const scopeAcc = acc || 'default';
-        const store = _getLocalStore();
-        return store.strategies.filter(s => String(s.account_id || 'default') === String(scopeAcc));
+        return this._cachedRead('strategies', `${uid || 'local'}:${acc || 'default'}`, async () => {
+            if (uid && window.tvClient) {
+                if (!acc) return [];
+                const { data } = await tvClient.from('strategies').select('*')
+                    .eq('user_id', uid).eq('account_id', acc).order('created_at');
+                return data || [];
+            }
+            const scopeAcc = acc || 'default';
+            const store = _getLocalStore();
+            return store.strategies.filter(s => String(s.account_id || 'default') === String(scopeAcc));
+        });
     }
     async addStrategy(s) {
         const uid = await tvUid(); const acc = await this.ensureActiveAccount();
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('strategies').insert({ user_id: uid, account_id: acc, name: s.name, description: s.description || '' });
             if (error) throw error;
+            this.invalidateCache('strategies');
             return;
         }
         const store = _getLocalStore();
@@ -291,12 +359,14 @@ class Database {
             created_at: new Date().toISOString()
         });
         _saveLocalStore(store);
+        this.invalidateCache('strategies');
     }
     async updateStrategy(s) {
         const uid = await tvUid();
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('strategies').update({ name: s.name, description: s.description }).eq('id', s.id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('strategies');
             return;
         }
         const store = _getLocalStore();
@@ -305,34 +375,39 @@ class Database {
             store.strategies[idx] = Object.assign({}, store.strategies[idx], { name: s.name, description: s.description || '' });
             _saveLocalStore(store);
         }
+        this.invalidateCache('strategies');
     }
     async deleteStrategy(id) {
         const uid = await tvUid();
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('strategies').delete().eq('id', id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('strategies');
             return;
         }
         const store = _getLocalStore();
         store.strategies = store.strategies.filter(x => String(x.id) !== String(id));
         _saveLocalStore(store);
+        this.invalidateCache('strategies');
     }
 
     // ---------- REVIEWS ----------
     async getAllReviews() {
         const uid = await tvUid(); const acc = tvActiveId();
-        if (uid && window.tvClient) {
-            if (!acc) return [];
-            const { data } = await tvClient.from('reviews').select('*')
-                .eq('user_id', uid).eq('account_id', acc).order('date', { ascending: false });
-            return (data || []).map(r => Object.assign({ id: r.id, type: r.type, date: r.date, createdAt: r.created_at || r.date }, r.content));
-        }
-        const scopeAcc = acc || 'default';
-        const store = _getLocalStore();
-        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
-        return store.reviews
-            .filter(r => String(r.account_id || 'default') === String(scopeAcc))
-            .sort((a, b) => parseDate(b.createdAt || b.date || 0) - parseDate(a.createdAt || a.date || 0));
+        return this._cachedRead('reviews', `${uid || 'local'}:${acc || 'default'}`, async () => {
+            if (uid && window.tvClient) {
+                if (!acc) return [];
+                const { data } = await tvClient.from('reviews').select('*')
+                    .eq('user_id', uid).eq('account_id', acc).order('date', { ascending: false });
+                return (data || []).map(r => Object.assign({ id: r.id, type: r.type, date: r.date, createdAt: r.created_at || r.date }, r.content));
+            }
+            const scopeAcc = acc || 'default';
+            const store = _getLocalStore();
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            return store.reviews
+                .filter(r => String(r.account_id || 'default') === String(scopeAcc))
+                .sort((a, b) => parseDate(b.createdAt || b.date || 0) - parseDate(a.createdAt || a.date || 0));
+        });
     }
     async addReview(review) {
         const uid = await tvUid(); const acc = await this.ensureActiveAccount();
@@ -343,6 +418,7 @@ class Database {
             delete content.id; delete content.type; delete content.date; delete content.createdAt;
             const { error } = await tvClient.from('reviews').insert({ user_id: uid, account_id: acc, type, date: date || dateKey(new Date()), content });
             if (error) throw error;
+            this.invalidateCache('reviews');
             return;
         }
         const store = _getLocalStore();
@@ -353,6 +429,7 @@ class Database {
             createdAt: new Date().toISOString()
         }));
         _saveLocalStore(store);
+        this.invalidateCache('reviews');
     }
     async updateReview(review) { return this.addReview(review); }
     async deleteReview(id) {
@@ -360,25 +437,29 @@ class Database {
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('reviews').delete().eq('id', id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('reviews');
             return;
         }
         const store = _getLocalStore();
         store.reviews = store.reviews.filter(x => String(x.id) !== String(id));
         _saveLocalStore(store);
+        this.invalidateCache('reviews');
     }
 
     // ---------- GOALS ----------
     async getAllGoals() {
         const uid = await tvUid(); const acc = tvActiveId();
-        if (uid && window.tvClient) {
-            if (!acc) return [];
-            const { data } = await tvClient.from('goals').select('*')
-                .eq('user_id', uid).eq('account_id', acc).order('created_at', { ascending: false });
-            return data || [];
-        }
-        const scopeAcc = acc || 'default';
-        const store = _getLocalStore();
-        return store.goals.filter(g => String(g.account_id || 'default') === String(scopeAcc)).reverse();
+        return this._cachedRead('goals', `${uid || 'local'}:${acc || 'default'}`, async () => {
+            if (uid && window.tvClient) {
+                if (!acc) return [];
+                const { data } = await tvClient.from('goals').select('*')
+                    .eq('user_id', uid).eq('account_id', acc).order('created_at', { ascending: false });
+                return data || [];
+            }
+            const scopeAcc = acc || 'default';
+            const store = _getLocalStore();
+            return store.goals.filter(g => String(g.account_id || 'default') === String(scopeAcc)).reverse();
+        });
     }
     async addGoal(g) {
         const uid = await tvUid(); const acc = await this.ensureActiveAccount();
@@ -387,6 +468,7 @@ class Database {
             row.user_id = uid; row.account_id = acc;
             const { error } = await tvClient.from('goals').insert(row);
             if (error) throw error;
+            this.invalidateCache('goals');
             return;
         }
         const store = _getLocalStore();
@@ -396,6 +478,7 @@ class Database {
             created_at: new Date().toISOString()
         }));
         _saveLocalStore(store);
+        this.invalidateCache('goals');
     }
     async updateGoal(g) {
         const uid = await tvUid();
@@ -403,6 +486,7 @@ class Database {
             const row = Object.assign({}, g); const id = row.id; delete row.id; delete row.user_id; delete row.account_id;
             const { error } = await tvClient.from('goals').update(row).eq('id', id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('goals');
             return;
         }
         const store = _getLocalStore();
@@ -411,22 +495,25 @@ class Database {
             store.goals[idx] = Object.assign({}, store.goals[idx], g);
             _saveLocalStore(store);
         }
+        this.invalidateCache('goals');
     }
     async deleteGoal(id) {
         const uid = await tvUid();
         if (uid && window.tvClient) {
             const { error } = await tvClient.from('goals').delete().eq('id', id).eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache('goals');
             return;
         }
         const store = _getLocalStore();
         store.goals = store.goals.filter(x => String(x.id) !== String(id));
         _saveLocalStore(store);
+        this.invalidateCache('goals');
     }
 
     async deleteAccountData(accountId) {
         const uid = await tvUid();
-        if (uid && window.tvClient) return;
+        if (uid && window.tvClient) { this.invalidateCache(); return; }
         const store = _getLocalStore();
         const sid = String(accountId);
         store.trades = store.trades.filter(x => String(x.account_id) !== sid);
@@ -434,6 +521,7 @@ class Database {
         store.reviews = store.reviews.filter(x => String(x.account_id) !== sid);
         store.goals = store.goals.filter(x => String(x.account_id) !== sid);
         _saveLocalStore(store);
+        this.invalidateCache();
     }
 
     // ---------- SETTINGS / DATA MGMT ----------
@@ -443,6 +531,7 @@ class Database {
             const table = storeName === 'journal' ? 'reviews' : storeName;
             const { error } = await tvClient.from(table).delete().eq('user_id', uid);
             if (error) throw error;
+            this.invalidateCache();
             return;
         }
         const key = storeName === 'journal' ? 'reviews' : storeName;
@@ -453,6 +542,7 @@ class Database {
             else store[key] = [];
             _saveLocalStore(store);
         }
+        this.invalidateCache();
     }
 
     async exportAllData() {
@@ -514,10 +604,14 @@ class Database {
 }
 
 const db = new Database();
+window.addEventListener('tv-scope-changed', () => {
+    _clearUidCache();
+    db.invalidateCache();
+});
 
 // auto-load the Accounts UI module
 (function () {
-    ['js/accounts.js?v=5', 'js/funded.js?v=2', 'js/calendar.js?v=12', 'js/polish.js?v=7', 'js/share.js', 'js/palette.js?v=20', 'js/extra.js', 'js/momentum.js', 'js/report.js?v=2', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js', 'js/pro.js?v=5', 'js/sync.js', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
+    ['js/accounts.js?v=7', 'js/funded.js?v=2', 'js/calendar.js?v=12', 'js/polish.js?v=8', 'js/share.js', 'js/palette.js?v=21', 'js/extra.js', 'js/momentum.js?v=2', 'js/report.js?v=3', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js?v=2', 'js/pro.js?v=7', 'js/sync.js?v=2', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
         s.async = false;

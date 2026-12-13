@@ -21,7 +21,9 @@
         home: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
         logout: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
         chevron: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
-        menu: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+        menu: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+        accounts: '<span class="tv-acc-badge tv-acc-badge--default tv-acc-badge--sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>',
+        plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
     };
 
     const NAV_ITEMS = [
@@ -107,7 +109,7 @@
             <div class="tv-nav-right">
                 <div class="tv-dropdown tv-acc-dropdown" id="tvAccDropdown">
                     <button type="button" class="tv-acc-btn" id="tvAccBtn" aria-expanded="false" aria-haspopup="true" title="Switch or Add Trading Account">
-                        <span class="tv-acc-dot" id="tvAccEmoji">📊</span>
+                        <span class="tv-acc-dot" id="tvAccEmoji">${ICONS.accounts}</span>
                         <span class="tv-acc-label" id="tvAccLabel">Accounts</span>
                         <span class="tv-arrow">${ICONS.chevron}</span>
                     </button>
@@ -115,7 +117,7 @@
                         <div id="tvAccMenuList"><div class="tv-acc-empty">No accounts yet</div></div>
                         <div class="tv-menu-divider"></div>
                         <button type="button" class="tv-dropdown-item tv-acc-add acc-add" id="tvNavAddAccBtn">
-                            <span class="tv-dropdown-icon">+</span>
+                            <span class="tv-dropdown-icon">${ICONS.plus}</span>
                             <span>Add Account</span>
                         </button>
                     </div>
@@ -479,7 +481,7 @@
                 <div class="tv-mobile-acc-title">Trading Accounts</div>
                 <div id="tvMobileAccList"></div>
                 <button type="button" class="tv-mobile-link tv-acc-add acc-add" id="tvMobileAddAccBtn">
-                    <span class="tv-nav-icon">+</span><span>Add Account</span>
+                    <span class="tv-nav-icon">${ICONS.plus}</span><span>Add Account</span>
                 </button>
             </div>
             <div class="tv-mobile-links">

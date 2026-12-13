@@ -28,7 +28,7 @@ window.tvClient = null;
             : t;
     }
     const s = document.createElement('script');
-    s.src = 'js/theme.js?v=7';
+    s.src = 'js/theme.js?v=8';
     document.body.appendChild(s);
 })();
 

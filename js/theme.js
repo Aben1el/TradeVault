@@ -167,14 +167,6 @@
         }
         apply();
         studioCard();
-        if (!window.__tvThemeObserved) {
-            window.__tvThemeObserved = 1;
-            new MutationObserver(() => {
-                if (document.getElementById('settings') && !document.getElementById('tvStudioCard')) {
-                    studioCard();
-                }
-            }).observe(document.body, { childList: true, subtree: true });
-        }
     }
 
     window.tvThemeSync = boot;

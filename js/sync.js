@@ -49,6 +49,7 @@
     }
 
     async function tick() {
+        if (document.hidden) return;
         await wait();
         if (!window.tvClient) { setPill(false, 'Sync off'); return; }
         try {
@@ -62,7 +63,8 @@
         } catch (e) { setPill(false, 'Sync off'); }
     }
 
-    function boot() { tick(); setInterval(tick, 30000); }
+    function boot() { tick(); setInterval(() => { if (!document.hidden) tick(); }, 30000); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
     window.addEventListener('tv-scope-changed', () => tick());
     if (document.readyState !== 'loading') boot();
     else window.addEventListener('DOMContentLoaded', boot);

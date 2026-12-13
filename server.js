@@ -1,4 +1,5 @@
 const express = require('express');
+const compression = require('compression');
 const path = require('path');
 
 const app = express();
@@ -7,6 +8,7 @@ const HOST = '0.0.0.0';
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.use(compression({ threshold: 1024 }));
 
 app.get(['/healthz', '/health'], (req, res) => {
   res.status(200).json({ ok: true });

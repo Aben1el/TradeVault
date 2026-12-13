@@ -59,9 +59,10 @@
         if (menu) refreshAccSummary(menu);
     });
 
-    /* ---- extra achievements (appended to existing grid) ---- */
-    new MutationObserver(async () => {
-        const grid = document.querySelector('.badge-grid');
+    /* ---- extra achievements (appended to existing grid on profile page only) ---- */
+    const profileRight = document.querySelector('.profile-right');
+    if (profileRight) new MutationObserver(async () => {
+        const grid = profileRight.querySelector('.badge-grid');
         if (!grid || grid.dataset.pf || typeof db === 'undefined') return;
         grid.dataset.pf = '1';
         const trades = await db.getAllTrades();
@@ -80,7 +81,7 @@
          ['📅', 'Green Month', 'Finish any month profitable', profMonth],
          ['🧼', 'Clean Week', '7 days trading, zero rule breaks', cleanWeek]
         ].forEach(([i, t, d, ok]) => grid.insertAdjacentHTML('beforeend', `<div class="ach ${ok ? 'unlocked' : ''}" title="${d}"><div class="ico">${i}</div><span>${t}</span></div>`));
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(profileRight, { childList: true });
 
     /* ---- Trading Plan ---- */
     async function loadTradingPlan() {
@@ -139,7 +140,8 @@
         else if (actions) actions.prepend(b);
         else hdr.appendChild(b);
     }
-    new MutationObserver(() => {
+    const ovModalRoot = document.getElementById('modalOverlay');
+    if (ovModalRoot) new MutationObserver(() => {
         const form = document.getElementById('tradeForm');
         if (!form || form.querySelector('#planPeek')) return;
         const wrap = document.createElement('div'); wrap.id = 'planPeek';
@@ -159,7 +161,7 @@
             v.textContent = Object.entries(p).filter(([, val]) => val).map(([k, val]) => `${k}: ${val}`).join('\n') || 'No plan yet — create one from the Journal page.';
             v.style.display = 'block';
         };
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(ovModalRoot, { childList: true });
 
     /* ---- Review quick filters ---- */
     function reviewFilters() {

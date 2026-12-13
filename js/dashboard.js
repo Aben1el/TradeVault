@@ -31,7 +31,7 @@ function tvChartPalette() {
 }
 
 function tvChartDpr() {
-    return Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+    return Math.min(window.devicePixelRatio || 1, 2);
 }
 
 // TradeVault chart defaults
@@ -77,7 +77,7 @@ class Dashboard {
             Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
             Chart.defaults.color = tvChartPalette().text;
             Chart.defaults.devicePixelRatio = tvChartDpr();
-            Chart.defaults.animation.duration = 900;
+            Chart.defaults.animation.duration = 420;
             Chart.defaults.animation.easing = 'easeOutQuart';
         }
         this._bindMonthNav();

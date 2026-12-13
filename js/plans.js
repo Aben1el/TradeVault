@@ -330,7 +330,9 @@
         }).observe(document.body, { childList: true, subtree: true });
     }
 
-    document.addEventListener('click', () => setTimeout(() => tvPlan.paint(), 150), true);
+    if (MONETIZATION) {
+        document.addEventListener('click', () => setTimeout(() => tvPlan.paint(), 150), true);
+    }
 
     function boot() {
         tvPlan.syncIdentity();

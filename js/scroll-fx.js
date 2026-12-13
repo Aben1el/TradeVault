@@ -39,20 +39,12 @@
 
         const doc = document.documentElement;
         const y = window.scrollY || doc.scrollTop || 0;
-        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-        const scrollRatio = Math.min(1, Math.max(0, y / maxScroll));
-        doc.style.setProperty('--tv-scroll-p', scrollRatio.toFixed(4));
 
         const topNav = document.querySelector('.tv-top-nav');
         if (topNav) topNav.classList.toggle('is-scrolled', y > 24);
 
-        const mc = document.getElementById('mainContent');
-        if (mc && getComputedStyle(mc).display !== 'none') {
-            doc.style.setProperty('--tv-app-y', `${Math.round(y)}px`);
-        }
-
         const landing = document.getElementById('landing-page');
-        const landingVisible = landing && getComputedStyle(landing).display !== 'none';
+        const landingVisible = landing && !document.body.classList.contains('tv-app-active') && landing.style.display !== 'none';
         if (!landingVisible) return;
 
         const nav = landing.querySelector('.landing-navbar');
@@ -74,12 +66,14 @@
         if (divider) {
             const rect = divider.getBoundingClientRect();
             const vh = window.innerHeight || 900;
-            const total = vh + rect.height;
-            const raw = total > 0 ? (vh - rect.top) / total : 0.5;
-            const clamped = Math.min(1, Math.max(0, raw));
-            const centerPeak = Math.max(0, 1 - Math.abs(clamped - 0.5) * 2);
-            divider.style.setProperty('--tv-div-p', clamped.toFixed(4));
-            divider.style.setProperty('--tv-div-c', centerPeak.toFixed(4));
+            if (rect.bottom >= -120 && rect.top <= vh + 120) {
+                const total = vh + rect.height;
+                const raw = total > 0 ? (vh - rect.top) / total : 0.5;
+                const clamped = Math.min(1, Math.max(0, raw));
+                const centerPeak = Math.max(0, 1 - Math.abs(clamped - 0.5) * 2);
+                divider.style.setProperty('--tv-div-p', clamped.toFixed(4));
+                divider.style.setProperty('--tv-div-c', centerPeak.toFixed(4));
+            }
         }
     }
 
@@ -133,21 +127,65 @@
         });
     }
 
-    // ---- 4. Pointer Spotlight Glow on Home Feature & Testimonial Cards ----
+    // ---- 4. Delegated Pointer Spotlight Glow (Site-Wide Glass Cards) ----
+    const SPOT_SELECTOR = [
+        '.feature-card', '.t-card', '.plan-card2',
+        '.today-card:not(.today-card--balance)', '.stat-card',
+        '.trade-card', '.strategy-card', '.goal-card',
+        '.calculator-card', '.settings-card', '.score-card',
+        '.week-card', '.quote-card', '.funded-card', '.plan-card',
+        '.profile-card', '.edit-card', '.pstat', '.auth-card',
+        '.profile-fallback-card', '.badge-grid-wrap',
+        '.journal-plan-card', '.review-form-card', '.review-item',
+        '.news-stat-card', '.onb-card'
+    ].join(', ');
+
+    let spotQueued = false;
+    let spotTarget = null;
+    let spotRect = null;
+    let spotRectTime = 0;
+    let spotX = 0;
+    let spotY = 0;
+
+    function flushCardSpotlight() {
+        spotQueued = false;
+        const card = spotTarget;
+        if (!card || !card.isConnected) return;
+        const now = performance.now();
+        if (!spotRect || (now - spotRectTime) > 250) {
+            spotRect = card.getBoundingClientRect();
+            spotRectTime = now;
+        }
+        const r = spotRect;
+        if (!r || !r.width || !r.height) return;
+        const x = Math.max(0, Math.min(100, ((spotX - r.left) / r.width) * 100));
+        const y = Math.max(0, Math.min(100, ((spotY - r.top) / r.height) * 100));
+        card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        card.style.setProperty('--my', `${y.toFixed(1)}%`);
+    }
+
     function bindCardSpotlights() {
-        if (reducedMotion()) return;
-        document.querySelectorAll('.feature-card, .t-card').forEach((card) => {
-            if (card.dataset.tvSpot) return;
-            card.dataset.tvSpot = '1';
-            card.addEventListener('mousemove', (e) => {
-                const r = card.getBoundingClientRect();
-                if (!r.width || !r.height) return;
-                const x = ((e.clientX - r.left) / r.width) * 100;
-                const y = ((e.clientY - r.top) / r.height) * 100;
-                card.style.setProperty('--mx', `${x.toFixed(1)}%`);
-                card.style.setProperty('--my', `${y.toFixed(1)}%`);
-            }, { passive: true });
-        });
+        if (reducedMotion() || window.__tvSpotDelegated) return;
+        window.__tvSpotDelegated = true;
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+            const target = e.target && e.target.closest ? e.target.closest(SPOT_SELECTOR) : null;
+            if (!target) {
+                spotTarget = null;
+                spotRect = null;
+                return;
+            }
+            if (target !== spotTarget) {
+                spotTarget = target;
+                spotRect = null;
+            }
+            spotX = e.clientX;
+            spotY = e.clientY;
+            if (!spotQueued) {
+                spotQueued = true;
+                requestAnimationFrame(flushCardSpotlight);
+            }
+        }, { passive: true });
     }
 
     // ---- 5. Site-Wide Reveal Observer (.reveal + profile/auth auto-tag) ----
@@ -164,13 +202,29 @@
 
     function revealNode(el) {
         if (!el || el.classList.contains('revealed')) return;
+        if (!el.dataset.tvDelay) {
+            el.dataset.tvDelay = el.style.transitionDelay || getComputedStyle(el).transitionDelay || '0ms';
+        }
         el.classList.add('revealed');
         if (el.classList.contains('stats-strip')) animateStatCounters(el);
+        if (el._tvDelayTimer) clearTimeout(el._tvDelayTimer);
+        el._tvDelayTimer = setTimeout(() => {
+            if (el.classList.contains('revealed')) {
+                el.style.transitionDelay = '0ms';
+            }
+        }, 780);
     }
 
     function resetNodeBelowFold(el) {
         if (!el || !el.classList.contains('revealed')) return;
         if (el.closest('.hero-container')) return;
+        if (el._tvDelayTimer) {
+            clearTimeout(el._tvDelayTimer);
+            el._tvDelayTimer = null;
+        }
+        if (el.dataset.tvDelay) {
+            el.style.transitionDelay = el.dataset.tvDelay;
+        }
         el.classList.remove('revealed');
         if (el.classList.contains('stats-strip')) resetStatCounters(el);
     }
@@ -254,30 +308,42 @@
         });
     }
 
+    function bindVideoPause() {
+        if (!('IntersectionObserver' in window) || window.__tvVidObs) return;
+        const vid = document.querySelector('.cinematic-divider video');
+        if (!vid) return;
+        window.__tvVidObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.target) return;
+                if (entry.isIntersecting && !document.body.classList.contains('tv-app-active')) {
+                    if (entry.target.paused) entry.target.play().catch(() => {});
+                } else {
+                    if (!entry.target.paused) entry.target.pause();
+                }
+            });
+        }, { threshold: 0.05 });
+        window.__tvVidObs.observe(vid);
+    }
+
     function boot() {
         ensureProgressBar();
         bindCardSpotlights();
         bindHeroCue();
+        bindVideoPause();
         refreshReveals();
         applyScrollParallax();
     }
 
-    let scrollSyncQueued = false;
     let scrollSettleTimer = null;
     window.addEventListener('scroll', () => {
+        spotRect = null;
         onScroll();
-        if (!scrollSyncQueued) {
-            scrollSyncQueued = true;
-            requestAnimationFrame(() => {
-                scrollSyncQueued = false;
-                syncViewportReveals();
-            });
-        }
         if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
-        scrollSettleTimer = setTimeout(syncViewportReveals, 100);
+        scrollSettleTimer = setTimeout(syncViewportReveals, 180);
     }, { passive: true });
 
     window.addEventListener('resize', () => {
+        spotRect = null;
         onScroll();
         refreshReveals();
     }, { passive: true });
