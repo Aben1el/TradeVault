@@ -2,7 +2,7 @@
 (function () {
     if (!document.querySelector('link[href*="css/accounts.css"]')) {
         const link = document.createElement('link');
-        link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=5';
+        link.rel = 'stylesheet'; link.href = 'css/accounts.css?v=6';
         document.head.appendChild(link);
     }
 

@@ -34,7 +34,6 @@
     transition: border-color 0.18s ease, transform 0.15s ease;
 }
 .news-nearest-chip:hover {
-    border-color: var(--border-hover);
     transform: translateY(-1px);
 }
 .news-nearest-chip:focus-visible {
@@ -549,9 +548,7 @@ html[data-theme="light"] .news-nearest-chip {
     border-color: rgba(15, 23, 42, 0.15);
     color: #0B111E;
 }
-html[data-theme="light"] .news-nearest-chip:hover {
-    border-color: rgba(15, 23, 42, 0.28);
-}
+/* no hover border flash on news chip */
 html[data-theme="light"] .news-nearest-label {
     color: #475569;
 }

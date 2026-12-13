@@ -14,7 +14,7 @@
         .tv-find-item:hover { background: rgba(217,224,231,.12); color: #fff; }
         html[data-theme="light"] .tv-find-item:hover { background: rgba(15,23,42,.10); color: #0B111E; }
         .tv-nav-btn { width: 30px; height: 30px; border-radius: 8px; background: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; margin-right: .4rem; transition: all .2s ease; }
-        .tv-nav-btn:hover { color: var(--text-primary); border-color: var(--border-hover); }
+        .tv-nav-btn:hover { color: var(--text-primary); }
         .tv-nav-btn:disabled { opacity: .3; cursor: default; }
     `;
     document.head.appendChild(st);

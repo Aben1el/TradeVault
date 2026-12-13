@@ -124,18 +124,46 @@
         }
     }
 
-    function getOtpPromptCopy(flow) {
+    function isStaticOnlyHost(hostname) {
+        const host = String(hostname || '').trim().toLowerCase();
+        return host === 'github.io' || host.endsWith('.github.io');
+    }
+
+    function buildApiUrl(path, apiBase) {
+        const cleanPath = String(path || '').startsWith('/') ? String(path || '') : '/' + String(path || '');
+        const base = String(apiBase || '').trim().replace(/\/+$/, '');
+        return base ? `${base}${cleanPath}` : cleanPath;
+    }
+
+    function shouldAttemptServerOtp(hostname, apiBase) {
+        if (String(apiBase || '').trim()) return true;
+        return !isStaticOnlyHost(hostname);
+    }
+
+    function shouldFallbackToSupabaseOtp(sendResult) {
+        if (!sendResult) return true;
+        if (sendResult.ok) return false;
+        return !!(sendResult.unavailable || sendResult.code === 'MAILER_NOT_CONFIGURED');
+    }
+
+    function getOtpPromptCopy(flow, mode) {
+        const isServerCode = mode === 'server-code';
+        const hint = isServerCode
+            ? 'Enter the 6-digit code from your inbox. Expires in 10 minutes.'
+            : 'Enter the 6\u20138 digit code from your inbox, or click the sign-in link inside the email.';
         if (flow === 'login') {
             return {
                 title: "Confirm it\u2019s you",
-                subPrefix: 'We sent a confirmation email to',
+                subPrefix: isServerCode ? 'We sent a 6-digit code to' : 'We sent a verification email to',
+                hint,
                 submitLabel: 'Verify & Log In',
                 backLabel: '\u2190 Back to Log In'
             };
         }
         return {
             title: 'Verify your email',
-            subPrefix: 'We sent a verification email to',
+            subPrefix: isServerCode ? 'We sent a 6-digit code to' : 'We sent a verification email to',
+            hint,
             submitLabel: 'Verify & Continue',
             backLabel: '\u2190 Use a different email'
         };
@@ -143,7 +171,7 @@
 
     function resolveOtpVerifyTypes(primaryType) {
         if (primaryType === 'signup') return ['signup', 'email'];
-        return ['email', 'magiclink'];
+        return ['email', 'magiclink', 'signup'];
     }
 
     function isMatchingConfirmedSession(session, expectedEmail) {
@@ -175,6 +203,10 @@
         generateRawNonce,
         sha256Hex,
         isEmbeddedWindow,
+        isStaticOnlyHost,
+        buildApiUrl,
+        shouldAttemptServerOtp,
+        shouldFallbackToSupabaseOtp,
         getOtpPromptCopy,
         resolveOtpVerifyTypes,
         isMatchingConfirmedSession,

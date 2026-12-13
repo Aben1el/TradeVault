@@ -1,5 +1,14 @@
 const TV_SUPABASE_URL = 'https://lwdegtvvlwcrocjajzvd.supabase.co';
 const TV_SUPABASE_ANON_KEY = 'sb_publishable_fVqLhHfCZcDg66ZBM-AXow_8VM9bzqr';
+// Optional Node API origin when hosting static files separately (e.g. GitHub Pages). Leave empty on server hosts.
+const TV_API_BASE = '';
+
+window.TV_API_BASE = TV_API_BASE;
+window.tvApiUrl = function (p) {
+  const cleanPath = String(p || '').startsWith('/') ? String(p || '') : '/' + String(p || '');
+  const base = String(TV_API_BASE || '').trim().replace(/\/+$/, '');
+  return base ? base + cleanPath : cleanPath;
+};
 
 const tvConfigured =
   typeof TV_SUPABASE_URL === 'string' && TV_SUPABASE_URL.startsWith('https://') &&

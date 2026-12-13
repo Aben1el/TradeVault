@@ -30,7 +30,6 @@
     padding: 1.25rem 1.5rem; position: relative; overflow: hidden;
     transition: all var(--transition-normal);
 }
-.today-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
 .today-card::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
     background: linear-gradient(90deg, transparent, rgba(217, 224, 231, 0.28), transparent); opacity: 0.9;
@@ -88,9 +87,8 @@ html[data-theme="light"] .today-card::before { display: none; }
 .stat-card {
     background: var(--bg-card); backdrop-filter: blur(10px);
     border: 1px solid var(--border-color); border-radius: 12px;
-    padding: 1.25rem; transition: all var(--transition-normal);
+    padding: 1.25rem; overflow: hidden; transition: all var(--transition-normal);
 }
-.stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .stat-label {
     font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem;
     text-transform: uppercase; letter-spacing: 0.5px;
@@ -152,7 +150,7 @@ html[data-theme="light"] .today-card::before { display: none; }
     color: var(--text-primary); cursor: pointer; transition: all var(--transition-fast);
     font-size: 0.875rem;
 }
-.month-btn:hover { background: var(--bg-glass); border-color: var(--border-hover); }
+.month-btn:hover { background: var(--bg-glass); }
 .month-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .month-label { font-weight: 600; font-size: 0.9375rem; min-width: 130px; text-align: center; }
 
@@ -185,7 +183,6 @@ html[data-theme="light"] .today-card::before { display: none; }
 .recent-row:hover,
 .recent-row.is-open {
     background: var(--bg-glass);
-    border-color: var(--border-hover);
 }
 .recent-row:focus-visible {
     outline: 2px solid var(--border-hover);
@@ -248,7 +245,7 @@ html[data-theme="light"] .today-card::before { display: none; }
     font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
     cursor: pointer; font-family: inherit; transition: all var(--transition-fast);
 }
-.recent-full-btn:hover { background: var(--bg-tertiary); border-color: var(--border-hover); color: var(--text-primary); }
+.recent-full-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
 
 /* Smart Insights */
 .smart-insight {

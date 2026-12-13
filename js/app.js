@@ -145,7 +145,7 @@ class App {
                 .sb-collapse-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-glass);
                     border: 1px solid var(--border-color); color: var(--text-secondary);
                     display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .2s ease; }
-                .sb-collapse-btn:hover { color: var(--text-primary); border-color: var(--border-hover); transform: scale(1.06); }
+                .sb-collapse-btn:hover { color: var(--text-primary); transform: scale(1.06); }
                 .sb-collapse-btn svg { transition: transform .3s ease; }
 
                 body.sb-collapsed .sidebar { width: 78px; }

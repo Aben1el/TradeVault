@@ -12,12 +12,12 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=19">
-    <link rel="stylesheet" href="css/components.css?v=4">
-    <link rel="stylesheet" href="css/dashboard.css?v=8">
-    <link rel="stylesheet" href="css/trades.css?v=5">
-    <link rel="stylesheet" href="css/news.css?v=3">
-    <link rel="stylesheet" href="css/theme-dark.css?v=3">
+    <link rel="stylesheet" href="css/main.css?v=21">
+    <link rel="stylesheet" href="css/components.css?v=5">
+    <link rel="stylesheet" href="css/dashboard.css?v=9">
+    <link rel="stylesheet" href="css/trades.css?v=6">
+    <link rel="stylesheet" href="css/news.css?v=4">
+    <link rel="stylesheet" href="css/theme-dark.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -489,7 +489,7 @@
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=7"></script>
+    <script src="js/config.js?v=8"></script>
     <script src="js/trades-logic.js?v=2"></script>
     <script src="js/db.js?v=17"></script>
     <script src="js/scroll-fx.js?v=3"></script>
@@ -510,8 +510,8 @@ if (typeof dashboard === 'undefined') {
     <script src="js/goals.js"></script>
     <script src="js/reviews.js"></script>
     <script src="js/news-logic.js?v=3"></script>
-    <script src="js/news.js?v=3"></script>
-    <script src="js/app.js?v=4"></script>     
+    <script src="js/news.js?v=4"></script>
+    <script src="js/app.js?v=5"></script>     
     <script src="js/ux.js?v=4"></script> 
     <script src="js/platform.js?v=2"></script>
     <script src="js/grading.js?v=3"></script>
@@ -732,8 +732,9 @@ if (typeof dashboard === 'undefined') {
                         if (window.tvClient && window.tvClient.auth) {
                             const { data: sData } = await window.tvClient.auth.getSession();
                             const sess = sData && sData.session;
-                            if (sess && sess.access_token && sess.refresh_token) {
-                                await fetch('/api/auth-handoff/complete', {
+                            if (sess && sess.access_token && sess.refresh_token && (window.TV_API_BASE || !/\.github\.io$/i.test(location.hostname))) {
+                                const handoffUrl = typeof window.tvApiUrl === 'function' ? window.tvApiUrl('/api/auth-handoff/complete') : '/api/auth-handoff/complete';
+                                await fetch(handoffUrl, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     keepalive: true,

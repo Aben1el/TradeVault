@@ -107,55 +107,38 @@
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.036) 50%, rgba(236, 240, 246, 0.082) 100%) !important;
           backdrop-filter: blur(26px) saturate(180%) !important;
           -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.16) !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
           box-shadow:
             0 14px 36px rgba(0, 0, 0, 0.48),
-            inset 0 1px 0 rgba(255, 255, 255, 0.28),
-            inset 1px 0 0 rgba(255, 255, 255, 0.09),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.38) !important;
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            inset 1px 0 0 rgba(255, 255, 255, 0.07),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.36) !important;
           border-radius: 18px;
-          transition: transform .35s cubic-bezier(.22,1,.36,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
-        html:not([data-theme="light"]) .card:hover,
-        html:not([data-theme="light"]) .stat-card:hover,
-        html:not([data-theme="light"]) .today-card:hover,
+          transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, background .35s ease; }
         html:not([data-theme="light"]) .trade-card:hover,
-        html:not([data-theme="light"]) .chart-container:hover,
         html:not([data-theme="light"]) .strategy-card:hover,
-        html:not([data-theme="light"]) .goal-card:hover,
-        html:not([data-theme="light"]) .funded-card:hover,
-        html:not([data-theme="light"]) .profile-card:hover,
-        html:not([data-theme="light"]) .edit-card:hover,
-        html:not([data-theme="light"]) .pstat:hover,
-        html:not([data-theme="light"]) .news-stat-card:hover {
+        html:not([data-theme="light"]) .goal-card:hover {
           transform: translateY(-2px);
-          border-color: rgba(255, 255, 255, 0.27) !important;
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.165) 0%, rgba(255, 255, 255, 0.056) 50%, rgba(242, 246, 252, 0.112) 100%) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.048) 50%, rgba(242, 246, 252, 0.10) 100%) !important;
           box-shadow:
             0 18px 44px rgba(0, 0, 0, 0.56),
-            inset 0 1px 0 rgba(255, 255, 255, 0.38),
-            inset 1px 0 0 rgba(255, 255, 255, 0.13),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.42) !important; }
+            inset 0 1px 0 rgba(255, 255, 255, 0.24),
+            inset 1px 0 0 rgba(255, 255, 255, 0.08),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.40) !important; }
         html:not([data-theme="light"]) .today-card.today-card--balance {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.175) 0%, rgba(16, 185, 129, 0.085) 52%, rgba(236, 244, 242, 0.11) 100%) !important;
-          border: 1px solid rgba(52, 211, 153, 0.30) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(16, 185, 129, 0.09) 52%, rgba(236, 244, 242, 0.11) 100%) !important;
+          border: 1px solid rgba(52, 211, 153, 0.20) !important;
           box-shadow:
             0 16px 40px rgba(0, 0, 0, 0.54),
-            0 0 0 1px rgba(52, 211, 153, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.36),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.38) !important; }
+            inset 0 1px 0 rgba(255, 255, 255, 0.28),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.36) !important; }
         html:not([data-theme="light"]) .today-card.today-card--balance:has(.today-value.text-danger) {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.165) 0%, rgba(239, 68, 68, 0.085) 52%, rgba(244, 236, 238, 0.10) 100%) !important;
-          border-color: rgba(248, 113, 113, 0.30) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(239, 68, 68, 0.09) 52%, rgba(244, 236, 238, 0.10) 100%) !important;
+          border-color: rgba(248, 113, 113, 0.22) !important;
           box-shadow:
             0 16px 40px rgba(0, 0, 0, 0.54),
-            0 0 0 1px rgba(248, 113, 113, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.34),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.38) !important; }
-        html:not([data-theme="light"]) .today-card.today-card--balance:hover {
-          border-color: rgba(52, 211, 153, 0.44) !important;
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.21) 0%, rgba(16, 185, 129, 0.115) 52%, rgba(240, 248, 246, 0.135) 100%) !important; }
-        html:not([data-theme="light"]) .today-card.today-card--balance:has(.today-value.text-danger):hover {
-          border-color: rgba(248, 113, 113, 0.44) !important; }
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.36) !important; }
         html:not([data-theme="light"]) .monthly-item,
         html:not([data-theme="light"]) .smart-insight,
         html:not([data-theme="light"]) .band-card,
@@ -181,10 +164,11 @@
           border: 1px solid rgba(255, 255, 255, 0.10) !important;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
         }
-        html:not([data-theme="light"]) .recent-row:hover,
+        html:not([data-theme="light"]) .recent-row:hover {
+          background: rgba(255, 255, 255, 0.085) !important;
+        }
         html:not([data-theme="light"]) .recent-row.is-open {
           background: rgba(255, 255, 255, 0.095) !important;
-          border-color: rgba(255, 255, 255, 0.22) !important;
         }
 
         /* LIQUID GLASS SIDEBAR */
@@ -258,9 +242,8 @@
         html:not([data-theme="light"]) .jp-toggle-btn:hover,
         html:not([data-theme="light"]) .news-nearest-chip:hover {
           background: linear-gradient(135deg, rgba(255,255,255,.175) 0%, rgba(210,224,240,.085) 100%) !important;
-          border-color: rgba(255,255,255,.28) !important;
           color: #FFFFFF !important;
-          box-shadow: 0 8px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.32) !important;
+          box-shadow: 0 8px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.26) !important;
         }
         html:not([data-theme="light"]) .btn-primary {
           background: linear-gradient(135deg, #F4F7FB 0%, #C8D3E0 100%) !important;
@@ -408,53 +391,32 @@
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(226, 234, 244, 0.18) 52%, rgba(240, 246, 252, 0.28) 100%) !important;
           backdrop-filter: blur(22px) saturate(160%) !important;
           -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.42) !important;
+          border: 1px solid rgba(255, 255, 255, 0.34) !important;
           box-shadow:
             0 10px 28px rgba(15, 23, 42, 0.10),
-            inset 0 1px 0 rgba(255, 255, 255, 0.56),
+            inset 0 1px 0 rgba(255, 255, 255, 0.48),
             inset 0 -1px 0 rgba(15, 23, 42, 0.06) !important;
           color: #0B111E;
         }
-        html[data-theme="light"] .card:hover,
-        html[data-theme="light"] .stat-card:hover,
-        html[data-theme="light"] .today-card:hover,
         html[data-theme="light"] .trade-card:hover,
-        html[data-theme="light"] .chart-container:hover,
         html[data-theme="light"] .strategy-card:hover,
-        html[data-theme="light"] .goal-card:hover,
-        html[data-theme="light"] .funded-card:hover,
-        html[data-theme="light"] .profile-card:hover,
-        html[data-theme="light"] .edit-card:hover,
-        html[data-theme="light"] .pstat:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(232, 239, 248, 0.28) 52%, rgba(244, 248, 253, 0.38) 100%) !important;
-          border-color: rgba(255, 255, 255, 0.58) !important;
+        html[data-theme="light"] .goal-card:hover {
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(232, 239, 248, 0.26) 52%, rgba(244, 248, 253, 0.36) 100%) !important;
           box-shadow:
             0 14px 34px rgba(15, 23, 42, 0.14),
-            inset 0 1px 0 rgba(255, 255, 255, 0.68),
+            inset 0 1px 0 rgba(255, 255, 255, 0.56),
             inset 0 -1px 0 rgba(15, 23, 42, 0.08) !important;
         }
         html[data-theme="light"] .today-card.today-card--balance {
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(238, 247, 244, 0.62) 55%, rgba(244, 250, 252, 0.72) 100%) !important;
-          border: 1px solid rgba(15, 138, 98, 0.28) !important;
+          border: 1px solid rgba(15, 138, 98, 0.22) !important;
           box-shadow:
             0 14px 32px rgba(15, 23, 42, 0.13),
-            0 0 0 1px rgba(255, 255, 255, 0.68) inset,
-            inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+            inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
         }
         html[data-theme="light"] .today-card.today-card--balance:has(.today-value.text-danger) {
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(252, 240, 242, 0.62) 55%, rgba(250, 244, 246, 0.72) 100%) !important;
-          border-color: rgba(220, 38, 38, 0.26) !important;
-        }
-        html[data-theme="light"] .today-card.today-card--balance:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 249, 246, 0.72) 55%, rgba(246, 251, 253, 0.82) 100%) !important;
-          border-color: rgba(15, 138, 98, 0.40) !important;
-          box-shadow:
-            0 16px 36px rgba(15, 23, 42, 0.16),
-            0 0 0 1px rgba(255, 255, 255, 0.75) inset,
-            inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
-        }
-        html[data-theme="light"] .today-card.today-card--balance:has(.today-value.text-danger):hover {
-          border-color: rgba(220, 38, 38, 0.38) !important;
+          border-color: rgba(220, 38, 38, 0.22) !important;
         }
         html[data-theme="light"] .monthly-item,
         html[data-theme="light"] .smart-insight,
@@ -487,7 +449,6 @@
         html[data-theme="light"] .recent-row:hover,
         html[data-theme="light"] .recent-row.is-open {
           background: rgba(255, 255, 255, 0.34) !important;
-          border-color: rgba(15, 23, 42, 0.22) !important;
         }
         html[data-theme="light"] .recent-detail { border-top-color: rgba(15, 23, 42, 0.11) !important; }
         html[data-theme="light"] .recent-detail-label,
@@ -740,7 +701,6 @@
         html[data-theme="light"] .profile-theme-btn:hover {
           background: rgba(255, 255, 255, 0.54) !important;
           color: #0B111E !important;
-          border-color: rgba(15, 23, 42, 0.26) !important;
         }
         html[data-theme="light"] .filter-btn.active,
         html[data-theme="light"] .month-btn.active,

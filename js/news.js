@@ -416,7 +416,8 @@
         }
         render();
         try {
-            const url = force ? '/api/news?force=1' : '/api/news';
+            const rawUrl = force ? '/api/news?force=1' : '/api/news';
+            const url = typeof window.tvApiUrl === 'function' ? window.tvApiUrl(rawUrl) : rawUrl;
             const resp = await fetch(url);
             const data = await resp.json().catch(() => null);
             if (!resp.ok || !data || !data.ok) {

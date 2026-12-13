@@ -137,6 +137,16 @@ async function signInSupabaseWithPassword(email, password) {
   }
 }
 
+app.use('/api', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  return next();
+});
+
 app.use('/api/auth-handoff', express.json({ limit: '16kb' }));
 
 app.post('/api/auth-handoff/create', (req, res) => {

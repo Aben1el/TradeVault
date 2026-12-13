@@ -220,7 +220,7 @@ html[data-theme="light"] .text-warning { color: #92400E; }
 /* TABLES & PROGRESS */
 html[data-theme="light"] .recent-row { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.11); }
 html[data-theme="light"] .recent-row:hover,
-html[data-theme="light"] .recent-row.is-open { background: rgba(255, 255, 255, 0.62); border-color: rgba(15, 23, 42, 0.22); }
+html[data-theme="light"] .recent-row.is-open { background: rgba(255, 255, 255, 0.62); }
 html[data-theme="light"] .recent-detail { border-top-color: rgba(15, 23, 42, 0.11); }
 html[data-theme="light"] .recent-detail-val { color: #0B111E; }
 html[data-theme="light"] .recent-detail-note { color: #1E293B; }
@@ -262,7 +262,6 @@ html[data-theme="light"] .table-action-btn:hover,
 html[data-theme="light"] .profile-back:hover,
 html[data-theme="light"] .back-btn:hover {
     background: rgba(255, 255, 255, 0.54);
-    border-color: rgba(15, 23, 42, 0.26);
     color: #0B111E;
 }
 html[data-theme="light"] .filter-btn.active,
@@ -389,10 +388,6 @@ html[data-theme="light"] .toast {
 /* PROFILE MOTION (both themes) */
 .profile-card, .edit-card, .pstat, .avatar-ring, #saveProfileBtn {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-}
-.profile-card:hover, .edit-card:hover, .pstat:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
 }
 .avatar-ring:hover { transform: scale(1.06) rotate(4deg); }
 #saveProfileBtn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24); }
