@@ -450,7 +450,7 @@
                 setLocalAccounts(localAccs);
             }
             close();
-            if (typeof showToast === 'function') showToast('Account updated ✅');
+            if (typeof showToast === 'function') showToast('Account updated');
             await renderSwitcher();
             refreshApp();
         };

@@ -192,7 +192,7 @@
     let revealObs = null;
 
     function autoTagSubpageReveals() {
-        document.querySelectorAll('.profile-card, .pstat, .badge-grid-wrap, .edit-card, .auth-card').forEach((el, idx) => {
+        document.querySelectorAll('.profile-card, .badge-grid-wrap, .edit-card, .auth-card').forEach((el, idx) => {
             if (!el.classList.contains('reveal') && !el.classList.contains('revealed')) {
                 el.classList.add('reveal');
                 el.style.transitionDelay = `${Math.min(idx, 5) * 70}ms`;

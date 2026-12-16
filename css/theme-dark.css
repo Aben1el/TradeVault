@@ -441,7 +441,7 @@ html:not([data-theme="light"]) .modal-footer {
     border-color: rgba(255, 255, 255, 0.12) !important;
 }
 html:not([data-theme="light"]) .toast {
-    background: linear-gradient(135deg, rgba(28, 36, 48, 0.80) 0%, rgba(16, 21, 30, 0.74) 100%) !important;
+    background: linear-gradient(135deg, rgba(24, 30, 40, 0.95) 0%, rgba(15, 19, 27, 0.92) 100%) !important;
     backdrop-filter: blur(26px) saturate(175%) !important;
     -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
     border: 1px solid rgba(255, 255, 255, 0.18) !important;

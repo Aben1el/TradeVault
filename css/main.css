@@ -263,6 +263,10 @@ body.tv-app-active .back-btn { display: none !important; }
 }
 .nav-btn-menu:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.06); }
 .nav-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
     padding: 0.5rem 0.95rem;
     border-radius: 100px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -340,34 +344,81 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
 /* ============ LANDING — CLEAN & AESTHETIC ============ */
 .landing-section {
     min-height: 100vh; background: #0a0a0a; color: white;
-    position: relative; opacity: 1; transition: opacity 0.4s ease; overflow-x: hidden;
+    position: relative; opacity: 1; transition: opacity 0.4s ease; overflow-x: clip;
 }
 .landing-section.visible { opacity: 1; }
 
-/* Visible light rays */
-.ambient-rays { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.ray { position: absolute; display: block; }
+/* Visible soft atmospheric light rays */
+.ambient-rays {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 112vh;
+    max-height: 1180px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    contain: strict;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+}
+.ambient-rays::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(58% 52% at 10% 4%, rgba(235, 240, 248, 0.085) 0%, rgba(217, 224, 231, 0.03) 42%, transparent 74%);
+}
+.ray {
+    position: absolute;
+    display: block;
+    transform-origin: 50% 0%;
+    filter: blur(38px);
+    will-change: transform, opacity;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.84) 38%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.84) 38%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
+}
 .ray-1 {
-    top: -45%; left: -25%; width: 75%; height: 130%;
-    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.12) 22%, rgba(255,255,255,0.04) 48%, transparent 72%);
-    transform: rotate(8deg);
-    animation: rayDrift 9s ease-in-out infinite alternate;
+    top: -24%;
+    left: -12%;
+    width: 46%;
+    height: 138%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.025) 22%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 255, 255, 0.025) 78%, transparent 100%);
+    transform: rotate(18deg) translate3d(0, 0, 0);
+    animation: rayDrift1 10s ease-in-out infinite alternate;
 }
 .ray-2 {
-    top: -30%; left: -10%; width: 45%; height: 100%;
-    background: linear-gradient(120deg, transparent 0%, rgba(217,224,231,0.08) 25%, transparent 62%);
-    transform: rotate(14deg);
-    animation: rayDrift 12s ease-in-out infinite alternate-reverse;
+    top: -22%;
+    left: 6%;
+    width: 32%;
+    height: 126%;
+    background: linear-gradient(90deg, transparent 0%, rgba(217, 224, 231, 0.02) 22%, rgba(226, 232, 240, 0.085) 50%, rgba(217, 224, 231, 0.02) 78%, transparent 100%);
+    transform: rotate(24deg) translate3d(0, 0, 0);
+    animation: rayDrift2 13s ease-in-out infinite alternate-reverse;
 }
 .ray-3 {
-    top: -20%; left: 5%; width: 30%; height: 80%;
-    background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.08) 25%, transparent 66%);
-    transform: rotate(20deg);
-    animation: rayDrift 7s ease-in-out infinite alternate;
+    top: -20%;
+    left: 20%;
+    width: 24%;
+    height: 112%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.015) 24%, rgba(255, 255, 255, 0.065) 50%, rgba(255, 255, 255, 0.015) 76%, transparent 100%);
+    transform: rotate(30deg) translate3d(0, 0, 0);
+    animation: rayDrift3 8.5s ease-in-out infinite alternate;
 }
-@keyframes rayDrift {
-    from { transform: rotate(6deg) translateX(-3%); opacity: 0.7; }
-    to   { transform: rotate(11deg) translateX(5%); opacity: 1; }
+@keyframes rayDrift1 {
+    from { transform: rotate(16deg) translate3d(-2%, 0, 0); opacity: 0.78; }
+    to   { transform: rotate(20deg) translate3d(3%, 0, 0); opacity: 1; }
+}
+@keyframes rayDrift2 {
+    from { transform: rotate(22deg) translate3d(-2.5%, 0, 0); opacity: 0.72; }
+    to   { transform: rotate(26deg) translate3d(2.5%, 0, 0); opacity: 0.96; }
+}
+@keyframes rayDrift3 {
+    from { transform: rotate(28deg) translate3d(-2%, 0, 0); opacity: 0.65; }
+    to   { transform: rotate(32deg) translate3d(3%, 0, 0); opacity: 0.92; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ray { animation: none !important; opacity: 0.85; }
 }
 body.tv-app-active .ray,
 body.tv-app-active .grid-column,
@@ -575,6 +626,10 @@ body.tv-app-active .hero-scroll-cue svg {
 .divider-fade-top, .divider-fade-bottom { position: absolute; left: 0; right: 0; height: 200px; pointer-events: none; z-index: 3; }
 .divider-fade-top { top: 0; background: linear-gradient(to bottom, #0a0a0a 0%, transparent 100%); }
 .divider-fade-bottom { bottom: 0; background: linear-gradient(to top, #0a0a0a 0%, transparent 100%); }
+.cinematic-divider::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(90deg, #0a0a0a 0%, transparent 14%, transparent 80%, #0a0a0a 100%);
+}
 
 /* Features */
 .features-section { padding: 4rem 3rem 6rem 3rem; position: relative; z-index: 2; background: linear-gradient(to bottom, #0a0a0a 0%, #0f0f12 100%); }
@@ -631,19 +686,19 @@ body.tv-app-active .hero-scroll-cue svg {
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 2px;
     z-index: 950;
     pointer-events: none;
     transform-origin: left center;
     transform: scaleX(0);
     opacity: 0;
     background: linear-gradient(90deg, #CBD5E1 0%, #FFFFFF 55%, #94A3B8 100%);
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
+    box-shadow: 0 0 4px rgba(226, 232, 240, 0.22);
     transition: opacity 0.2s ease;
 }
 html[data-theme="light"] .tv-progress-line {
     background: linear-gradient(90deg, #0F172A 0%, #334155 60%, #0F172A 100%);
-    box-shadow: 0 0 10px rgba(15, 23, 42, 0.30);
+    box-shadow: 0 0 4px rgba(15, 23, 42, 0.16);
 }
 
 /* Scroll reveal — crisp GPU choreography without filter blur stalls */
@@ -1062,12 +1117,13 @@ html[data-theme="light"] .calculator-card select {
 .ach .ico {
     width: 44px; height: 44px; flex: 0 0 auto;
     display: flex; align-items: center; justify-content: center;
-    font-size: 1.3rem; filter: grayscale(1); opacity: .45;
+    color: var(--text-secondary); filter: grayscale(1); opacity: .5;
     border-radius: 12px;
     background: rgba(255, 255, 255, .04);
     border: 1px solid rgba(255, 255, 255, .07);
     transition: all .25s ease;
 }
+.ach .ico svg { width: 20px; height: 20px; display: block; }
 .ach span { font-size: .68rem; font-weight: 600; color: var(--text-secondary); line-height: 1.25; text-align: center; }
 .ach::after {
     content: attr(title);
@@ -1080,7 +1136,7 @@ html[data-theme="light"] .calculator-card select {
     background: linear-gradient(165deg, rgba(245, 158, 11, .10), rgba(245, 158, 11, .03));
 }
 .ach.unlocked .ico {
-    filter: none; opacity: 1;
+    filter: none; opacity: 1; color: #f59e0b;
     background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .35);
     box-shadow: 0 4px 14px rgba(245, 158, 11, .15);
 }
@@ -1096,12 +1152,14 @@ html[data-theme="light"] .calculator-card select {
     .badge-grid-wrap, .profile-right > div:has(> .badge-grid) { padding: 1.1rem; border-radius: 16px; }
     .badge-grid { gap: .5rem !important; }
     .ach { padding: .75rem .35rem .65rem; }
-    .ach .ico { width: 38px; height: 38px; font-size: 1.1rem; }
+    .ach .ico { width: 38px; height: 38px; }
+    .ach .ico svg { width: 18px; height: 18px; }
     .ach::after { display: none; }
 }
 html[data-theme="light"] .badge-grid-wrap, html[data-theme="light"] .profile-right > div:has(> .badge-grid) { background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(235, 241, 248, 0.40)); border-color: rgba(15, 23, 42, 0.14); }
 html[data-theme="light"] .ach { background: rgba(15, 23, 42, .055); border-color: rgba(15, 23, 42, .13); }
-html[data-theme="light"] .ach .ico { background: rgba(255, 255, 255, .48); border-color: rgba(15, 23, 42, .12); }
+html[data-theme="light"] .ach .ico { background: rgba(255, 255, 255, .48); border-color: rgba(15, 23, 42, .12); color: #475569; }
+html[data-theme="light"] .ach.unlocked .ico { color: #b45309; background: rgba(245, 158, 11, .18); border-color: rgba(180, 83, 9, .38); }
 html[data-theme="light"] .ach span { color: #1E293B; }
 html[data-theme="light"] .ach::after { color: #334155; }
 html[data-theme="light"] .ach.unlocked { background: linear-gradient(165deg, rgba(245, 158, 11, .16), rgba(245, 158, 11, .06)); border-color: rgba(180, 83, 9, .42); }
@@ -1409,8 +1467,8 @@ body.tv-loaded #mainContent {
     animation: tvSitePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes tvSitePop {
-    from { opacity: 0; transform: scale(0.985) translateY(8px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
     body.tv-loaded #landing-page.visible,
@@ -1452,6 +1510,7 @@ body.sb-collapsed .main-content {
     margin-left: auto;
     margin-right: auto;
     box-sizing: border-box;
+    scroll-margin-top: 5.75rem;
 }
 
 #mainContent .section > *,
@@ -2071,10 +2130,27 @@ html[data-theme="light"] .tv-mobile-theme-btn {
     color: rgba(217, 224, 231, 0.72) !important;
     margin-bottom: 0.35rem;
 }
-#journal .section-header .header-actions {
+.section-header .header-actions,
+.dash-header-tools {
     margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     flex-wrap: wrap;
 }
+.section-header .header-actions .btn,
+.dash-header-tools .btn {
+    min-height: 40px;
+    padding: 0.5rem 1.05rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+.btn svg { flex-shrink: 0; }
 html[data-theme="light"] .tv-acc-menu .tv-acc-add.acc-add {
     color: #0B111E !important;
 }

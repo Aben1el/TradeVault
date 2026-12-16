@@ -584,7 +584,8 @@ html[data-theme="light"] .review-form-card::after,
 html[data-theme="light"] .review-item::after,
 html[data-theme="light"] .news-stat-card::after,
 html[data-theme="light"] .onb-card::after,
-html[data-theme="light"] .plan-card::after {
+html[data-theme="light"] .plan-card::after,
+html[data-theme="light"] .plan-card2::after {
     background: radial-gradient(
         340px circle at var(--mx, 50%) var(--my, 35%),
         rgba(255, 255, 255, 0.34),

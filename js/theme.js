@@ -25,8 +25,9 @@
         /* studio UI */
         .tv-studio { display: grid; gap: .8rem; }
         .tv-studio-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-        .tv-bg-prev { width: 92px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-color);
+        .tv-bg-prev { width: 92px; height: 56px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color);
           background: radial-gradient(60% 60% at 50% 0%, rgba(217,224,231,.10), #0B0D10); }
+        .tv-bg-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
         html[data-theme="light"] .tv-bg-prev {
           background: radial-gradient(60% 60% at 50% 0%, rgba(255,255,255,.35), #D4DCE6); }
         .tv-studio input[type="range"] { flex: 1; min-width: 140px; accent-color: #D9E0E7; }
@@ -62,12 +63,17 @@
         const prev = document.getElementById('tvBgPrev');
         const has = !!state.url && state.url !== 'none';
         if (prev) {
-            const nextDisp = has ? 'block' : 'none';
-            if (prev.style.display !== nextDisp) prev.style.display = nextDisp;
             if (has) {
-                if (prev.getAttribute('src') !== state.url) prev.src = state.url;
-            } else if (prev.hasAttribute('src')) {
-                prev.removeAttribute('src');
+                let img = prev.querySelector('img');
+                if (!img) {
+                    img = document.createElement('img');
+                    img.alt = 'background preview';
+                    prev.innerHTML = '';
+                    prev.appendChild(img);
+                }
+                if (img.getAttribute('src') !== state.url) img.src = state.url;
+            } else if (prev.firstChild) {
+                prev.innerHTML = '';
             }
         }
         const veil = document.getElementById('tvVeil');
@@ -90,7 +96,7 @@
         card.innerHTML = `<h3>Theme Studio</h3>
           <div class="tv-studio">
             <div class="tv-studio-row">
-              <img id="tvBgPrev" class="tv-bg-prev" alt="background preview">
+              <div id="tvBgPrev" class="tv-bg-prev" aria-label="Background preview"></div>
               <button class="btn btn-secondary" id="tvBgUploadBtn">Upload my image</button>
               <button class="btn btn-text" id="tvBgResetBtn">Reset to Liquid Black</button>
             </div>
@@ -120,14 +126,14 @@
                 const url = c.storage.from('backgrounds').getPublicUrl(path).data.publicUrl;
                 state.url = url; apply(); syncStudioControls();
                 await save({ bg_url: url });
-                showToast('Your background is live 🎨');
+                showToast('Your background is live');
             };
             i.click();
         };
         card.querySelector('#tvBgResetBtn').onclick = async () => {
             state.url = null; apply(); syncStudioControls();
             await save({ bg_url: null });
-            showToast('Liquid Black restored 🌑');
+            showToast('Liquid Black restored');
         };
         const veil = card.querySelector('#tvVeil');
         const val = card.querySelector('#tvVeilVal');

@@ -37,7 +37,8 @@
         b.id = 'tvAutoSumBtn';
         b.type = 'button'; b.className = 'btn btn-secondary';
         b.style.marginBottom = '1rem';
-        b.textContent = '✨ Auto-summarize this period';
+        const SPARK_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>';
+        b.innerHTML = `${SPARK_ICO}<span>Auto-summarize this period</span>`;
         card.prepend(b);
         b.onclick = async () => {
             const tab = document.querySelector('.review-tabs .filter-btn.active');
@@ -60,8 +61,8 @@
                 (disc.length ? `Average discipline ${Math.round(disc.reduce((s, t) => s + t.discipline, 0) / disc.length)}/10. ` : '') +
                 (topEmo ? `Dominant emotion: ${topEmo[0]}.` : '');
             const ta = card.querySelector('textarea');
-            if (ta) { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); showToast('Summary written ✨'); }
-            else if (navigator.clipboard) { navigator.clipboard.writeText(text); showToast('Summary copied ✨'); }
+            if (ta) { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); showToast('Summary written'); }
+            else if (navigator.clipboard) { navigator.clipboard.writeText(text); showToast('Summary copied'); }
         };
     }
 
@@ -186,7 +187,7 @@
             const { error } = await tvClient.from('trading_accounts').update(row).eq('id', id).eq('user_id', uid);
             if (error) return showToast('Error: ' + error.message, 'error');
             ov.remove();
-            showToast('Account updated ✅');
+            showToast('Account updated');
             if (window.tvAccountsEnsure) tvAccountsEnsure();
             if (typeof app !== 'undefined') app.init();
         };
@@ -206,9 +207,10 @@
         }
         const ha = document.querySelector('#trades .header-actions');
         if (ha && !document.getElementById('findBtn')) {
+            const FIND_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
             const b = document.createElement('button');
             b.id = 'findBtn'; b.className = 'btn btn-secondary';
-            b.textContent = '🔎 Find'; b.onclick = openFind;
+            b.innerHTML = `${FIND_ICO}<span>Find</span>`; b.onclick = openFind;
             ha.appendChild(b);
         }
     }

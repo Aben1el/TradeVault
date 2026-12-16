@@ -232,6 +232,7 @@ class App {
 
         document.getElementById('sidebar').classList.remove('open');
         document.body.classList.remove('sb-push', 'sb-overlay');
+        window.scrollTo(0, 0);
 
         if (section === 'dashboard') dashboard.loadDashboard();
         if (section === 'journal' || section === 'trades') trades.loadTrades();

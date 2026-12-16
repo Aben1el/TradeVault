@@ -406,11 +406,7 @@ html[data-theme="light"] .toast {
 .profile-top { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .profile-wrap .profile-card { animation: profUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards; }
 .profile-wrap .edit-card { animation: profUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
-.profile-wrap .stats-row .pstat:nth-child(1) { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.10s backwards; }
-.profile-wrap .stats-row .pstat:nth-child(2) { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards; }
-.profile-wrap .stats-row .pstat:nth-child(3) { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards; }
-.profile-wrap .stats-row .pstat:nth-child(4) { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards; }
-.profile-wrap .stats-row .pstat:nth-child(5) { animation: profUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.34s backwards; }
+.profile-wrap .stats-row .pstat { animation: profUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes profUp {
     from { opacity: 0; transform: translateY(22px) scale(0.98); }
     to { opacity: 1; transform: none; }

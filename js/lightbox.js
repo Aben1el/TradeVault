@@ -21,7 +21,7 @@
             <button class="tv-lb-btn" id="lbReset" title="Reset">⟲</button>
             <button class="tv-lb-btn" id="lbClose" title="Close">✕</button>
         </div>
-        <img id="lbImg" src="" alt="Trade Screenshot">
+        <img id="lbImg" alt="Trade Screenshot" style="display:none;">
         <div class="tv-lb-hint">Scroll to zoom · Drag to pan</div>
     `;
     document.body.appendChild(lb);
@@ -35,6 +35,8 @@
     }
 
     function openLightbox(src) {
+        if (!src) return;
+        img.style.display = 'block';
         img.src = src;
         scale = 1; pointX = 0; pointY = 0;
         updateTransform();
@@ -43,6 +45,8 @@
 
     function closeLightbox() {
         lb.classList.remove('active');
+        img.style.display = 'none';
+        img.removeAttribute('src');
     }
 
     // Event Delegation: Catch clicks on any trade screenshot

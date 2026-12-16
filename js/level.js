@@ -147,7 +147,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 180, easing: 'easeOutCubic' },
+                animation: { duration: 580, easing: 'easeOutQuart' },
                 plugins: {
                     legend: { display: false },
                     tooltip: { callbacks: { label: c => ' ' + formatCurrency(c.parsed.y) } }
@@ -398,7 +398,7 @@
         b.id = 'shareProfileBtn';
         b.className = 'btn btn-secondary btn-small';
         b.style.marginTop = '1rem';
-        b.textContent = '📤 Share Profile Card';
+        b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:.35rem;vertical-align:-2px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Share Profile Card';
         card.appendChild(b);
 
         b.onclick = async () => {
@@ -432,7 +432,7 @@
                 a.download = ('TradeVault-' + user).replace(/[^a-z0-9\-_.$]/gi, '') + '.png';
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                if (typeof showToast !== 'undefined') showToast('Profile card downloaded! 📤');
+                if (typeof showToast !== 'undefined') showToast('Profile card downloaded!');
             });
         };
     }

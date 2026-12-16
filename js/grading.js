@@ -150,7 +150,7 @@
         if (existingCost) existingCost.remove();
         grid.insertAdjacentHTML('beforeend', `
             <div class="chart-container" id="costCard">
-                <h3>💸 Cost of Mistakes (Top 5)</h3>
+                <h3>Cost of Mistakes (Top 5)</h3>
                 <div class="chart-canvas-wrap"><canvas id="costCanvas"></canvas></div>
             </div>`);
         const light = document.documentElement.getAttribute('data-theme') === 'light';
@@ -171,7 +171,7 @@
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 180, easing: 'easeOutCubic' },
+                animation: { duration: 580, easing: 'easeOutQuart' },
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { ticks: { color: light ? '#1E293B' : '#8a8a93', callback: v => '$' + Math.abs(v) }, grid: { color: light ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.05)' } },

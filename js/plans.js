@@ -33,12 +33,12 @@
     const pricePro = () => `<div class="plan-price">3 <small>ETB · one-time (test price)</small></div>`;
     const manualPanel = `
         <div style="margin-top:1rem;border:1px dashed rgba(107,115,125,.5);border-radius:12px;padding:.9rem .9rem .8rem;font-size:.78rem;color:var(--text-secondary);background:rgba(217,224,231,.03);">
-          <strong style="color:var(--text-primary);font-size:.8rem;">📱 No card? Pay with telebirr / CBE Birr</strong>
+          <strong style="color:var(--text-primary);font-size:.8rem;">No card? Pay with telebirr / CBE Birr</strong>
           <ol style="margin:.5rem 0 0 1.15rem;display:grid;gap:.35rem;">
             <li>Send <strong>${PRICE_LABEL}</strong> to <strong style="letter-spacing:.05em;">${TELEBIRR_NUMBER}</strong> (${TELEBIRR_NAME})</li>
             <li>Screenshot the receipt</li>
             <li>Send receipt + your account email via <a href="${CONTACT_LINK}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${CONTACT_LABEL}</a></li>
-            <li>Get your one-time Pro code back and activate it above ⬆️</li>
+            <li>Get your one-time Pro code back and activate it above</li>
           </ol>
         </div>`;
 
@@ -146,13 +146,13 @@
                     const ub = document.getElementById('tvUpgradeBtn');
                     if (ub) ub.remove();
                 } else if (!document.getElementById('tvUpgradeBtn')) {
-                    foot.insertAdjacentHTML('beforeend', '<button class="btn btn-secondary" id="tvUpgradeBtn">⭐ Upgrade to Pro</button>');
+                    foot.insertAdjacentHTML('beforeend', '<button class="btn btn-secondary" id="tvUpgradeBtn">Upgrade to Pro</button>');
                     document.getElementById('tvUpgradeBtn').onclick = () => this.showUpgrade();
                 }
             }
             const about = [...document.querySelectorAll('#settings h3')].find(h => /about/i.test(h.textContent));
             if (about && !document.getElementById('planLine')) {
-                const label = this.plan === 'owner' ? 'OWNER 👑' : this.isPro() ? 'PRO ⭐' : 'Free';
+                const label = this.plan === 'owner' ? 'OWNER' : this.isPro() ? 'PRO' : 'Free';
                 about.parentElement.insertAdjacentHTML('beforeend',
                     `<p id="planLine" style="font-size:.78rem;color:var(--text-secondary);margin-top:.4rem;">Current plan: <strong>${label}</strong> · <a href="#" id="planUpgradeLink" style="color:var(--text-primary);text-decoration:underline;">${this.isPro() ? 'Manage' : 'Upgrade'}</a></p>`);
                 document.getElementById('planUpgradeLink').onclick = e => { e.preventDefault(); this.showUpgrade(); };
@@ -228,7 +228,7 @@
             if (!error && data && data.ok) {
                 localStorage.removeItem('tv_chapa_tx');
                 this.plan = 'pro'; localStorage.setItem('tv_plan', 'pro');
-                showToast('Payment confirmed — welcome to Pro ⭐');
+                showToast('Payment confirmed — welcome to Pro');
                 setTimeout(() => location.reload(), 900);
             } else {
                 showToast('Not confirmed yet. If you paid, wait a few seconds and press Verify again.', 'warning');
@@ -284,7 +284,7 @@
                     this.plan = code.startsWith('OWNER-') ? 'owner' : 'pro';
                     localStorage.setItem('tv_plan', this.plan);
                     app.closeModal();
-                    showToast(this.plan === 'owner' ? 'OWNER tier activated 👑' : 'Welcome to TradeVault Pro ⭐');
+                    showToast(this.plan === 'owner' ? 'OWNER tier activated' : 'Welcome to TradeVault Pro');
                     setTimeout(() => location.reload(), 900);
                 } else showToast('Invalid or already-used code', 'error');
             };
@@ -325,7 +325,7 @@
             const gc = document.getElementById('gradeChartCard');
             if (gc && !gc.dataset.locked && !tvPlan.isPro()) {
                 gc.dataset.locked = '1';
-                gc.innerHTML = `<div class="lock-teaser"><div style="font-size:1.6rem;">🔒</div><h3>Grade Analytics is a Pro feature</h3><p style="font-size:.8rem;">See win-rate per trade grade and fix your worst habits first.</p><button class="btn btn-primary" onclick="tvPlan.showUpgrade('Grade analytics')">Unlock with Pro</button></div>`;
+                gc.innerHTML = `<div class="lock-teaser"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h3>Grade Analytics is a Pro feature</h3><p style="font-size:.8rem;">See win-rate per trade grade and fix your worst habits first.</p><button class="btn btn-primary" onclick="tvPlan.showUpgrade('Grade analytics')">Unlock with Pro</button></div>`;
             }
         }).observe(document.body, { childList: true, subtree: true });
     }

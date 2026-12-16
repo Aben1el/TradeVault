@@ -75,11 +75,18 @@
         const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7); weekStart.setHours(0, 0, 0, 0);
         const week = trades.filter(t => parseDate(t.entryDate) >= weekStart);
         const cleanWeek = week.length > 0 && week.every(t => !t.ruleBroken);
-        [['💯', '100 Trades', 'Record 100 trades', trades.length >= 100],
-         ['🥇', '10 Wins', 'Book 10 winning trades', wins >= 10],
-         ['🔥', '7 Streak', '7 winning trades in a row', maxW >= 7],
-         ['📅', 'Green Month', 'Finish any month profitable', profMonth],
-         ['🧼', 'Clean Week', '7 days trading, zero rule breaks', cleanWeek]
+        const PF_SVG = {
+            hundred: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/><circle cx="6" cy="6" r="2"/></svg>',
+            medal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+            flame: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+            cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>',
+            shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+        };
+        [[PF_SVG.hundred, '100 Trades', 'Record 100 trades', trades.length >= 100],
+         [PF_SVG.medal, '10 Wins', 'Book 10 winning trades', wins >= 10],
+         [PF_SVG.flame, '7 Streak', '7 winning trades in a row', maxW >= 7],
+         [PF_SVG.cal, 'Green Month', 'Finish any month profitable', profMonth],
+         [PF_SVG.shield, 'Clean Week', '7 days trading, zero rule breaks', cleanWeek]
         ].forEach(([i, t, d, ok]) => grid.insertAdjacentHTML('beforeend', `<div class="ach ${ok ? 'unlocked' : ''}" title="${d}"><div class="ico">${i}</div><span>${t}</span></div>`));
     }).observe(profileRight, { childList: true });
 
@@ -104,7 +111,8 @@
         const ov = document.createElement('div'); ov.className = 'acc-overlay';
         const escAttr = (v) => String(v || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         const f = (l, k, ph) => `<div class="form-group"><label>${l}</label><input class="form-control" id="pl_${k}" value="${escAttr(p[k])}" placeholder="${ph || ''}"></div>`;
-        ov.innerHTML = `<div class="acc-modal"><h2>📋 My Trading Plan</h2><form id="plForm"><div class="acc-grid">
+        const PLAN_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>';
+        ov.innerHTML = `<div class="acc-modal"><h2 style="display:flex;align-items:center;gap:.5rem;">${PLAN_ICO}<span>My Trading Plan</span></h2><form id="plForm"><div class="acc-grid">
           ${f('Markets I trade', 'markets', 'XAUUSD, EURUSD…')}${f('Strategies', 'strategies', 'Breakout, Pullback…')}
           ${f('Entry rules', 'entryRules', 'Liquidity sweep + confirmation')}${f('Exit rules', 'exitRules', 'TP at structure, stop to BE')}
           ${f('Risk per trade %', 'riskPerTrade', '1%')}${f('Max daily loss %', 'maxDailyLoss', '3%')}
@@ -125,15 +133,16 @@
             } else {
                 localStorage.setItem('tv_trading_plan', JSON.stringify(plan));
             }
-            window.__tvPlan = plan; ov.remove(); showToast('Trading plan saved 📋');
+            window.__tvPlan = plan; ov.remove(); showToast('Trading plan saved');
         };
         window.__tvPlan = p;
     }
     function planButton() {
         const hdr = document.querySelector('#journal .section-header');
         if (!hdr || document.getElementById('planBtn')) return;
+        const PLAN_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>';
         const b = document.createElement('button'); b.id = 'planBtn'; b.className = 'btn btn-secondary';
-        b.textContent = '📋 Trading Plan'; b.onclick = openPlan;
+        b.innerHTML = `${PLAN_ICO}<span>Trading Plan</span>`; b.onclick = openPlan;
         const actions = hdr.querySelector('.header-actions');
         const addBtn = hdr.querySelector('#addTradeBtn');
         if (actions && addBtn) actions.insertBefore(b, addBtn);
@@ -144,9 +153,10 @@
     if (ovModalRoot) new MutationObserver(() => {
         const form = document.getElementById('tradeForm');
         if (!form || form.querySelector('#planPeek')) return;
+        const PLAN_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>';
         const wrap = document.createElement('div'); wrap.id = 'planPeek';
         wrap.style.cssText = 'margin-bottom:.65rem;';
-        wrap.innerHTML = `<button type="button" class="btn btn-text" id="planPeekBtn" style="min-height:auto;padding:.25rem .5rem;font-size:.78rem;">📋 View my trading plan</button><div class="plan-view" id="planView"></div>`;
+        wrap.innerHTML = `<button type="button" class="btn btn-text" id="planPeekBtn" style="min-height:auto;padding:.25rem .5rem;font-size:.78rem;display:inline-flex;align-items:center;gap:.35rem;">${PLAN_ICO}<span>View my trading plan</span></button><div class="plan-view" id="planView"></div>`;
         const host = form.querySelector('.tf-top-bar') || form;
         host.prepend(wrap);
         wrap.querySelector('#planPeekBtn').onclick = async () => {
@@ -231,7 +241,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 180, easing: 'easeOutCubic' },
+                animation: { duration: 580, easing: 'easeOutQuart' },
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: pal.text } },
@@ -264,7 +274,7 @@
                 const res = await tvClient.from('trading_accounts').select('max_daily_loss,type').eq('id', accId).eq('user_id', u).maybeSingle();
                 a = res.data || null;
             }
-            if (a && a.type === 'funded' && a.max_daily_loss && tPnl <= -parseFloat(a.max_daily_loss)) return showToast('🛑 Daily loss limit reached — stop trading today.', 'error');
+            if (a && a.type === 'funded' && a.max_daily_loss && tPnl <= -parseFloat(a.max_daily_loss)) return showToast('Daily loss limit reached — stop trading today.', 'error');
         }
         const goals = (typeof db.getAllGoals === 'function') ? await db.getAllGoals().catch(() => []) : [];
         const winsCount = trades.filter(t => t.profitLoss > 0).length;
@@ -280,12 +290,12 @@
         });
         if (near) {
             const cur = goalCurrent(near);
-            return showToast(`🎯 Goal "${near.title || near.name || 'goal'}" is ${Math.round(cur / near.target * 100)}% complete!`);
+            return showToast(`Goal "${near.title || near.name || 'goal'}" is ${Math.round(cur / near.target * 100)}% complete`);
         }
         if (new Date().getDay() === 5) {
             const reviews = (typeof db.getAllReviews === 'function') ? await db.getAllReviews().catch(() => []) : [];
             const wk = (reviews || []).filter(r => new Date(r.created_at || r.entryDate || 0) > new Date(Date.now() - 7 * 864e5));
-            if (!wk.length) showToast('📝 Weekend: write your weekly review to lock in this week\'s lessons.');
+            if (!wk.length) showToast('Weekend: write your weekly review to lock in this week\'s lessons.');
         }
     }
 

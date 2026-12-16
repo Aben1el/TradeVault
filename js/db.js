@@ -611,7 +611,7 @@ window.addEventListener('tv-scope-changed', () => {
 
 // auto-load the Accounts UI module
 (function () {
-    ['js/accounts.js?v=7', 'js/funded.js?v=2', 'js/calendar.js?v=12', 'js/polish.js?v=8', 'js/share.js', 'js/palette.js?v=21', 'js/extra.js', 'js/momentum.js?v=2', 'js/report.js?v=3', 'js/level.js?v=2', 'js/round.js', 'js/alive.js', 'js/fix2.js?v=2', 'js/pro.js?v=7', 'js/sync.js?v=2', 'js/conn.js', 'js/score.js?v=3'].forEach(src => {
+    ['js/accounts.js?v=8', 'js/funded.js?v=4', 'js/calendar.js?v=12', 'js/polish.js?v=11', 'js/share.js?v=2', 'js/palette.js?v=23', 'js/extra.js?v=2', 'js/momentum.js?v=5', 'js/report.js?v=4', 'js/level.js?v=4', 'js/round.js?v=2', 'js/alive.js?v=2', 'js/fix2.js?v=2', 'js/pro.js?v=8', 'js/sync.js?v=3', 'js/conn.js?v=2', 'js/score.js?v=5'].forEach(src => {
         const s = document.createElement('script');
         s.src = src;
         s.async = false;

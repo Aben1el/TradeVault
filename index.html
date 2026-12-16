@@ -12,13 +12,13 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=24">
-    <link rel="stylesheet" href="css/components.css?v=5">
+    <link rel="stylesheet" href="css/main.css?v=27">
+    <link rel="stylesheet" href="css/components.css?v=7">
     <link rel="stylesheet" href="css/dashboard.css?v=9">
-    <link rel="stylesheet" href="css/trades.css?v=6">
+    <link rel="stylesheet" href="css/trades.css?v=7">
     <link rel="stylesheet" href="css/news.css?v=4">
-    <link rel="stylesheet" href="css/theme-dark.css?v=6">
-    <link rel="stylesheet" href="css/hover-motion.css?v=3">
+    <link rel="stylesheet" href="css/theme-dark.css?v=7">
+    <link rel="stylesheet" href="css/hover-motion.css?v=4">
     <link rel="preconnect" href="https://lwdegtvvlwcrocjajzvd.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,6 +47,13 @@
         .modal { animation: modalGrowIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important; transform-origin: center center; }
         @keyframes modalGrowIn { from { opacity: 0; transform: scale3d(0.74, 0.74, 1); } to { opacity: 1; transform: scale3d(1, 1, 1); } }
         .section.active .trade-card, .section.active .strategy-card, .section.active .goal-card, .section.active .calculator-card, .section.active .settings-card, .section.active .today-card, .section.active .stat-card { animation: cardIn 0.55s var(--ease-smooth) backwards; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(2) { animation-delay: 35ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(3) { animation-delay: 70ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(4) { animation-delay: 105ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(5) { animation-delay: 140ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(6) { animation-delay: 175ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(7) { animation-delay: 210ms; }
+        .section.active :is(.today-card, .stat-card, .trade-card):nth-child(n+8) { animation-delay: 245ms; }
         .section.active .chart-container { animation: chartCardIn 0.55s var(--ease-smooth) backwards; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes chartCardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -193,8 +200,8 @@
                     <p>The professional trading journal for traders who take improvement seriously.</p>
                 </div>
                 <div class="footer-col reveal"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a></div>
-                <div class="footer-col reveal"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#journal">Calculators</a><a href="index.html#journal">Funded Dashboard</a></div>
-                <div class="footer-col reveal"><h4>Account</h4><a href="profile.html">Profile</a><a href="profile.html">Settings</a><a href="index.html#journal">Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#calculators">Calculators</a><a href="index.html#dashboard">Funded Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Account</h4><a href="profile.html">Profile</a><a href="index.html#settings">Settings</a><a href="index.html#dashboard">Dashboard</a></div>
             </div>
             <div class="footer-bottom reveal"><span>© 2026 TradeVault — Trade smarter.</span><span>Built for traders, by traders.</span></div>
         </footer>
@@ -293,7 +300,7 @@
                 <h1>Trade Journal</h1>
                 <div class="header-actions">
                     <button type="button" class="btn btn-secondary" id="journalAddAccountBtn">+ Add Account</button>
-                    <button class="btn btn-primary" id="addTradeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
+                    <button class="btn btn-primary" id="addTradeBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
                 </div>
             </div>
             <div id="journalPlanCard"></div>
@@ -325,7 +332,7 @@
                     <input type="text" class="search-input" id="tradeSearch" placeholder="Search trades...">
                     <button type="button" class="btn btn-secondary" id="importTradesBtn">Import CSV</button>
                     <button type="button" class="btn btn-secondary" id="exportTradesBtn">Export CSV</button>
-                    <button type="button" class="btn btn-primary" id="addTradeBtn2">+ Add Trade</button>
+                    <button type="button" class="btn btn-primary" id="addTradeBtn2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Trade</button>
                 </div>
             </div>
             <div class="filters-bar">
@@ -347,7 +354,7 @@
         <section class="section" id="strategies">
             <div class="section-header">
                 <h1>Strategies</h1>
-                <button class="btn btn-primary" onclick="strategies.showStrategyModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Strategy</button>
+                <button class="btn btn-primary" onclick="strategies.showStrategyModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Strategy</button>
             </div>
             <div class="table-container" id="strategyTableWrap" style="margin-bottom:1.5rem;"></div>
             <div class="strategies-grid" id="strategiesGrid"></div>
@@ -492,34 +499,35 @@
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=10"></script>
+    <script src="js/config.js?v=11"></script>
     <script src="js/trades-logic.js?v=2"></script>
-    <script src="js/db.js?v=18"></script>
-    <script src="js/scroll-fx.js?v=7"></script>
-    <script src="js/utils.js?v=3"></script>
+    <script src="js/polish-logic.js?v=1"></script>
+    <script src="js/db.js?v=21"></script>
+    <script src="js/scroll-fx.js?v=8"></script>
+    <script src="js/utils.js?v=4"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=15"></script> 
+    <script src="js/dashboard.js?v=16"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js?v=9"></script>
+    <script src="js/trades.js?v=10"></script>
     <script src="js/daily-plan.js?v=2"></script>
-    <script src="js/strategies.js"></script>
+    <script src="js/strategies.js?v=2"></script>
     <script src="js/psychology.js"></script>
-    <script src="js/goals.js"></script>
-    <script src="js/reviews.js"></script>
+    <script src="js/goals.js?v=2"></script>
+    <script src="js/reviews.js?v=2"></script>
     <script src="js/news-logic.js?v=3"></script>
     <script src="js/news.js?v=4"></script>
-    <script src="js/app.js?v=6"></script>     
-    <script src="js/ux.js?v=4"></script> 
-    <script src="js/platform.js?v=3"></script>
-    <script src="js/grading.js?v=4"></script>
-    <script src="js/lightbox.js"></script>
-    <script src="js/weekly.js"></script>
+    <script src="js/app.js?v=8"></script>     
+    <script src="js/ux.js?v=6"></script> 
+    <script src="js/platform.js?v=5"></script>
+    <script src="js/grading.js?v=6"></script>
+    <script src="js/lightbox.js?v=2"></script>
+    <script src="js/weekly.js?v=2"></script>
     
     <script>
         const tvBootApp = () => {
@@ -540,9 +548,18 @@ if (typeof dashboard === 'undefined') {
             let currentView = 'landing';
 
             const tvWaitClient = () => new Promise((resolve) => {
-                if (window.tvClient) return resolve();
-                window.addEventListener('tv-client-ready', () => resolve(), { once: true });
-                setTimeout(() => resolve(), 2500);
+                if (window.tvClient || window.__tvClientResolved) return resolve();
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    window.removeEventListener('tv-client-ready', finish);
+                    window.removeEventListener('tv-client-done', finish);
+                    resolve();
+                };
+                window.addEventListener('tv-client-ready', finish);
+                window.addEventListener('tv-client-done', finish);
+                setTimeout(finish, 2500);
             });
 
             function buildFallbackProfile(user) {
@@ -723,11 +740,18 @@ if (typeof dashboard === 'undefined') {
                 }
             };
 
+            const TV_APP_SECTIONS = new Set(['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'settings']);
+            const getHashSection = () => {
+                const h = (location.hash || '').replace(/^#/, '').toLowerCase();
+                return TV_APP_SECTIONS.has(h) ? h : '';
+            };
+
             const tvLandedFromOAuth = (location.hash || '').includes('access_token=') || (location.search || '').includes('code=');
             const tvConfirmChallengeId = new URLSearchParams(location.search).get('confirm') || '';
             tvCheckAuth().then(async u => {
                 if (window.tvClient && !u && currentView === 'journal') {
-                    location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal');
+                    const sec = getHashSection() || 'journal';
+                    location.href = 'auth.html?next=' + encodeURIComponent('index.html#' + sec);
                     return;
                 }
                 if (u && (tvLandedFromOAuth || tvConfirmChallengeId)) {
@@ -767,14 +791,26 @@ if (typeof dashboard === 'undefined') {
                 }
             });
 
-            function showJournalUI() {
+            function showJournalUI(targetSection) {
+                const desiredSection = targetSection && TV_APP_SECTIONS.has(targetSection) ? targetSection : '';
+                if (desiredSection && typeof app !== 'undefined') {
+                    app.currentSection = desiredSection;
+                }
                 landingPage.style.opacity = '0';
                 mainApp.style.display = 'block';
                 document.body.classList.add('tv-app-active');
                 backBtn.style.display = 'block';
                 window.scrollTo(0, 0);
-                if (typeof app !== 'undefined') app.init();
+                requestAnimationFrame(() => window.scrollTo(0, 0));
+                if (typeof app !== 'undefined') {
+                    app.init();
+                    if (desiredSection && typeof app.navigateTo === 'function') {
+                        app.navigateTo(desiredSection);
+                    }
+                }
+                if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
                 setTimeout(() => {
+                    window.scrollTo(0, 0);
                     if (currentView === 'journal') landingPage.style.display = 'none';
                 }, 180);
             }
@@ -795,19 +831,28 @@ if (typeof dashboard === 'undefined') {
             }
             window.tvShowLanding = () => setView('landing');
 
-            async function setView(view, push = true) {
+            async function setView(view, push = true, targetSection = '') {
+                const desiredSection = targetSection && TV_APP_SECTIONS.has(targetSection) ? targetSection : '';
+                const nextHash = desiredSection ? '#' + desiredSection : '#journal';
                 if (view === 'journal') {
                     await tvWaitClient();
                     if (window.tvClient) {
                         const u = await tvCheckAuth();
-                        if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal'); return; }
+                        if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html' + nextHash); return; }
                     }
                 }
-                if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) return;
+                if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) {
+                    if (view === 'journal' && desiredSection && typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+                        app.navigateTo(desiredSection);
+                        if (push) history.pushState({ view: 'journal', section: desiredSection }, '', nextHash);
+                        if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
+                    }
+                    return;
+                }
                 currentView = view;
                 if (view === 'journal') {
-                    showJournalUI();
-                    if (push) history.pushState({ view: 'journal' }, '', '#journal');
+                    showJournalUI(desiredSection);
+                    if (push) history.pushState({ view: 'journal', section: desiredSection || 'dashboard' }, '', nextHash);
                 } else {
                     showLandingUI();
                     if (push) history.pushState({ view: 'landing' }, '', location.pathname);
@@ -815,7 +860,17 @@ if (typeof dashboard === 'undefined') {
             }
 
             window.addEventListener('popstate', (e) => {
-                setView(e.state && e.state.view === 'journal' ? 'journal' : 'landing', false);
+                const hashSec = getHashSection();
+                if (hashSec || (e.state && e.state.view === 'journal')) {
+                    setView('journal', false, (e.state && e.state.section) || hashSec);
+                } else {
+                    setView('landing', false);
+                }
+            });
+
+            window.addEventListener('hashchange', () => {
+                const hashSec = getHashSection();
+                if (hashSec) setView('journal', false, hashSec);
             });
 
             const autoStart = new URLSearchParams(location.search).get('autostart') === '1';
@@ -838,7 +893,8 @@ if (typeof dashboard === 'undefined') {
                 setTimeout(() => { loadingScreen.style.display = 'none'; }, 260);
             }
 
-            if (location.hash === '#journal' || autoStart) {
+            const initialSection = getHashSection();
+            if (initialSection || autoStart) {
                 if (window.__tvBootWatchdog) {
                     clearTimeout(window.__tvBootWatchdog);
                     window.__tvBootWatchdog = null;
@@ -847,16 +903,16 @@ if (typeof dashboard === 'undefined') {
                 loadingScreen.dataset.tvKilled = '1';
                 document.body.classList.add('tv-loaded');
                 window.dispatchEvent(new Event('tv-loader-done'));
-                if (location.hash === '#journal') {
+                if (initialSection) {
                     (async () => {
                         await tvWaitClient();
                         if (window.tvClient) {
                             const u = await tvCheckAuth();
-                            if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#journal'); return; }
+                            if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#' + initialSection); return; }
                         }
                         currentView = 'journal';
-                        showJournalUI();
-                        history.replaceState({ view: 'journal' }, '', '#journal');
+                        showJournalUI(initialSection);
+                        history.replaceState({ view: 'journal', section: initialSection }, '', '#' + initialSection);
                     })();
                 } else {
                     landingPage.style.display = 'block';
@@ -989,7 +1045,9 @@ try { initScrollReveal(); } catch (e) {}
     function kill() {
         if (done) return; done = true;
         fade(document.getElementById('loading-screen'));
-        if (location.hash !== '#journal') {
+        var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+        var isAppHash = ['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'settings'].indexOf(h) !== -1;
+        if (!isAppHash) {
             var lp = document.getElementById('landing-page');
             if (lp) { lp.style.display = 'block'; lp.style.opacity = '1'; lp.classList.add('visible'); }
         }

@@ -77,7 +77,7 @@ class Dashboard {
             Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
             Chart.defaults.color = tvChartPalette().text;
             Chart.defaults.devicePixelRatio = tvChartDpr();
-            Chart.defaults.animation.duration = 420;
+            Chart.defaults.animation.duration = 760;
             Chart.defaults.animation.easing = 'easeOutQuart';
         }
         this._bindMonthNav();

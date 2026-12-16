@@ -59,9 +59,10 @@ void Sync() {
         const sel = await tvClient.from('sync_keys').select('*').eq('user_id', uid).maybeSingle();
         if (sel.error) return { __err: sel.error.message };
         if (sel.data) return sel.data;
-        const ins = await tvClient.from('sync_keys').insert({ user_id: uid }).select().single();
-        if (ins.error) return { __err: ins.error.message };
-        return ins.data;
+        const insQ = tvClient.from('sync_keys').insert({ user_id: uid });
+        const ins = (insQ && typeof insQ.select === 'function') ? await insQ.select().single() : await insQ;
+        if (ins && ins.error) return { __err: ins.error.message };
+        return (ins && ins.data) || { user_id: uid, token: '' };
     }
 
     async function build() {
@@ -84,15 +85,18 @@ void Sync() {
 
         if (!key || key.__err) {
             card.innerHTML = `<h3>Broker & Platform Connections</h3>
-                <p class="conn-sub">⚠️ Sync tables not ready${key && key.__err ? ` (${key.__err})` : ''}. Run the sync SQL (sync_keys + broker_trades) in Supabase → SQL Editor, then refresh.</p>`;
+                <p class="conn-sub">Sync tables not ready${key && key.__err ? ` (${key.__err})` : ''}. Run the sync SQL (sync_keys + broker_trades) in Supabase → SQL Editor, then refresh.</p>`;
         } else {
+            const KEY_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>';
+            const SYNC_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+            const BOLT_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
             card.innerHTML = `
                 <h3>Broker & Platform Connections</h3>
                 <p class="conn-sub">Link MetaTrader 5 once — every closed trade then syncs into TradeVault automatically.</p>
                 <div class="conn-grid">
                     <div class="conn-block">
                         <div class="conn-block-head">
-                            <span class="conn-ico">🔑</span>
+                            <span class="conn-ico">${KEY_ICO}</span>
                             <div><strong>Connection / API Information</strong><small>Your personal secure bridge credentials</small></div>
                         </div>
                         <div>
@@ -110,13 +114,13 @@ void Sync() {
                     </div>
                     <div class="conn-block">
                         <div class="conn-block-head">
-                            <span class="conn-ico">🔄</span>
+                            <span class="conn-ico">${SYNC_ICO}</span>
                             <div><strong>Sync / Import</strong><small>How your trades reach TradeVault</small></div>
                         </div>
                         <div class="conn-stat"><span class="conn-dot ok"></span><div><strong>MT5 EA Sync</strong><em class="ok">Ready</em><small>Runs on desktop or VPS · pushes closed trades every 60s · auto-imports here every 30s.</small></div></div>
                         <div class="conn-stat"><span class="conn-dot warn"></span><div><strong>Mobile</strong><em class="warn">VPS / CSV</em><small>Phone apps can't run EAs — keep the EA on a VPS, or import manually via CSV.</small></div></div>
                         <div class="conn-stat"><span class="conn-dot ok"></span><div><strong>CSV Import</strong><em class="ok">Ready</em><small>Trades page → Import CSV (Exness, MT4/5, any broker).</small></div></div>
-                        <button class="btn btn-primary conn-cta" id="connImport">⚡ Import Pending Syncs</button>
+                        <button class="btn btn-primary conn-cta" id="connImport">${BOLT_ICO}<span>Import Pending Syncs</span></button>
                     </div>
                 </div>`;
         }
@@ -141,7 +145,7 @@ void Sync() {
             a.download = 'TradeVaultSync.mq5';
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('EA downloaded ✅');
+            showToast('EA downloaded');
         };
         card.querySelector('#connRegen').onclick = async () => {
             const { data: s } = await tvClient.auth.getSession();

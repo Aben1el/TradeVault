@@ -145,8 +145,11 @@
         if (steps.every(s => s.ok)) return;
         const card = document.createElement('div');
         card.id = 'onbCard'; card.className = 'onb-card';
-        card.innerHTML = `<div class="onb-head"><strong>🚀 Get started with TradeVault</strong><button id="onbX" title="Dismiss">✕</button></div>` +
-            steps.map(s => `<div class="onb-step ${s.ok ? 'done' : ''}">${s.ok ? '✅' : '○'} ${s.t}</div>`).join('');
+        const ONB_SPARK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+        const STEP_OK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+        const STEP_TODO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
+        card.innerHTML = `<div class="onb-head"><strong style="display:inline-flex;align-items:center;gap:.45rem;">${ONB_SPARK}<span>Get started with TradeVault</span></strong><button id="onbX" title="Dismiss">✕</button></div>` +
+            steps.map(s => `<div class="onb-step ${s.ok ? 'done' : ''}" style="display:flex;align-items:center;gap:.5rem;">${s.ok ? STEP_OK : STEP_TODO}<span>${s.t}</span></div>`).join('');
         const funded = document.getElementById('fundedPanel');
         const today = document.getElementById('todayGrid');
         const hdr = dash.querySelector('.dash-header');
@@ -205,7 +208,8 @@
         const b = document.createElement('button');
         b.id = 'installBtn'; b.className = 'btn btn-secondary';
         b.style.cssText = 'width:100%;margin-top:.6rem;border-radius:12px;';
-        b.textContent = '📲 Install TradeVault App';
+        const DL_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        b.innerHTML = `${DL_ICO}<span>Install TradeVault App</span>`;
         b.onclick = async () => { deferredPrompt.prompt(); deferredPrompt = null; b.remove(); };
         f.appendChild(b);
     }

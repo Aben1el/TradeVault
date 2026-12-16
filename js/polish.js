@@ -22,7 +22,7 @@
         .tv-scroll-in {
             opacity: 1 !important;
             transform: translate3d(0, 0, 0) scale(1) !important;
-            transition: opacity 0.36s ease-out, transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            transition: opacity 0.38s ease-out, transform 0.58s cubic-bezier(0.16, 1, 0.3, 1) !important;
             transition-delay: var(--tv-scroll-delay, 0ms) !important;
         }
         .chart-container.tv-scroll-in {
@@ -59,36 +59,199 @@
         if (typeof goals !== 'undefined') guard(goals, 'showGoalModal');
     }
 
-    // ---- 1. scroll progress handled site-wide by scroll-fx.js ----
+    // ---- 1. metric count-up animation ----
+    const COUNT_SEL = [
+        '.stat-value',
+        '.today-value',
+        '.m-value',
+        '.pstat-value',
+        '.f-value',
+        '.f-num',
+        '.week-item b',
+        '.score-gauge .num b',
+        '.sbar small span:last-child',
+        '.band-value',
+        '.news-stat-val'
+    ].join(', ');
 
-    // ---- 2. feature card hover handled smoothly in CSS ----
-
-    // ---- 3. count-up numbers ----
-    function animateValue(el) {
-        const raw = el.textContent.trim();
-        const m = raw.match(/^([^0-9-]*)(-?\d[\d,]*(?:\.\d+)?)(.*)$/);
-        if (!m) return;
-        const num = parseFloat(m[2].replace(/,/g, ''));
-        if (isNaN(num)) return;
-        const decimals = (m[2].split('.')[1] || '').length;
-        const start = performance.now(), dur = 700;
-        (function frame(t) {
-            const p = Math.min(1, (t - start) / dur);
-            const eased = 1 - Math.pow(1 - p, 3);
-            el.textContent = m[1] + (num * eased).toFixed(decimals) + m[3];
-            if (p < 1) requestAnimationFrame(frame); else el.textContent = raw;
-        })(start);
+    function fallbackParseMetric(rawInput) {
+        const raw = String(rawInput == null ? '' : rawInput).trim();
+        if (!raw) return null;
+        let sign = '';
+        let body = raw;
+        if (body[0] === '-' || body[0] === '+') {
+            sign = body[0];
+            body = body.slice(1).trimStart();
+        }
+        const m = body.match(/^([^0-9.,+-]*)(\d[\d,]*(?:\.\d+)?)([^0-9]*)$/);
+        if (!m || m[1].length > 6) return null;
+        const target = parseFloat(m[2].replace(/,/g, ''));
+        if (!Number.isFinite(target)) return null;
+        return {
+            raw,
+            sign,
+            prefix: m[1],
+            target,
+            decimals: (m[2].split('.')[1] || '').length,
+            useCommas: m[2].includes(','),
+            suffix: m[3]
+        };
     }
-    function runCountUps() {
-        if (reduced) return;
-        document.querySelectorAll('.stat-value, .today-value, .pstat-value, .f-value').forEach(el => {
-            if (el.dataset.tvCounted) return;
+
+    function parseMetric(raw) {
+        if (window.tvPolishLogic && typeof window.tvPolishLogic.parseFormattedMetric === 'function') {
+            return window.tvPolishLogic.parseFormattedMetric(raw);
+        }
+        return fallbackParseMetric(raw);
+    }
+
+    function formatMetric(parsed, progress) {
+        if (window.tvPolishLogic && typeof window.tvPolishLogic.formatInterpolatedMetric === 'function') {
+            return window.tvPolishLogic.formatInterpolatedMetric(parsed, progress);
+        }
+        const p = Math.max(0, Math.min(1, progress));
+        if (p >= 1) return parsed.raw;
+        const cur = (parsed.target * p).toFixed(parsed.decimals);
+        const formatted = parsed.useCommas ? cur.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : cur;
+        return (parsed.sign && p > 0 ? parsed.sign : '') + parsed.prefix + formatted + parsed.suffix;
+    }
+
+    function isMainVisible() {
+        const mc = document.getElementById('mainContent');
+        if (!mc) return true;
+        return mc.style.display === 'block' || getComputedStyle(mc).display !== 'none';
+    }
+
+    function canCountEl(el) {
+        if (!el || el.children.length > 0) return false;
+        const mc = document.getElementById('mainContent');
+        if (mc && mc.contains(el) && !isMainVisible()) return false;
+        if (el.offsetParent === null) return false;
+        if (el.closest('.tv-scroll-pending')) return false;
+        return true;
+    }
+
+    let countObs = null;
+
+    function animateValue(el, precomputedRaw) {
+        const raw = (precomputedRaw !== undefined ? precomputedRaw : el.textContent).trim();
+        if (!raw) return;
+        const parsed = parseMetric(raw);
+        if (!parsed) {
             el.dataset.tvCounted = '1';
-            animateValue(el);
+            delete el.dataset.tvCountTarget;
+            return;
+        }
+        if (el._tvCountingTo === raw) return;
+        if (el._tvCountRaf) {
+            cancelAnimationFrame(el._tvCountRaf);
+            el._tvCountRaf = 0;
+        }
+        delete el.dataset.tvCountWaiting;
+        el.dataset.tvCounted = '1';
+        el.dataset.tvCountTarget = raw;
+        el._tvCountingTo = raw;
+
+        if (parsed.target === 0) {
+            el.textContent = parsed.raw;
+            delete el._tvCountingTo;
+            return;
+        }
+
+        const start = performance.now();
+        const dur = Math.abs(parsed.target) >= 1000 ? 480 : 420;
+        el.textContent = formatMetric(parsed, 0);
+
+        const step = (now) => {
+            if (!el.isConnected || el.dataset.tvCountTarget !== raw) {
+                el._tvCountRaf = 0;
+                delete el._tvCountingTo;
+                return;
+            }
+            const p = Math.min(1, (now - start) / dur);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = formatMetric(parsed, eased);
+            if (p < 1) {
+                el._tvCountRaf = requestAnimationFrame(step);
+            } else {
+                el.textContent = parsed.raw;
+                el._tvCountRaf = 0;
+                delete el._tvCountingTo;
+            }
+        };
+        el._tvCountRaf = requestAnimationFrame(step);
+    }
+
+    function resetCountUps(root) {
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const list = [];
+        if (root && typeof root.matches === 'function' && root.matches(COUNT_SEL)) list.push(root);
+        scope.querySelectorAll(COUNT_SEL).forEach(el => list.push(el));
+        list.forEach(el => {
+            if (el._tvCountRaf) {
+                cancelAnimationFrame(el._tvCountRaf);
+                el._tvCountRaf = 0;
+            }
+            if (countObs) countObs.unobserve(el);
+            const target = el.dataset.tvCountTarget;
+            if (target && el._tvCountingTo) {
+                el.textContent = target;
+            }
+            delete el._tvCountingTo;
+            delete el.dataset.tvCounted;
+            delete el.dataset.tvCountTarget;
+            delete el.dataset.tvCountWaiting;
         });
     }
 
-    // ---- 4. confetti on funded target hit ----
+    function runCountUps(root) {
+        if (reduced) return;
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const vh = window.innerHeight || 900;
+        const list = [];
+        if (root && typeof root.matches === 'function' && root.matches(COUNT_SEL)) list.push(root);
+        scope.querySelectorAll(COUNT_SEL).forEach(el => list.push(el));
+
+        list.forEach(el => {
+            if (!canCountEl(el)) return;
+            if (el._tvCountingTo || el.dataset.tvCounted === '1') return;
+            const raw = (el.textContent || '').trim();
+            if (!raw) return;
+            if (el.dataset.tvCountWaiting === raw) return;
+
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) return;
+
+            if (r.top <= vh * 1.05 && r.bottom >= -40) {
+                if (countObs) countObs.unobserve(el);
+                animateValue(el, raw);
+            } else if (countObs) {
+                el.dataset.tvCountWaiting = raw;
+                countObs.observe(el);
+            } else {
+                animateValue(el, raw);
+            }
+        });
+    }
+
+    if (!reduced && 'IntersectionObserver' in window) {
+        countObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const el = entry.target;
+                if (!entry.isIntersecting && entry.boundingClientRect.top > (window.innerHeight || 900)) return;
+                countObs.unobserve(el);
+                if (!canCountEl(el)) return;
+                const raw = (el.dataset.tvCountWaiting || el.textContent || '').trim();
+                delete el.dataset.tvCountWaiting;
+                animateValue(el, raw);
+            });
+        }, { threshold: 0.05 });
+    }
+
+    window.tvResetCountUps = resetCountUps;
+    window.tvRunCountUps = runCountUps;
+
+    // ---- 2. confetti on funded target hit ----
     function confetti() {
         if (reduced || sessionStorage.getItem('tv_confetti')) return;
         sessionStorage.setItem('tv_confetti', '1');
@@ -105,7 +268,7 @@
         }
     }
 
-    // ---- 5. chill scroll reveal (in-app cards below the fold) ----
+    // ---- 3. chill scroll reveal (in-app cards below the fold) ----
     const SCROLL_SEL = [
         '#mainContent .section.active .today-card',
         '#mainContent .section.active .stat-card',
@@ -145,13 +308,11 @@
         }
     }
 
-    function revealEl(el) {
-        if (!el || el.dataset.tvRevealing) return;
-        el.dataset.tvRevealing = '1';
-        el.dataset.tvScrolled = '1';
-        if (scrollObs) scrollObs.unobserve(el);
+    function applyRevealTransition(el) {
+        if (!el || !el.isConnected) return;
         el.classList.remove('tv-scroll-pending');
         el.classList.add('tv-scroll-in');
+        runCountUps(el);
         const finish = () => {
             delete el.dataset.tvRevealing;
             el.classList.remove('tv-scroll-in');
@@ -167,7 +328,21 @@
         el.addEventListener('transitionend', (e) => {
             if (e.target === el && e.propertyName === 'transform') finish();
         }, { once: true });
-        setTimeout(finish, 680);
+        setTimeout(finish, 720);
+    }
+
+    function revealEl(el) {
+        if (!el || el.dataset.tvRevealing) return;
+        el.dataset.tvRevealing = '1';
+        el.dataset.tvScrolled = '1';
+        if (scrollObs) scrollObs.unobserve(el);
+
+        if (el.dataset.tvJustPending === '1') {
+            delete el.dataset.tvJustPending;
+            requestAnimationFrame(() => requestAnimationFrame(() => applyRevealTransition(el)));
+        } else {
+            applyRevealTransition(el);
+        }
     }
 
     function checkPendingInView() {
@@ -201,15 +376,14 @@
         let settleTimer = null;
         window.addEventListener('scroll', () => {
             if (settleTimer) clearTimeout(settleTimer);
-            settleTimer = setTimeout(checkPendingInView, 180);
+            settleTimer = setTimeout(checkPendingInView, 140);
         }, { passive: true });
         window.addEventListener('resize', checkPendingInView, { passive: true });
     }
 
     function scanScrollables() {
         if (reduced || !scrollObs) return;
-        const mc = document.getElementById('mainContent');
-        if (!mc || getComputedStyle(mc).display === 'none') return;
+        if (!isMainVisible()) return;
         const cutoff = (window.innerHeight || 900) * 0.92;
         document.querySelectorAll(SCROLL_SEL).forEach(el => {
             if (el.dataset.tvScrolled || el.classList.contains('tv-scroll-pending') || el.offsetParent === null) return;
@@ -224,56 +398,121 @@
             const modIdx = Math.max(0, colIdx) % 3;
             if (modIdx > 0) el.style.setProperty('--tv-scroll-delay', `${modIdx * 45}ms`);
             applyGridSlideOffset(el, Math.max(0, colIdx));
+            el.dataset.tvJustPending = '1';
             el.classList.add('tv-scroll-pending');
+            requestAnimationFrame(() => { delete el.dataset.tvJustPending; });
             scrollObs.observe(el);
         });
         checkPendingInView();
     }
 
-    // ---- hook into dashboard renders & section navigation ----
+    // ---- hook into dashboard renders, filters & section navigation ----
     function hookDash() {
         if (typeof dashboard !== 'undefined' && !dashboard.__polishHooked) {
             dashboard.__polishHooked = true;
             const orig = dashboard.loadDashboard.bind(dashboard);
             dashboard.loadDashboard = async function () {
+                const dashEl = document.getElementById('dashboard');
+                if (dashEl) resetCountUps(dashEl);
                 const r = await orig();
-                runCountUps();
                 scanScrollables();
+                runCountUps(dashEl || document);
                 if (document.querySelector('.funded-alert.success')) confetti();
                 return r;
             };
             if (typeof dashboard.loadAnalytics === 'function') {
                 const origAna = dashboard.loadAnalytics.bind(dashboard);
                 dashboard.loadAnalytics = async function () {
+                    const anaEl = document.getElementById('analytics');
+                    if (anaEl) resetCountUps(anaEl);
                     const r = await origAna();
                     scanScrollables();
+                    runCountUps(anaEl || document);
+                    return r;
+                };
+            }
+            if (typeof dashboard._refreshMonthly === 'function') {
+                const origMonthly = dashboard._refreshMonthly.bind(dashboard);
+                dashboard._refreshMonthly = function (...args) {
+                    const mg = document.getElementById('monthlyGrid');
+                    if (mg) resetCountUps(mg);
+                    const r = origMonthly(...args);
+                    if (mg) runCountUps(mg);
                     return r;
                 };
             }
         }
+        if (typeof psychology !== 'undefined' && typeof psychology.loadPsychology === 'function' && !psychology.__polishHooked) {
+            psychology.__polishHooked = true;
+            const origPsy = psychology.loadPsychology.bind(psychology);
+            psychology.loadPsychology = async function (...args) {
+                const psyEl = document.getElementById('psychology');
+                if (psyEl) resetCountUps(psyEl);
+                const r = await origPsy(...args);
+                scanScrollables();
+                if (psyEl) runCountUps(psyEl);
+                return r;
+            };
+        }
         if (typeof app !== 'undefined' && typeof app.navigateTo === 'function' && !app.__polishNavHooked) {
             app.__polishNavHooked = true;
             const origNav = app.navigateTo.bind(app);
-            app.navigateTo = function (...args) {
-                const r = origNav(...args);
-                requestAnimationFrame(scanScrollables);
+            app.navigateTo = function (secId, ...rest) {
+                const targetSec = typeof secId === 'string' ? document.getElementById(secId) : null;
+                if (targetSec) resetCountUps(targetSec);
+                const r = origNav(secId, ...rest);
+                requestAnimationFrame(() => {
+                    scanScrollables();
+                    if (targetSec) runCountUps(targetSec);
+                });
                 return r;
             };
         }
     }
-    function boot() { guardAll(); hookDash(); runCountUps(); scanScrollables(); }
-    if (document.readyState === 'complete') boot();
+
+    function boot() {
+        guardAll();
+        hookDash();
+        scanScrollables();
+        runCountUps();
+    }
+    if (document.readyState !== 'loading') boot();
     else addEventListener('load', boot);
 
-    // catch late-rendered profile stats & async injected cards inside app/profile containers only
-    const obsRoot = document.getElementById('mainContent') || document.getElementById('profileWrap');
+    // Watch #mainContent visibility transition (Landing -> Journal/Dashboard entry)
+    const mc = document.getElementById('mainContent');
+    let wasMainVisible = mc ? isMainVisible() : false;
+    if (mc) {
+        new MutationObserver(() => {
+            const visible = isMainVisible();
+            if (visible && !wasMainVisible) {
+                wasMainVisible = true;
+                resetCountUps(mc);
+                requestAnimationFrame(() => {
+                    scanScrollables();
+                    runCountUps(mc);
+                });
+            } else if (!visible && wasMainVisible) {
+                wasMainVisible = false;
+            }
+        }).observe(mc, { attributes: true, attributeFilter: ['style'] });
+    }
+
+    // Catch late-rendered stats & async injected cards inside app/profile containers only
+    const obsRoot = mc || document.getElementById('profileWrap');
     if (obsRoot) {
         let queued = false;
         new MutationObserver((muts) => {
-            const added = muts.some(m => m.addedNodes && m.addedNodes.length > 0);
-            if (!added || queued) return;
+            const addedElem = muts.some(m =>
+                m.addedNodes && Array.from(m.addedNodes).some(n => n.nodeType === 1)
+            );
+            if (!addedElem || queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; runCountUps(); scanScrollables(); });
+            requestAnimationFrame(() => {
+                queued = false;
+                scanScrollables();
+                runCountUps(obsRoot);
+            });
         }).observe(obsRoot, { childList: true, subtree: true });
     }
 })();

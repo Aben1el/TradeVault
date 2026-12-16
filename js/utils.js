@@ -211,7 +211,7 @@ function showToast(message, type = 'success') {
     container.appendChild(toast);
     setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateX(400px)';
+        toast.style.transform = 'translateY(-8px) scale(0.96)';
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }

@@ -57,7 +57,7 @@
             if (!res.signedIn) { setPill(false, 'Sync off'); return; }
             setPill(true, 'Live sync on');
             if (res.count > 0) {
-                showToast(`🔄 ${res.count} trade${res.count > 1 ? 's' : ''} synced from your broker!`);
+                showToast(`${res.count} trade${res.count > 1 ? 's' : ''} synced from your broker!`);
                 if (typeof app !== 'undefined') app.init();
             }
         } catch (e) { setPill(false, 'Sync off'); }

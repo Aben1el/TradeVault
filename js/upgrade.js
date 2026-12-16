@@ -113,7 +113,7 @@
                 set('positionSize', r.lots.toFixed(2));
                 set('entryPrice', r.e); set('stopLoss', r.s);
                 if (r.tp) set('takeProfit', r.tp);
-                showToast('Size applied to trade form ✅');
+                showToast('Size applied to trade form');
             }, 300);
         };
     }

@@ -43,16 +43,29 @@
         s.forEach(t => { c = t.profitLoss > 0 ? c + 1 : 0; m = Math.max(m, c); });
         return m;
     }
+    const ACH_SVG = {
+        chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+        trophy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        layers: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        flame: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+        compass: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        pen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        target: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+        checkCal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>',
+        calSmall: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        starSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    };
     const ACH = [
-        { id: 'first_trade', ico: '📈', t: 'First Trade', d: 'Record your first trade', c: x => x.trades.length >= 1 },
-        { id: 'first_win', ico: '🏆', t: 'First Win', d: 'Book your first winning trade', c: x => x.trades.some(t => t.profitLoss > 0) },
-        { id: 'ten', ico: '🔟', t: 'Double Digits', d: 'Record 10 trades', c: x => x.trades.length >= 10 },
-        { id: 'fifty', ico: '📚', t: 'Half Century', d: 'Record 50 trades', c: x => x.trades.length >= 50 },
-        { id: 'streak3', ico: '🔥', t: 'On Fire', d: '3 winning trades in a row', c: x => maxWinStreak(x.trades) >= 3 },
-        { id: 'disc', ico: '🧘', t: 'Disciplined', d: 'Avg discipline ≥ 8 over 5+ trades', c: x => { const d = x.trades.filter(t => t.discipline); return d.length >= 5 && (d.reduce((s, t) => s + t.discipline, 0) / d.length) >= 8; } },
-        { id: 'review', ico: '📝', t: 'Reflective', d: 'Write your first review', c: x => x.reviews.length >= 1 },
-        { id: 'funded', ico: '🎯', t: 'Target Hit', d: 'Reach a funded profit target', c: x => x.fundedHit },
-        { id: 'green_week', ico: '💚', t: 'Green Week', d: 'Finish a week in profit', c: x => x.greenWeek }
+        { id: 'first_trade', ico: ACH_SVG.chart, t: 'First Trade', d: 'Record your first trade', c: x => x.trades.length >= 1 },
+        { id: 'first_win', ico: ACH_SVG.trophy, t: 'First Win', d: 'Book your first winning trade', c: x => x.trades.some(t => t.profitLoss > 0) },
+        { id: 'ten', ico: ACH_SVG.layers, t: 'Double Digits', d: 'Record 10 trades', c: x => x.trades.length >= 10 },
+        { id: 'fifty', ico: ACH_SVG.book, t: 'Half Century', d: 'Record 50 trades', c: x => x.trades.length >= 50 },
+        { id: 'streak3', ico: ACH_SVG.flame, t: 'On Fire', d: '3 winning trades in a row', c: x => maxWinStreak(x.trades) >= 3 },
+        { id: 'disc', ico: ACH_SVG.compass, t: 'Disciplined', d: 'Avg discipline ≥ 8 over 5+ trades', c: x => { const d = x.trades.filter(t => t.discipline); return d.length >= 5 && (d.reduce((s, t) => s + t.discipline, 0) / d.length) >= 8; } },
+        { id: 'review', ico: ACH_SVG.pen, t: 'Reflective', d: 'Write your first review', c: x => x.reviews.length >= 1 },
+        { id: 'funded', ico: ACH_SVG.target, t: 'Target Hit', d: 'Reach a funded profit target', c: x => x.fundedHit },
+        { id: 'green_week', ico: ACH_SVG.checkCal, t: 'Green Week', d: 'Finish a week in profit', c: x => x.greenWeek }
     ];
 
     let achSeq = 0;
@@ -114,8 +127,11 @@
         if (JSON.stringify(seen) !== JSON.stringify(unlockedIds)) {
             localStorage.setItem('tv_ach', JSON.stringify(unlockedIds));
         }
-        if (fresh.length) {
-            fresh.forEach(a => showToast(`🏆 Achievement unlocked: ${a.t}!`));
+        if (fresh.length === 1) {
+            showToast(`Achievement unlocked: ${fresh[0].t}`);
+        } else if (fresh.length > 1) {
+            const preview = fresh.slice(0, 2).map(a => a.t).join(', ');
+            showToast(`${fresh.length} achievements unlocked: ${preview}${fresh.length > 2 ? '…' : ''}`);
         }
 
         document.querySelectorAll('.badge-grid-wrap').forEach(el => el.remove());
@@ -154,7 +170,7 @@
 
         const card = document.createElement('div');
         card.id = 'weekCard'; card.className = 'week-card';
-        card.innerHTML = `<h4>📅 Your Week in Review</h4>
+        card.innerHTML = `<h4 style="display:flex;align-items:center;gap:.45rem;">${ACH_SVG.calSmall}<span>Your Week in Review</span></h4>
             <div class="week-item"><b class="${sum(tw) >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(sum(tw))}</b><small>P&L this week</small></div>
             <div class="week-item"><b>${tw.length}</b><small>Trades</small></div>
             <div class="week-item"><b>${wr(tw)}%</b><small>Win rate</small></div>
@@ -168,6 +184,8 @@
         else if (scoreEl) scoreEl.after(card);
         else if (onb) onb.after(card);
         else dash.querySelector('.dash-header').after(card);
+        if (typeof window.tvResetCountUps === 'function') window.tvResetCountUps(card);
+        if (typeof window.tvRunCountUps === 'function') window.tvRunCountUps(card);
     }
 
     // ================= STRATEGY DEEP-DIVE =================
@@ -187,7 +205,7 @@
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.innerHTML = `
-            <div class="modal-header"><h2>⭐ ${esc(name)}</h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
+            <div class="modal-header"><h2 style="display:flex;align-items:center;gap:.5rem;">${ACH_SVG.starSmall}<span>${esc(name)}</span></h2><button class="modal-close" onclick="app.closeModal()">✕</button></div>
             <div class="modal-body">
                 <div class="trade-detail">
                     <div class="trade-detail-section">

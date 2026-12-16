@@ -76,7 +76,7 @@
             const arr = JSON.parse(localStorage.getItem(key) || '[]');
             arr.unshift({ ts: Date.now(), text });
             localStorage.setItem(key, JSON.stringify(arr.slice(0, 30)));
-            showToast('Review saved to history 📝');
+            showToast('Review saved to history');
             renderHistory();
         };
         document.getElementById('wkPdf').onclick = () => toPdf(text);
@@ -88,8 +88,9 @@
         const arr = JSON.parse(localStorage.getItem(getKey()) || '[]');
         const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         el.innerHTML = arr.length ? arr.map((r, i) =>
-            `<div class="wk-hist-item" data-wk-idx="${i}" style="padding:.4rem .5rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:var(--bg-glass);color:var(--text-primary);border:1px solid var(--border-color);">
-                📝 ${esc(new Date(r.ts).toLocaleDateString())} — ${esc(r.text.split('\n')[2] || 'Weekly review')}
+            `<div class="wk-hist-item" data-wk-idx="${i}" style="display:flex;align-items:center;gap:.45rem;padding:.4rem .55rem;border-radius:8px;cursor:pointer;margin-bottom:.3rem;background:var(--bg-glass);color:var(--text-primary);border:1px solid var(--border-color);">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;opacity:.75;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>${esc(new Date(r.ts).toLocaleDateString())} — ${esc(r.text.split('\n')[2] || 'Weekly review')}</span>
             </div>`).join('') : '<div style="color:var(--text-tertiary);">No saved reviews yet.</div>';
         el.querySelectorAll('.wk-hist-item').forEach(item => {
             item.addEventListener('click', () => {
@@ -108,7 +109,7 @@
         doc.setFontSize(11);
         doc.text(lines, 15, 20);
         doc.save('TradeVault-Weekly-Review.pdf');
-        showToast('PDF downloaded 📄');
+        showToast('PDF downloaded');
     }
 
     function injectButton() {

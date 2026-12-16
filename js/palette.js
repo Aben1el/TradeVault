@@ -4,7 +4,7 @@
     window.__tvPaletteLoaded = 1;
 
     // ---- 0. Load plans + upgrade + mobile packs ----
-    ['js/plans.js?v=2', 'js/upgrade.js?v=3', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
+    ['js/plans.js?v=3', 'js/upgrade.js?v=4', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
         var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
     });
 
@@ -193,7 +193,7 @@
           box-shadow: 0 28px 72px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.32) !important; }
         html:not([data-theme="light"]) .modal-overlay { background: rgba(4,6,10,.62) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         html:not([data-theme="light"]) .toast {
-          background: linear-gradient(135deg, rgba(28, 36, 48, 0.80) 0%, rgba(16, 21, 30, 0.74) 100%) !important;
+          background: linear-gradient(135deg, rgba(24, 30, 40, 0.95) 0%, rgba(15, 19, 27, 0.92) 100%) !important;
           backdrop-filter: blur(26px) saturate(175%) !important; -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
           border: 1px solid rgba(255, 255, 255, 0.18) !important;
           box-shadow: 0 16px 40px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.22) !important; }

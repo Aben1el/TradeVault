@@ -123,7 +123,7 @@
                 <td>${t.rMultiple ?? '—'}R</td><td>${esc(t.strategy) || '—'}</td>
                 <td>${g ? `<span class="grade-badge grade-${esc(g)}">${esc(g)}</span>` : '—'}</td>
                 <td><span class="badge ${resBadge}">${resText}</span></td>
-                <td><button class="table-action-btn" title="Edit" onclick="event.stopPropagation();trades.showTradeModal(${qid})">✎</button> <button class="table-action-btn" title="Delete" onclick="event.stopPropagation();trades.deleteTrade(${qid})">🗑</button></td></tr>`;
+                <td><button type="button" class="table-action-btn" title="Edit trade" aria-label="Edit trade" onclick="event.stopPropagation();trades.showTradeModal(${qid})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></button> <button type="button" class="table-action-btn delete" title="Delete trade" aria-label="Delete trade" onclick="event.stopPropagation();trades.deleteTrade(${qid})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td></tr>`;
         },
 
         async populateFilterOptions(all) {
@@ -258,7 +258,7 @@
                 <div class="form-group"><label>Screenshots</label><input class="form-control" type="file" accept="image/*" multiple id="tfShots" style="padding:.36rem .5rem;font-size:.76rem;"></div>
               </div>
               <div id="tfShotPrev" class="tf-shot-grid"></div>
-              <div class="form-group" style="margin-top:.35rem;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem;"><label style="margin-bottom:0;">Notes</label><button type="button" class="btn btn-text" id="tfTemplate" style="min-height:auto;padding:.15rem .45rem;font-size:.74rem;">📝 Use 6-question template</button></div><textarea class="form-control" name="notes" rows="2" placeholder="Why did you take this trade? Key lesson…">${v('notes')}</textarea></div>
+              <div class="form-group" style="margin-top:.35rem;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem;"><label style="margin-bottom:0;">Notes</label><button type="button" class="btn btn-text" id="tfTemplate" style="min-height:auto;padding:.15rem .45rem;font-size:.74rem;display:inline-flex;align-items:center;gap:.3rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Use 6-question template</button></div><textarea class="form-control" name="notes" rows="2" placeholder="Why did you take this trade? Key lesson…">${v('notes')}</textarea></div>
               <details class="tf-more"${hasMore ? ' open' : ''}>
                 <summary>Setup Checklist &amp; Mistakes (optional)</summary>
                 <div class="tf-more-body">
@@ -483,7 +483,7 @@
             if (t) await db.updateTrade(Object.assign({}, d, { id: t.id }));
             else await db.addTrade(d);
             app.closeModal();
-            showToast(t ? 'Trade updated ✅' : 'Trade added ✅');
+            showToast(t ? 'Trade updated' : 'Trade added');
             if (typeof app !== 'undefined') app.init();
         },
 
@@ -619,7 +619,7 @@
                         await db.addTrade(trade);
                         n++;
                     }
-                    showToast(`Imported ${n} trades ✅`);
+                    showToast(`Imported ${n} trades`);
                     if (typeof app !== 'undefined') app.init();
                 } catch (err) {
                     showToast('CSV import failed: ' + (err && err.message ? err.message : err), 'error');
