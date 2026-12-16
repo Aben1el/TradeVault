@@ -15,6 +15,16 @@
     color: var(--text-tertiary);
     font-variant-numeric: tabular-nums;
 }
+.news-warning {
+    margin-bottom: 1rem;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    background: rgba(251, 191, 36, 0.08);
+    color: #FDE68A;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
 .news-nearest-chip {
     display: inline-flex;
     align-items: center;
@@ -560,4 +570,9 @@ html[data-theme="light"] .news-nearest-dot {
 }
 html[data-theme="light"] .news-nearest-chip:focus-visible {
     outline-color: #0F172A;
+}
+html[data-theme="light"] .news-warning {
+    border-color: rgba(180, 83, 9, 0.35);
+    background: rgba(254, 243, 199, 0.75);
+    color: #92400E;
 }

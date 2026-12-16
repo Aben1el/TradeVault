@@ -6,6 +6,7 @@ const {
     SETUP_CHECKLIST_ITEMS,
     computeTradeMetrics, computeTradeGrade, parseChecklist,
     computeEdgeAnalytics, computeDailyGuardrails, extractUnsupportedColumn,
+    formatAxisCurrency, computeEquityCurveSummary,
     parseLocalDate, getLocalDateKey, LIGHT_TRADE_COLUMNS,
     stripUnsupportedSelectColumn, createQueryCache
 } = tradesLogic;
@@ -234,3 +235,51 @@ test('createQueryCache coalesces concurrent requests, serves TTL hits, and inval
     assert.equal(fetches, 4);
     assert.deepEqual(freshAfterInvalidation, [{ id: 4 }]);
 });
+
+test('formatAxisCurrency formats thousands separators, negatives, decimals, and zero cleanly', () => {
+    assert.equal(formatAxisCurrency(0), '$0');
+    assert.equal(formatAxisCurrency(-0), '$0');
+    assert.equal(formatAxisCurrency(6000), '$6,000');
+    assert.equal(formatAxisCurrency(-2000), '-$2,000');
+    assert.equal(formatAxisCurrency(125.5), '$125.50');
+    assert.equal(formatAxisCurrency(-42.25), '-$42.25');
+    assert.equal(formatAxisCurrency(1500000), '$1.5M');
+});
+
+test('computeEquityCurveSummary sorts chronologically, tracks deltas, peak, trough, and maxDrawdown', () => {
+    const empty = computeEquityCurveSummary([]);
+    assert.equal(empty.tradeCount, 0);
+    assert.equal(empty.netEquity, 0);
+    assert.equal(empty.peakEquity, 0);
+    assert.equal(empty.maxDrawdown, 0);
+    assert.equal(empty.isPositive, true);
+
+    const summary = computeEquityCurveSummary([
+        { entryDate: '2026-10-18', symbol: 'XAUUSD', profitLoss: -600 },
+        { entryDate: '2026-10-14', symbol: 'EURUSD', profitLoss: 400 },
+        { entryDate: '2026-11-03', symbol: 'NAS100', profitLoss: 1500 },
+        { entryDate: '2026-11-10', symbol: 'NAS100', profitLoss: -300 },
+        { entryDate: '2026-12-03', symbol: 'XAUUSD', profitLoss: 3800 }
+    ]);
+
+    assert.equal(summary.tradeCount, 5);
+    assert.deepEqual(summary.dates, ['2026-10-14', '2026-10-18', '2026-11-03', '2026-11-10', '2026-12-03']);
+    assert.deepEqual(summary.deltas, [400, -600, 1500, -300, 3800]);
+    assert.deepEqual(summary.data, [400, -200, 1300, 1000, 4800]);
+    assert.deepEqual(summary.symbols, ['EURUSD', 'XAUUSD', 'NAS100', 'NAS100', 'XAUUSD']);
+    assert.equal(summary.netEquity, 4800);
+    assert.equal(summary.peakEquity, 4800);
+    assert.equal(summary.troughEquity, -200);
+    assert.equal(summary.maxDrawdown, 600);
+    assert.equal(summary.isPositive, true);
+
+    const redSummary = computeEquityCurveSummary([
+        { entryDate: '2026-12-01', profitLoss: 200 },
+        { entryDate: '2026-12-02', profitLoss: -500 }
+    ]);
+    assert.equal(redSummary.netEquity, -300);
+    assert.equal(redSummary.peakEquity, 200);
+    assert.equal(redSummary.maxDrawdown, 500);
+    assert.equal(redSummary.isPositive, false);
+});
+

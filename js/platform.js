@@ -229,27 +229,55 @@
         trades.forEach(t => { const dt = parseDate(t.entryDate); if (!isNaN(dt.getTime())) { const d = dt.getDay(); agg[d].n++; agg[d].pl += t.profitLoss || 0; } });
         const values = agg.map(a => a.n ? +(a.pl / a.n).toFixed(2) : 0);
         const allZero = values.every(v => v === 0);
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Performance by Day of Week</h3><div class="chart-canvas-wrap"><canvas id="dowCanvas"></canvas></div></div>');
+        grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="dowCard"><h3>Avg P/L by Day of Week</h3><div class="chart-canvas-wrap"><canvas id="dowCanvas"></canvas></div></div>');
         const pal = typeof tvChartPalette === 'function' ? tvChartPalette() : {
-            green: '#3FA87A', red: '#D66A6A', text: '#A6AEB6', grid: 'rgba(217,224,231,0.06)'
+            green: '#34D399', red: '#F87171', barPosTop: '#34D399', barPosBottom: 'rgba(16,185,129,0.48)',
+            barNegTop: '#F87171', barNegBottom: 'rgba(239,68,68,0.48)', axisText: '#CBD5E1',
+            grid: 'rgba(217,224,231,0.085)', zeroGrid: 'rgba(217,224,231,0.24)'
         };
+        const dpr = typeof tvChartDpr === 'function' ? tvChartDpr() : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        const axisFmt = typeof tvAxisMoney === 'function'
+            ? tvAxisMoney
+            : (v => (Number(v) < 0 ? '-$' : '$') + Math.round(Math.abs(Number(v) || 0)).toLocaleString('en-US'));
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
         const canvas = document.getElementById('dowCanvas');
         if (!canvas) return;
-        new Chart(canvas, {
+        const ctx = canvas.getContext('2d');
+        const bg = agg.map(a => {
+            const grad = ctx.createLinearGradient(0, 0, 0, 260);
+            if (!a.n || a.pl >= 0) {
+                grad.addColorStop(0, pal.barPosTop || pal.green);
+                grad.addColorStop(1, pal.barPosBottom || pal.green);
+            } else {
+                grad.addColorStop(0, pal.barNegTop || pal.red);
+                grad.addColorStop(1, pal.barNegBottom || pal.red);
+            }
+            return grad;
+        });
+        new Chart(ctx, {
             type: 'bar',
-            data: { labels: days, datasets: [{ data: values, backgroundColor: agg.map(a => (!a.n || a.pl >= 0) ? pal.green : pal.red), borderRadius: 6 }] },
+            data: { labels: days, datasets: [{ data: values, backgroundColor: bg, borderRadius: 9, borderSkipped: false }] },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                devicePixelRatio: dpr,
                 animation: { duration: 580, easing: 'easeOutQuart' },
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => ' Avg: ' + formatCurrency(c.parsed.y) } }
+                },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: pal.text } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.axisText || pal.text, font: axisFont, padding: 8 } },
                     y: {
-                        grid: { color: pal.grid },
+                        grid: {
+                            color: c => (c.tick && c.tick.value === 0 ? (pal.zeroGrid || pal.grid) : pal.grid),
+                            lineWidth: c => (c.tick && c.tick.value === 0 ? 1.4 : 1)
+                        },
+                        border: { display: false },
+                        grace: '12%',
                         suggestedMin: allZero ? -10 : undefined,
                         suggestedMax: allZero ? 10 : undefined,
-                        ticks: { color: pal.text, callback: v => (v < 0 ? '-$' : '$') + Math.abs(v) }
+                        ticks: { color: pal.axisText || pal.text, font: axisFont, padding: 8, maxTicksLimit: 5, callback: v => axisFmt(v) }
                     }
                 }
             }

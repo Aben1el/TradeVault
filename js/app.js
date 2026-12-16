@@ -226,9 +226,18 @@ class App {
         const activeNav = document.querySelector(`.nav-item[data-section="${section}"]`);
         if (activeNav) activeNav.classList.add('active');
 
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => {
+            s.classList.remove('active');
+            s.classList.remove('tv-section-enter');
+        });
         const activeSection = document.getElementById(section);
-        if (activeSection) activeSection.classList.add('active');
+        if (activeSection) {
+            activeSection.classList.add('active');
+            if (!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                void activeSection.offsetWidth;
+                activeSection.classList.add('tv-section-enter');
+            }
+        }
 
         document.getElementById('sidebar').classList.remove('open');
         document.body.classList.remove('sb-push', 'sb-overlay');

@@ -94,20 +94,31 @@ html[data-theme="light"] .review-item,
 html[data-theme="light"] .table-container,
 html[data-theme="light"] .tv-cal,
 html[data-theme="light"] .funded-card,
+html[data-theme="light"] .score-card,
+html[data-theme="light"] .coach-card,
+html[data-theme="light"] .onb-card,
+html[data-theme="light"] .quote-card,
+html[data-theme="light"] .week-card,
+html[data-theme="light"] .news-stat-card,
+html[data-theme="light"] .news-day-group,
+html[data-theme="light"] .news-empty-card,
+html[data-theme="light"] .empty-state,
+html[data-theme="light"] #trades .filters-bar,
 html[data-theme="light"] .profile-card,
 html[data-theme="light"] .edit-card,
 html[data-theme="light"] .pstat,
 html[data-theme="light"] .auth-card,
 html[data-theme="light"] .profile-fallback-card,
 html[data-theme="light"] .badge-grid-wrap {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(226, 234, 244, 0.28) 52%, rgba(240, 246, 252, 0.38) 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(232, 240, 249, 0.34) 52%, rgba(246, 250, 255, 0.46) 100%);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     contain: layout style;
-    border: 1px solid rgba(255, 255, 255, 0.48);
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.62), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 1px 0 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
     color: #0B111E;
 }
+html[data-theme="light"] .empty-state { border-radius: 20px; }
 html[data-theme="light"].tv-has-bg .today-card,
 html[data-theme="light"].tv-has-bg .stat-card,
 html[data-theme="light"].tv-has-bg .chart-container,
@@ -120,6 +131,33 @@ html[data-theme="light"].tv-has-bg .settings-card {
     -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
+/* CHART HEADER PILLS & BADGES (LIGHT) */
+html[data-theme="light"] .eq-pill {
+    background: rgba(255, 255, 255, 0.56);
+    border-color: rgba(15, 23, 42, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+html[data-theme="light"] .eq-pill-label { color: #334155; }
+html[data-theme="light"] .eq-pill-val { color: #0B111E; }
+html[data-theme="light"] .eq-pill-val.text-success { color: #047857; }
+html[data-theme="light"] .eq-pill-val.text-danger { color: #B91C1C; }
+html[data-theme="light"] .chart-header-badge {
+    background: rgba(255, 255, 255, 0.54);
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #0F172A;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+html[data-theme="light"] .chart-header-badge.is-pos {
+    background: rgba(4, 120, 87, 0.12);
+    border-color: rgba(4, 120, 87, 0.28);
+    color: #047857;
+}
+html[data-theme="light"] .chart-header-badge.is-neg {
+    background: rgba(185, 28, 28, 0.10);
+    border-color: rgba(185, 28, 28, 0.26);
+    color: #B91C1C;
+}
+
 /* RECESSED NESTED SURFACES */
 html[data-theme="light"] .monthly-item,
 html[data-theme="light"] .smart-insight,
@@ -129,14 +167,14 @@ html[data-theme="light"] .insight-item,
 html[data-theme="light"] .calculator-result,
 html[data-theme="light"] .trade-detail-section,
 html[data-theme="light"] .acc-type {
-    background: rgba(15, 23, 42, 0.055);
-    border: 1px solid rgba(15, 23, 42, 0.13);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    background: rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50);
 }
 html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss):not(.empty) {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.28);
     border: 1px solid rgba(15, 23, 42, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44);
 }
 
 /* TYPOGRAPHY */

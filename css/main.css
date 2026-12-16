@@ -307,7 +307,7 @@ html[data-theme="light"] .landing-section .nav-btn-ghost:hover {
 }
 
 .navbar-menu-dropdown {
-    position: fixed; top: 4.75rem; right: 1rem; z-index: 150;
+    position: fixed; top: 5.75rem; right: max(1rem, calc(50% - 390px)); z-index: 150;
     display: none; flex-direction: column; min-width: 196px;
     background: rgba(15, 15, 15, 0.85);
     backdrop-filter: blur(20px) saturate(180%);
@@ -348,7 +348,7 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
 }
 .landing-section.visible { opacity: 1; }
 
-/* Visible soft atmospheric light rays */
+/* Volumetric top-left light rays — realistic shafts, noticeable sweep, live cursor response */
 .ambient-rays {
     position: absolute;
     top: 0;
@@ -360,65 +360,126 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     pointer-events: none;
     z-index: 1;
     contain: strict;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+    --ray-rot: 0deg;
+    --ray-sx: 0px;
+    --ray-sy: 0px;
+    --ray-boost: 0.35;
+    mask-image: radial-gradient(122% 106% at 6% 4%, #000 0%, rgba(0, 0, 0, 0.94) 44%, rgba(0, 0, 0, 0.42) 74%, transparent 96%);
+    -webkit-mask-image: radial-gradient(122% 106% at 6% 4%, #000 0%, rgba(0, 0, 0, 0.94) 44%, rgba(0, 0, 0, 0.42) 74%, transparent 96%);
 }
 .ambient-rays::before {
     content: '';
     position: absolute;
+    top: -18%;
+    left: -14%;
+    width: 82%;
+    height: 82%;
+    background:
+        radial-gradient(52% 48% at 18% 18%, rgba(255, 255, 255, calc(0.11 + var(--ray-boost, 0.35) * 0.08)) 0%, rgba(226, 234, 244, 0.065) 36%, rgba(196, 208, 224, 0.02) 62%, transparent 82%);
+    translate: calc(var(--ray-sx, 0px) * 0.65) calc(var(--ray-sy, 0px) * 0.55);
+    will-change: translate;
+}
+.ambient-rays::after {
+    content: '';
+    position: absolute;
     inset: 0;
-    background: radial-gradient(58% 52% at 10% 4%, rgba(235, 240, 248, 0.085) 0%, rgba(217, 224, 231, 0.03) 42%, transparent 74%);
+    background: radial-gradient(
+        48% 42% at calc(26% + var(--ray-sx, 0px) * 0.8) calc(22% + var(--ray-sy, 0px) * 0.8),
+        rgba(232, 240, 250, calc(0.03 + var(--ray-boost, 0.35) * 0.055)) 0%,
+        rgba(205, 218, 234, 0.018) 48%,
+        transparent 78%
+    );
+    pointer-events: none;
 }
 .ray {
     position: absolute;
     display: block;
-    transform-origin: 50% 0%;
-    filter: blur(38px);
-    will-change: transform, opacity;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.84) 38%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.84) 38%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
+    top: -28%;
+    left: -28%;
+    width: 156%;
+    height: 156%;
+    transform-origin: 16.5% 16.5%;
+    will-change: transform, rotate, translate, opacity;
+    mask-image: radial-gradient(88% 84% at 16.5% 16.5%, #000 0%, rgba(0, 0, 0, 0.88) 34%, rgba(0, 0, 0, 0.36) 64%, transparent 92%);
+    -webkit-mask-image: radial-gradient(88% 84% at 16.5% 16.5%, #000 0%, rgba(0, 0, 0, 0.88) 34%, rgba(0, 0, 0, 0.36) 64%, transparent 92%);
 }
 .ray-1 {
-    top: -24%;
-    left: -12%;
-    width: 46%;
-    height: 138%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.025) 22%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 255, 255, 0.025) 78%, transparent 100%);
-    transform: rotate(18deg) translate3d(0, 0, 0);
-    animation: rayDrift1 10s ease-in-out infinite alternate;
+    background: conic-gradient(
+        from 0deg at 16.5% 16.5%,
+        transparent 0deg 94deg,
+        rgba(225, 233, 244, 0.03) 103deg,
+        rgba(255, 255, 255, 0.21) 114deg,
+        rgba(218, 228, 242, 0.025) 124deg,
+        rgba(246, 250, 255, 0.27) 135deg,
+        rgba(214, 224, 238, 0.035) 146deg,
+        rgba(240, 246, 254, 0.16) 157deg,
+        transparent 173deg 360deg
+    );
+    rotate: var(--ray-rot, 0deg);
+    translate: calc(var(--ray-sx, 0px) * 0.35) calc(var(--ray-sy, 0px) * 0.35);
+    animation: raySweep1 4.8s ease-in-out infinite alternate;
 }
 .ray-2 {
-    top: -22%;
-    left: 6%;
-    width: 32%;
-    height: 126%;
-    background: linear-gradient(90deg, transparent 0%, rgba(217, 224, 231, 0.02) 22%, rgba(226, 232, 240, 0.085) 50%, rgba(217, 224, 231, 0.02) 78%, transparent 100%);
-    transform: rotate(24deg) translate3d(0, 0, 0);
-    animation: rayDrift2 13s ease-in-out infinite alternate-reverse;
+    top: -25%;
+    left: -25%;
+    background: conic-gradient(
+        from 0deg at 16.5% 16.5%,
+        transparent 0deg 99deg,
+        rgba(214, 226, 242, 0.02) 108deg,
+        rgba(228, 237, 248, 0.19) 119deg,
+        rgba(255, 255, 255, 0.025) 129deg,
+        rgba(238, 244, 252, 0.22) 140deg,
+        rgba(210, 222, 238, 0.03) 151deg,
+        rgba(232, 240, 250, 0.13) 162deg,
+        transparent 174deg 360deg
+    );
+    rotate: calc(var(--ray-rot, 0deg) * -0.72);
+    translate: calc(var(--ray-sx, 0px) * -0.22) calc(var(--ray-sy, 0px) * 0.28);
+    animation: raySweep2 6.2s ease-in-out infinite alternate-reverse;
 }
 .ray-3 {
-    top: -20%;
-    left: 20%;
-    width: 24%;
-    height: 112%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.015) 24%, rgba(255, 255, 255, 0.065) 50%, rgba(255, 255, 255, 0.015) 76%, transparent 100%);
-    transform: rotate(30deg) translate3d(0, 0, 0);
-    animation: rayDrift3 8.5s ease-in-out infinite alternate;
+    top: -30%;
+    left: -30%;
+    background: conic-gradient(
+        from 0deg at 16.5% 16.5%,
+        transparent 0deg 106deg,
+        rgba(255, 255, 255, 0.22) 118deg,
+        transparent 125deg,
+        rgba(255, 255, 255, 0.26) 134deg,
+        transparent 142deg,
+        rgba(242, 247, 255, 0.18) 150deg,
+        transparent 162deg 360deg
+    );
+    rotate: calc(var(--ray-rot, 0deg) * 1.28);
+    translate: calc(var(--ray-sx, 0px) * 0.55) calc(var(--ray-sy, 0px) * 0.45);
+    animation: raySweep3 3.9s ease-in-out infinite alternate;
 }
-@keyframes rayDrift1 {
-    from { transform: rotate(16deg) translate3d(-2%, 0, 0); opacity: 0.78; }
-    to   { transform: rotate(20deg) translate3d(3%, 0, 0); opacity: 1; }
+@keyframes raySweep1 {
+    0%   { transform: rotate(-7.5deg) scale(0.98); opacity: calc(0.68 + var(--ray-boost, 0.35) * 0.22); }
+    50%  { transform: rotate(1deg) scale(1.03); opacity: calc(0.84 + var(--ray-boost, 0.35) * 0.18); }
+    100% { transform: rotate(8deg) scale(1.06); opacity: 1; }
 }
-@keyframes rayDrift2 {
-    from { transform: rotate(22deg) translate3d(-2.5%, 0, 0); opacity: 0.72; }
-    to   { transform: rotate(26deg) translate3d(2.5%, 0, 0); opacity: 0.96; }
+@keyframes raySweep2 {
+    0%   { transform: rotate(7deg) scale(1.04); opacity: calc(0.56 + var(--ray-boost, 0.35) * 0.22); }
+    50%  { transform: rotate(-1.5deg) scale(1); opacity: calc(0.8 + var(--ray-boost, 0.35) * 0.16); }
+    100% { transform: rotate(-8.5deg) scale(0.97); opacity: 0.96; }
 }
-@keyframes rayDrift3 {
-    from { transform: rotate(28deg) translate3d(-2%, 0, 0); opacity: 0.65; }
-    to   { transform: rotate(32deg) translate3d(3%, 0, 0); opacity: 0.92; }
+@keyframes raySweep3 {
+    0%   { transform: rotate(-5.5deg) scale(1); opacity: 0.44; }
+    50%  { transform: rotate(2.5deg) scale(1.05); opacity: calc(0.76 + var(--ray-boost, 0.35) * 0.24); }
+    100% { transform: rotate(9.5deg) scale(1.02); opacity: 0.94; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ray { animation: none !important; opacity: 0.85; }
+    .ray {
+        animation: none !important;
+        rotate: 0deg !important;
+        translate: none !important;
+        opacity: 0.85;
+    }
+    .ambient-rays::before,
+    .ambient-rays::after {
+        translate: none !important;
+    }
 }
 body.tv-app-active .ray,
 body.tv-app-active .grid-column,
@@ -759,7 +820,7 @@ html[data-theme="light"] .tv-progress-line {
     .navbar-logo svg { width: 20px; height: 20px; }
     .nav-btn-primary { padding: 0.5rem 1rem; font-size: 0.75rem; min-height: 34px; }
     .nav-btn-menu { width: 34px; height: 34px; min-width: 34px; }
-    .navbar-menu-dropdown { top: 4.25rem; right: 1rem; }
+    .navbar-menu-dropdown { top: 5rem; right: max(1rem, calc(50% - 390px)); }
 
     .hero-container { grid-template-columns: 1fr; text-align: center; padding: 6.5rem 1.5rem 3rem; min-height: auto; gap: 3.5rem; }
     .hero-content { margin: 0 auto; }

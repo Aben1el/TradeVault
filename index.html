@@ -12,12 +12,12 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=27">
+    <link rel="stylesheet" href="css/main.css?v=29">
     <link rel="stylesheet" href="css/components.css?v=7">
-    <link rel="stylesheet" href="css/dashboard.css?v=9">
-    <link rel="stylesheet" href="css/trades.css?v=7">
-    <link rel="stylesheet" href="css/news.css?v=4">
-    <link rel="stylesheet" href="css/theme-dark.css?v=7">
+    <link rel="stylesheet" href="css/dashboard.css?v=11">
+    <link rel="stylesheet" href="css/trades.css?v=8">
+    <link rel="stylesheet" href="css/news.css?v=5">
+    <link rel="stylesheet" href="css/theme-dark.css?v=8">
     <link rel="stylesheet" href="css/hover-motion.css?v=4">
     <link rel="preconnect" href="https://lwdegtvvlwcrocjajzvd.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -500,14 +500,15 @@
     </script>
     <script src="js/session-scope.js?v=3"></script>
     <script src="js/config.js?v=11"></script>
-    <script src="js/trades-logic.js?v=2"></script>
+    <script src="js/trades-logic.js?v=3"></script>
     <script src="js/polish-logic.js?v=1"></script>
-    <script src="js/db.js?v=21"></script>
-    <script src="js/scroll-fx.js?v=8"></script>
+    <script src="js/motion-logic.js?v=2"></script>
+    <script src="js/db.js?v=23"></script>
+    <script src="js/scroll-fx.js?v=9"></script>
     <script src="js/utils.js?v=4"></script>
     <script src="js/calculators.js"></script>
-    <script src="js/analytics.js?v=2"></script>
-    <script src="js/dashboard.js?v=16"></script> 
+    <script src="js/analytics.js?v=3"></script>
+    <script src="js/dashboard.js?v=17"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
@@ -518,16 +519,18 @@ if (typeof dashboard === 'undefined') {
     <script src="js/daily-plan.js?v=2"></script>
     <script src="js/strategies.js?v=2"></script>
     <script src="js/psychology.js"></script>
-    <script src="js/goals.js?v=2"></script>
+    <script src="js/goals.js?v=3"></script>
     <script src="js/reviews.js?v=2"></script>
-    <script src="js/news-logic.js?v=3"></script>
-    <script src="js/news.js?v=4"></script>
+    <script src="js/news-logic.js?v=5"></script>
+    <script src="js/news.js?v=6"></script>
     <script src="js/app.js?v=8"></script>     
     <script src="js/ux.js?v=6"></script> 
-    <script src="js/platform.js?v=5"></script>
-    <script src="js/grading.js?v=6"></script>
+    <script src="js/platform.js?v=6"></script>
+    <script src="js/grading.js?v=8"></script>
     <script src="js/lightbox.js?v=2"></script>
     <script src="js/weekly.js?v=2"></script>
+    <script src="js/payment-logic.js?v=3"></script>
+    <script src="js/plans.js?v=9"></script>
     
     <script>
         const tvBootApp = () => {
@@ -746,8 +749,20 @@ if (typeof dashboard === 'undefined') {
                 return TV_APP_SECTIONS.has(h) ? h : '';
             };
 
+            const urlParams = new URLSearchParams(location.search);
             const tvLandedFromOAuth = (location.hash || '').includes('access_token=') || (location.search || '').includes('code=');
-            const tvConfirmChallengeId = new URLSearchParams(location.search).get('confirm') || '';
+            const tvConfirmChallengeId = urlParams.get('confirm') || '';
+            let tvPaymentReturn = urlParams.get('payment') === 'verify' || urlParams.get('chapa') === '1';
+            const tvReturnTxRef = urlParams.get('tx_ref') || '';
+            if (tvPaymentReturn && tvReturnTxRef) {
+                try {
+                    localStorage.setItem('tv_bg_tx', tvReturnTxRef);
+                    if (history.replaceState) {
+                        history.replaceState(null, '', location.pathname + (location.hash || ''));
+                    }
+                } catch (e) {}
+            }
+
             tvCheckAuth().then(async u => {
                 if (window.tvClient && !u && currentView === 'journal') {
                     const sec = getHashSection() || 'journal';
@@ -790,6 +805,46 @@ if (typeof dashboard === 'undefined') {
                     setView('journal', true);
                 }
             });
+
+            async function verifyJournalGate(desiredSection) {
+                const targetSec = desiredSection && TV_APP_SECTIONS.has(desiredSection) ? desiredSection : 'journal';
+                const nextHash = '#' + targetSec;
+                await tvWaitClient();
+                if (!window.tvClient) {
+                    if (typeof showToast === 'function') showToast('Authentication service still connecting — please refresh & try again.', 'warning');
+                    return { allowed: false, redirected: false };
+                }
+                const u = await tvCheckAuth();
+                if (!u) {
+                    location.href = 'auth.html?next=' + encodeURIComponent('index.html' + nextHash);
+                    return { allowed: false, redirected: true };
+                }
+                if (window.tvPlan && typeof window.tvPlan.ensureJournalAccess === 'function') {
+                    let returnWaitMsg = '';
+                    if (tvPaymentReturn && tvReturnTxRef && typeof window.tvPlan.verifyPayment === 'function') {
+                        tvPaymentReturn = false;
+                        const verifiedNow = await window.tvPlan.verifyPayment(tvReturnTxRef, { autoEnter: false });
+                        if (verifiedNow) return { allowed: true, redirected: false };
+                        returnWaitMsg = window.tvPlan.lastVerifyMessage || '';
+                    }
+                    const access = await window.tvPlan.ensureJournalAccess(targetSec);
+                    if (!access || !access.allowed) {
+                        currentView = 'landing';
+                        showLandingUI();
+                        await window.tvPlan.showJournalPaywall({
+                            targetSection: targetSec,
+                            message: returnWaitMsg,
+                            messageKind: returnWaitMsg ? 'error' : 'info'
+                        });
+                        return { allowed: false, redirected: false };
+                    }
+                }
+                return { allowed: true, redirected: false };
+            }
+
+            window.tvEnterJournalAfterPayment = (targetSection) => {
+                setView('journal', true, targetSection || 'journal');
+            };
 
             function showJournalUI(targetSection) {
                 const desiredSection = targetSection && TV_APP_SECTIONS.has(targetSection) ? targetSection : '';
@@ -835,11 +890,8 @@ if (typeof dashboard === 'undefined') {
                 const desiredSection = targetSection && TV_APP_SECTIONS.has(targetSection) ? targetSection : '';
                 const nextHash = desiredSection ? '#' + desiredSection : '#journal';
                 if (view === 'journal') {
-                    await tvWaitClient();
-                    if (window.tvClient) {
-                        const u = await tvCheckAuth();
-                        if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html' + nextHash); return; }
-                    }
+                    const gate = await verifyJournalGate(desiredSection || 'journal');
+                    if (!gate.allowed) return;
                 }
                 if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) {
                     if (view === 'journal' && desiredSection && typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
@@ -905,11 +957,8 @@ if (typeof dashboard === 'undefined') {
                 window.dispatchEvent(new Event('tv-loader-done'));
                 if (initialSection) {
                     (async () => {
-                        await tvWaitClient();
-                        if (window.tvClient) {
-                            const u = await tvCheckAuth();
-                            if (!u) { location.href = 'auth.html?next=' + encodeURIComponent('index.html#' + initialSection); return; }
-                        }
+                        const gate = await verifyJournalGate(initialSection);
+                        if (!gate.allowed) return;
                         currentView = 'journal';
                         showJournalUI(initialSection);
                         history.replaceState({ view: 'journal', section: initialSection }, '', '#' + initialSection);
@@ -980,14 +1029,41 @@ if (typeof dashboard === 'undefined') {
             }
             if (viewFeaturesBtn) viewFeaturesBtn.onclick = scrollToFeatures;
 
+            const landingNavbar = document.querySelector('.landing-navbar');
             const navbarLogo = document.querySelector('.navbar-logo');
             const menuBtn = document.querySelector('.nav-btn-menu');
             const dropdown = document.getElementById('navbarDropdown');
 
+            function syncLandingDropdownPos() {
+                if (!dropdown || !dropdown.classList.contains('open')) return;
+                const navRect = landingNavbar ? landingNavbar.getBoundingClientRect() : null;
+                if (!navRect || !navRect.width) return;
+                const rightGap = Math.max(12, Math.round(window.innerWidth - navRect.right));
+                const topPos = Math.round(navRect.bottom + 10);
+                dropdown.style.top = topPos + 'px';
+                dropdown.style.right = rightGap + 'px';
+            }
+
             if (navbarLogo) navbarLogo.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
             if (menuBtn && dropdown) {
-                menuBtn.onclick = (e) => { e.stopPropagation(); dropdown.classList.toggle('open'); };
-                document.addEventListener('click', () => dropdown.classList.remove('open'));
+                menuBtn.setAttribute('aria-expanded', 'false');
+                menuBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const isOpen = dropdown.classList.toggle('open');
+                    menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    if (isOpen) {
+                        syncLandingDropdownPos();
+                        requestAnimationFrame(syncLandingDropdownPos);
+                    }
+                };
+                dropdown.addEventListener('click', (e) => e.stopPropagation());
+                document.addEventListener('click', () => {
+                    dropdown.classList.remove('open');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                });
+                window.addEventListener('resize', syncLandingDropdownPos);
+                window.addEventListener('scroll', syncLandingDropdownPos, { passive: true });
+                if (landingNavbar) landingNavbar.addEventListener('transitionend', syncLandingDropdownPos);
             }
             const dropHome = document.getElementById('dropHome');
             if (dropHome) dropHome.onclick = () => { dropdown.classList.remove('open'); window.scrollTo({ top: 0, behavior: 'smooth' }); };

@@ -3,8 +3,8 @@
     if (window.__tvPaletteLoaded) return;   // never run twice
     window.__tvPaletteLoaded = 1;
 
-    // ---- 0. Load plans + upgrade + mobile packs ----
-    ['js/plans.js?v=3', 'js/upgrade.js?v=4', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
+    // ---- 0. Load upgrade + mobile packs ----
+    ['js/upgrade.js?v=5', 'js/mobile.js', 'js/loader.js'].forEach(function (src) {
         var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
     });
 
@@ -370,18 +370,48 @@
         html[data-theme="light"] .auth-card,
         html[data-theme="light"] .profile-fallback-card,
         html[data-theme="light"] .badge-grid-wrap,
+        html[data-theme="light"] .journal-plan-card,
+        html[data-theme="light"] .news-stat-card,
+        html[data-theme="light"] .news-day-group,
+        html[data-theme="light"] .news-empty-card,
         html[data-theme="light"] .empty-state,
         html[data-theme="light"] #trades .filters-bar {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 234, 244, 0.26) 52%, rgba(240, 246, 252, 0.36) 100%) !important;
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(232, 240, 249, 0.34) 52%, rgba(246, 250, 255, 0.46) 100%) !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
           contain: layout style;
-          border: 1px solid rgba(255, 255, 255, 0.44) !important;
+          border: 1px solid rgba(255, 255, 255, 0.68) !important;
           box-shadow:
-            0 10px 28px rgba(15, 23, 42, 0.10),
-            inset 0 1px 0 rgba(255, 255, 255, 0.56),
+            0 10px 28px rgba(15, 23, 42, 0.09),
+            inset 0 1px 0 rgba(255, 255, 255, 0.78),
+            inset 1px 0 0 rgba(255, 255, 255, 0.35),
             inset 0 -1px 0 rgba(15, 23, 42, 0.06) !important;
           color: #0B111E;
+        }
+        html[data-theme="light"] .eq-pill {
+          background: rgba(255, 255, 255, 0.60) !important;
+          border-color: rgba(15, 23, 42, 0.13) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+        }
+        html[data-theme="light"] .eq-pill-label { color: #334155 !important; }
+        html[data-theme="light"] .eq-pill-val { color: #0B111E !important; }
+        html[data-theme="light"] .eq-pill-val.text-success { color: #047857 !important; }
+        html[data-theme="light"] .eq-pill-val.text-danger { color: #B91C1C !important; }
+        html[data-theme="light"] .chart-header-badge {
+          background: rgba(255, 255, 255, 0.58) !important;
+          border-color: rgba(15, 23, 42, 0.14) !important;
+          color: #0F172A !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+        }
+        html[data-theme="light"] .chart-header-badge.is-pos {
+          background: rgba(4, 120, 87, 0.12) !important;
+          border-color: rgba(4, 120, 87, 0.28) !important;
+          color: #047857 !important;
+        }
+        html[data-theme="light"] .chart-header-badge.is-neg {
+          background: rgba(185, 28, 28, 0.10) !important;
+          border-color: rgba(185, 28, 28, 0.26) !important;
+          color: #B91C1C !important;
         }
         html.tv-has-bg .card,
         html.tv-has-bg .stat-card,
@@ -429,7 +459,9 @@
         html[data-theme="light"] .settings-acc-item,
         html[data-theme="light"] .acc-type,
         html[data-theme="light"] .ach,
-        html[data-theme="light"] .insight-item {
+        html[data-theme="light"] .insight-item,
+        html[data-theme="light"] .jp-check-item,
+        html[data-theme="light"] .news-seg {
           background: rgba(15, 23, 42, 0.055) !important;
           border: 1px solid rgba(15, 23, 42, 0.13) !important;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;

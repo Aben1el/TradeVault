@@ -100,16 +100,52 @@ class Analytics {
     }
 
     getEquityCurveData(trades) {
-        if (!trades || trades.length === 0) return { labels: [], data: [] };
+        if (!trades || trades.length === 0) {
+            return {
+                labels: [],
+                data: [],
+                deltas: [],
+                symbols: [],
+                netEquity: 0,
+                peakEquity: 0,
+                troughEquity: 0,
+                maxDrawdown: 0,
+                tradeCount: 0,
+                isPositive: true
+            };
+        }
+        if (typeof window !== 'undefined' && window.tvTradesLogic && typeof window.tvTradesLogic.computeEquityCurveSummary === 'function') {
+            const summary = window.tvTradesLogic.computeEquityCurveSummary(trades);
+            return Object.assign({}, summary, {
+                labels: summary.dates.map(d => formatDate(d))
+            });
+        }
         const sorted = [...trades].sort((a, b) => parseLocalDate(a.entryDate) - parseLocalDate(b.entryDate));
-        const labels = [], data = [];
-        let cumulative = 0;
+        const labels = [], data = [], deltas = [], symbols = [];
+        let cumulative = 0, peak = 0, trough = 0, maxDrawdown = 0;
         for (const trade of sorted) {
-            cumulative += trade.profitLoss || 0;
+            const delta = +(Number(trade.profitLoss) || 0).toFixed(2);
+            cumulative = +(cumulative + delta).toFixed(2);
+            peak = Math.max(peak, cumulative);
+            trough = Math.min(trough, cumulative);
+            maxDrawdown = Math.max(maxDrawdown, +(peak - cumulative).toFixed(2));
             labels.push(formatDate(trade.entryDate));
             data.push(cumulative);
+            deltas.push(delta);
+            symbols.push(String(trade.symbol || '').trim());
         }
-        return { labels, data };
+        return {
+            labels,
+            data,
+            deltas,
+            symbols,
+            netEquity: cumulative,
+            peakEquity: +peak.toFixed(2),
+            troughEquity: +trough.toFixed(2),
+            maxDrawdown: +maxDrawdown.toFixed(2),
+            tradeCount: sorted.length,
+            isPositive: cumulative >= 0
+        };
     }
 
     getDailyPL(trades) {

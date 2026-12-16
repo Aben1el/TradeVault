@@ -241,7 +241,11 @@
         const activeFocusId = document.activeElement && document.activeElement.id;
         const selStart = activeFocusId === 'newsSearchInput' ? document.activeElement.selectionStart : null;
 
-        root.innerHTML = renderSummary(summary) + renderControls(currencies) + renderGroups(groups, nowMs);
+        const warningHtml = newsState.warning
+            ? `<div class="news-warning" role="status">${esc(newsState.warning)}</div>`
+            : '';
+
+        root.innerHTML = warningHtml + renderSummary(summary) + renderControls(currencies) + renderGroups(groups, nowMs);
 
         if (activeFocusId === 'newsSearchInput') {
             const inp = document.getElementById('newsSearchInput');
@@ -400,6 +404,73 @@
         render();
     }
 
+    const NEWS_CACHE_KEY = 'tv_news_cache_v1';
+    const NEWS_CACHE_MAX_AGE = 48 * 60 * 60 * 1000;
+    const PRIMARY_CLIENT_FEED = 'https://r.jina.ai/https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+    const BACKUP_CLIENT_FEEDS = [
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
+        'https://api.allorigins.win/get?url=' + encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
+        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.xml'),
+        'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
+    ];
+
+    function readCachedNews() {
+        try {
+            const raw = localStorage.getItem(NEWS_CACHE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.events) || !parsed.events.length) return null;
+            if (!Number.isFinite(parsed.fetchedAt) || Date.now() - parsed.fetchedAt > NEWS_CACHE_MAX_AGE) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeCachedNews(events, fetchedAt) {
+        try {
+            if (!Array.isArray(events) || !events.length) return;
+            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({
+                fetchedAt: fetchedAt || Date.now(),
+                events
+            }));
+        } catch (e) {}
+    }
+
+    async function fetchWithTimeout(url, timeoutMs) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+            return await fetch(url, controller ? { signal: controller.signal } : undefined);
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async function tryClientFeed(sourceUrl, L, timeoutMs) {
+        const resp = await fetchWithTimeout(sourceUrl, timeoutMs);
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'error'));
+        const text = await resp.text();
+        const events = L.extractEventsFromFeedText(text);
+        if (!Array.isArray(events) || !events.length) throw new Error('Empty feed');
+        return { events, fetchedAt: Date.now() };
+    }
+
+    async function fetchLiveClientNews() {
+        const L = getLogic();
+        if (!L || typeof L.extractEventsFromFeedText !== 'function') return null;
+
+        try {
+            return await tryClientFeed(PRIMARY_CLIENT_FEED, L, 6500);
+        } catch (e) {}
+
+        try {
+            return await Promise.any(BACKUP_CLIENT_FEEDS.map(u => tryClientFeed(u, L, 6500)));
+        } catch (e) {
+            return null;
+        }
+    }
+
     async function loadNews(force = false) {
         bindRoot();
         const freshEnough = newsState.events.length > 0 && (Date.now() - newsState.fetchedAt < 10 * 60 * 1000);
@@ -409,6 +480,7 @@
         }
         newsState.loading = true;
         newsState.error = '';
+        newsState.warning = '';
         const refBtn = document.getElementById('newsRefreshBtn');
         if (refBtn) {
             refBtn.disabled = true;
@@ -416,20 +488,58 @@
         }
         render();
         try {
-            const rawUrl = force ? '/api/news?force=1' : '/api/news';
-            const url = typeof window.tvApiUrl === 'function' ? window.tvApiUrl(rawUrl) : rawUrl;
-            const resp = await fetch(url);
-            const data = await resp.json().catch(() => null);
-            if (!resp.ok || !data || !data.ok) {
-                const msg = (data && data.error)
-                    || (resp.status === 404 || resp.status === 405 || !data
-                        ? 'Live economic news requires the TradeVault server backend.'
-                        : 'Failed to load market news');
-                throw new Error(msg);
+            const L = getLogic();
+            const isFileProto = window.location && window.location.protocol === 'file:';
+            const preferClient = isFileProto || (
+                L
+                && typeof L.shouldPreferClientNews === 'function'
+                && L.shouldPreferClientNews(window.location.hostname, window.TV_API_BASE)
+            );
+
+            let loaded = null;
+
+            if (!preferClient) {
+                try {
+                    const rawUrl = force ? '/api/news?force=1' : '/api/news';
+                    const url = typeof window.tvApiUrl === 'function' ? window.tvApiUrl(rawUrl) : rawUrl;
+                    const resp = await fetchWithTimeout(url, 8500);
+                    const data = await resp.json().catch(() => null);
+                    if (resp.ok && data && data.ok && Array.isArray(data.events) && data.events.length) {
+                        loaded = {
+                            events: data.events,
+                            fetchedAt: data.fetchedAt || Date.now(),
+                            warning: data.warning || ''
+                        };
+                    }
+                } catch (e) {}
             }
-            newsState.rawEvents = Array.isArray(data.events) ? data.events : [];
-            newsState.fetchedAt = data.fetchedAt || Date.now();
-            newsState.warning = data.warning || '';
+
+            if (!loaded) {
+                const clientRes = await fetchLiveClientNews();
+                if (clientRes && clientRes.events.length) {
+                    loaded = {
+                        events: clientRes.events,
+                        fetchedAt: clientRes.fetchedAt,
+                        warning: ''
+                    };
+                }
+            }
+
+            if (loaded) {
+                newsState.rawEvents = loaded.events;
+                newsState.fetchedAt = loaded.fetchedAt;
+                newsState.warning = loaded.warning || '';
+                writeCachedNews(loaded.events, loaded.fetchedAt);
+            } else {
+                const cached = readCachedNews();
+                if (cached) {
+                    newsState.rawEvents = cached.events;
+                    newsState.fetchedAt = cached.fetchedAt;
+                    newsState.warning = 'Showing cached weekly schedule while live feed reconnects.';
+                } else {
+                    throw new Error('Unable to reach the live economic calendar right now. Please try again in a moment.');
+                }
+            }
         } catch (err) {
             newsState.error = err && err.message ? err.message : 'Unable to fetch market news';
         } finally {

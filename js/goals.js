@@ -16,6 +16,7 @@ class Goals {
             return;
         }
 
+        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
         grid.innerHTML = goals.map(g => {
             let progress = 0;
@@ -42,8 +43,8 @@ class Goals {
                     <button type="button" class="table-action-btn delete" title="Delete goal" aria-label="Delete goal" onclick="goals.deleteGoal(${qid})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                 </div>
                 <div class="goal-progress">
-                    <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
-                    <div class="progress-text"><span>${current} / ${target}</span><span>${pct}%</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${reduced ? pct : 0}%;transition:width 0.9s cubic-bezier(0.22,1,0.36,1);" data-target="${pct}%"></div></div>
+                    <div class="progress-text"><span>${current} / ${target}</span><span class="goal-pct">${pct}%</span></div>
                 </div>
                 <div class="goal-meta"><span>Type: ${esc(g.type)}</span><span>Deadline: ${esc(g.deadline ? formatDate(g.deadline) : 'None')}</span></div>
                 ${g.type === 'custom' ? `<div style="display:flex;gap:.5rem;margin-top:.75rem;">
@@ -52,6 +53,20 @@ class Goals {
                 </div>` : ''}
             </div>`;
         }).join('');
+
+        if (typeof window.tvResetCountUps === 'function') window.tvResetCountUps(grid);
+        if (typeof window.tvRunCountUps === 'function') window.tvRunCountUps(grid);
+        if (typeof window.tvAnimateMeters === 'function') {
+            window.tvResetMeters && window.tvResetMeters(grid);
+            window.tvAnimateMeters(grid);
+        } else if (!reduced) {
+            void grid.getBoundingClientRect().width;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                grid.querySelectorAll('.progress-fill[data-target]').forEach(fill => {
+                    fill.style.width = fill.dataset.target || '0%';
+                });
+            }));
+        }
     }
 
     async stepGoal(id, delta) {

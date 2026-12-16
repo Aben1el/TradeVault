@@ -15,6 +15,7 @@ app.get(['/healthz', '/health'], (req, res) => {
 });
 
 const fs = require('fs');
+const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const { createAuthHandoffStore } = require('./js/auth-handoff.js');
 const { createAuthCodeStore } = require('./js/auth-code-store.js');
@@ -24,6 +25,8 @@ const {
   verifyMailPlans,
   triggerSupabaseOtp
 } = require('./js/mail-delivery.js');
+const paymentLogic = require('./js/payment-logic.js');
+const { createPaymentStore, verifyWebhookHmac } = require('./js/payment-store.js');
 
 function resolveSupabasePublicConfig() {
   let url = process.env.SUPABASE_URL || '';
@@ -139,7 +142,51 @@ async function signInSupabaseWithPassword(email, password) {
   }
 }
 
+function resolveAllowedPaymentOrigin(req) {
+  const origin = String(req.get('origin') || '').trim();
+  if (!origin) return '';
+  const host = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  try {
+    const parsed = new URL(origin);
+    if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && host && parsed.host === host) {
+      return parsed.origin;
+    }
+  } catch (e) {}
+  const allowedList = String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (allowedList.includes(origin)) return origin;
+  return '';
+}
+
+app.use('/api/payments', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const reqOrigin = String(req.get('origin') || '').trim();
+  if (req.path === '/webhook') {
+    return next();
+  }
+  if (reqOrigin) {
+    const allowedOrigin = resolveAllowedPaymentOrigin(req);
+    if (!allowedOrigin) {
+      if (req.method === 'OPTIONS') return res.status(403).end();
+      return res.status(403).json({ ok: false, error: 'Cross-origin access is not allowed for payment endpoints.' });
+    }
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  return next();
+});
+
 app.use('/api', (req, res, next) => {
+  if (req.path === '/payments' || req.path.startsWith('/payments/')) {
+    return next();
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -808,6 +855,506 @@ app.get('/api/news', async (req, res) => {
   }
 });
 
+const PAYMENT_STORE_FILE = path.join(__dirname, '.cache', 'journal-payments.json');
+const paymentStore = createPaymentStore({ filePath: PAYMENT_STORE_FILE });
+const paymentRateMap = new Map();
+
+function checkPaymentRate(key, maxPerWindow = 30, windowMs = 5 * 60 * 1000) {
+  const bucketKey = String(key || 'unknown');
+  const now = Date.now();
+  const entry = paymentRateMap.get(bucketKey);
+  if (!entry || now - entry.windowStart >= windowMs) {
+    if (paymentRateMap.size > 1500) paymentRateMap.clear();
+    paymentRateMap.set(bucketKey, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (entry.count >= maxPerWindow) return false;
+  entry.count += 1;
+  return true;
+}
+
+function getPaymentGatewayConfig() {
+  const secretKey = String(
+    process.env.BG_SECRET_KEY ||
+    process.env.PAYMENT_SECRET_KEY ||
+    process.env.CHAPA_SECRET_KEY ||
+    ''
+  ).trim();
+  const webhookSecret = String(process.env.BG_WEBHOOK_SECRET || secretKey || '').trim();
+  const rawBase = String(process.env.BG_API_BASE || '').trim();
+  const apiBase = paymentLogic.validateGatewayBaseUrl(rawBase, paymentLogic.DEFAULT_GATEWAY_BASE);
+  const priceEtb = paymentLogic.parsePriceEtb(process.env.BG_PRICE_ETB, paymentLogic.DEFAULT_PRICE_ETB);
+  return {
+    secretKey,
+    webhookSecret,
+    apiBase,
+    priceEtb,
+    currency: paymentLogic.CURRENCY,
+    configured: !!(secretKey && apiBase)
+  };
+}
+
+function extractBearerToken(req) {
+  const authHeader = String(req.get('authorization') || '').trim();
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : '';
+}
+
+function resolveSafePaymentUrls(req, txRef) {
+  const host = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  const rawProto = String(req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim().toLowerCase();
+  const proto = rawProto === 'https' ? 'https' : 'http';
+  if (!host || !/^[A-Za-z0-9.:-]+$/.test(host)) {
+    return { returnUrl: '', callbackUrl: '' };
+  }
+  const origin = `${proto}://${host}`;
+  return {
+    returnUrl: `${origin}/index.html?payment=verify&tx_ref=${encodeURIComponent(txRef)}#journal`,
+    callbackUrl: `${origin}/api/payments/webhook`
+  };
+}
+
+async function fetchSupabaseProfileRecord(userId, userAccessToken) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey || !userId) return null;
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const bearer = serviceKey || userAccessToken;
+  const apiKey = serviceKey || SUPABASE_CONFIG.anonKey;
+  if (!bearer) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const url = `${SUPABASE_CONFIG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=id,email,username,full_name,plan`;
+    const resp = await fetch(url, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        apikey: apiKey,
+        Authorization: `Bearer ${bearer}`,
+        Accept: 'application/json'
+      }
+    });
+    if (!resp.ok) return null;
+    const rows = await resp.json().catch(() => null);
+    return Array.isArray(rows) && rows.length ? rows[0] : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function syncSupabaseProfilePlan(userId, plan, userAccessToken) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey || !userId) return false;
+  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const bearer = serviceKey || userAccessToken;
+  const apiKey = serviceKey || SUPABASE_CONFIG.anonKey;
+  if (!bearer) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const url = `${SUPABASE_CONFIG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`;
+    const resp = await fetch(url, {
+      method: 'PATCH',
+      signal: controller.signal,
+      headers: {
+        apikey: apiKey,
+        Authorization: `Bearer ${bearer}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ plan })
+    });
+    return resp.ok;
+  } catch (e) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGatewayJson(url, { method = 'GET', secretKey, body = null }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const headers = {
+      Authorization: `Bearer ${secretKey}`,
+      Accept: 'application/json'
+    };
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    const resp = await fetch(url, {
+      method,
+      signal: controller.signal,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined
+    });
+    const text = await resp.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) {}
+    return { ok: resp.ok, status: resp.status, json, raw: text.slice(0, 400) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.get('/api/payments/config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = getPaymentGatewayConfig();
+  return res.status(200).json({
+    ok: true,
+    configured: cfg.configured,
+    priceEtb: cfg.priceEtb,
+    currency: cfg.currency
+  });
+});
+
+function isServerPrivilegedUser(email) {
+  const extra = String(process.env.TV_FULL_ACCESS_EMAILS || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  return paymentLogic.isPrivilegedEmail(email, extra);
+}
+
+app.get('/api/payments/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const token = extractBearerToken(req);
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'Authentication required.' });
+  }
+  const user = await verifySupabaseAccessToken(token);
+  if (!user || !user.id) {
+    return res.status(401).json({ ok: false, error: 'Invalid or expired session.' });
+  }
+  const cfg = getPaymentGatewayConfig();
+  const profile = await fetchSupabaseProfileRecord(user.id, token);
+  const profilePlan = paymentLogic.normalizePlan(profile && profile.plan);
+  const serverEnt = paymentStore.getEntitlement(user.id);
+  const privileged = isServerPrivilegedUser(user.email);
+  const entitled = privileged || !!(serverEnt && paymentLogic.isPaidPlan(serverEnt.plan)) || paymentLogic.isPaidPlan(profilePlan);
+  const effectivePlan = (privileged || profilePlan === 'owner')
+    ? 'owner'
+    : (entitled ? 'pro' : 'free');
+  const latestPending = paymentStore.getLatestPendingForUser(user.id);
+
+  return res.status(200).json({
+    ok: true,
+    entitled,
+    plan: effectivePlan,
+    configured: cfg.configured,
+    priceEtb: cfg.priceEtb,
+    currency: cfg.currency,
+    txRef: (serverEnt && serverEnt.txRef) || (latestPending && latestPending.txRef) || '',
+    verifiedAt: (serverEnt && serverEnt.verifiedAt) || null
+  });
+});
+
+app.post('/api/payments/init', express.json({ limit: '16kb' }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkPaymentRate(`init:${req.ip}`, 25, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many checkout requests. Please wait a moment and try again.' });
+  }
+  const token = extractBearerToken(req);
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'Sign in first to unlock the journal.' });
+  }
+  const user = await verifySupabaseAccessToken(token);
+  if (!user || !user.id) {
+    return res.status(401).json({ ok: false, error: 'Session expired. Please sign in again.' });
+  }
+
+  const profile = await fetchSupabaseProfileRecord(user.id, token);
+  const profilePlan = paymentLogic.normalizePlan(profile && profile.plan);
+  const existingEnt = paymentStore.getEntitlement(user.id);
+  const privileged = isServerPrivilegedUser(user.email);
+  if (privileged || (existingEnt && paymentLogic.isPaidPlan(existingEnt.plan)) || paymentLogic.isPaidPlan(profilePlan)) {
+    return res.status(200).json({
+      ok: true,
+      alreadyUnlocked: true,
+      entitled: true,
+      plan: (privileged || profilePlan === 'owner') ? 'owner' : 'pro'
+    });
+  }
+
+  const cfg = getPaymentGatewayConfig();
+  if (!cfg.secretKey) {
+    return res.status(503).json({
+      ok: false,
+      code: 'PAYMENT_NOT_CONFIGURED',
+      error: 'Payment gateway secret key (BG_SECRET_KEY) is not set on the server yet.'
+    });
+  }
+  if (!cfg.apiBase) {
+    return res.status(503).json({
+      ok: false,
+      code: 'GATEWAY_URL_INVALID',
+      error: 'Payment gateway base URL (BG_API_BASE) must be a valid public HTTPS endpoint.'
+    });
+  }
+
+  const randHex = crypto.randomBytes(6).toString('hex');
+  const txRef = paymentLogic.buildTxRef(user.id, Date.now(), randHex);
+  const { returnUrl, callbackUrl } = resolveSafePaymentUrls(req, txRef);
+  const identity = paymentLogic.splitDisplayName(profile, user);
+
+  const initPayload = {
+    amount: String(cfg.priceEtb),
+    currency: cfg.currency,
+    email: identity.email,
+    first_name: identity.firstName,
+    last_name: identity.lastName,
+    tx_ref: txRef,
+    customization: {
+      title: 'TradeVault Journal',
+      description: 'Lifetime Journal Access'
+    }
+  };
+  if (returnUrl) initPayload.return_url = returnUrl;
+  if (callbackUrl) initPayload.callback_url = callbackUrl;
+
+  try {
+    const gwRes = await callGatewayJson(`${cfg.apiBase}/transaction/initialize`, {
+      method: 'POST',
+      secretKey: cfg.secretKey,
+      body: initPayload
+    });
+    const checkoutUrl = paymentLogic.extractCheckoutUrl(gwRes.json, cfg.apiBase);
+    if (!gwRes.ok || !checkoutUrl) {
+      const gwMsg = (gwRes.json && (gwRes.json.message || gwRes.json.error)) || `Gateway HTTP ${gwRes.status}`;
+      return res.status(502).json({
+        ok: false,
+        code: 'GATEWAY_INIT_FAILED',
+        error: `Could not start checkout (${String(gwMsg).slice(0, 140)}).`
+      });
+    }
+
+    paymentStore.recordPending({
+      txRef,
+      userId: user.id,
+      email: identity.email,
+      amount: cfg.priceEtb,
+      currency: cfg.currency,
+      checkoutUrl
+    });
+
+    return res.status(200).json({
+      ok: true,
+      tx_ref: txRef,
+      checkout_url: checkoutUrl,
+      amount: cfg.priceEtb,
+      currency: cfg.currency
+    });
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      code: 'GATEWAY_UNREACHABLE',
+      error: 'Unable to reach the payment gateway right now. Please try again.'
+    });
+  }
+});
+
+app.post('/api/payments/verify', express.json({ limit: '16kb' }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkPaymentRate(`verify:${req.ip}`, 40, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many verification checks. Wait a moment and try again.' });
+  }
+  const token = extractBearerToken(req);
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'Authentication required.' });
+  }
+  const user = await verifySupabaseAccessToken(token);
+  if (!user || !user.id) {
+    return res.status(401).json({ ok: false, error: 'Session expired. Please sign in again.' });
+  }
+
+  const rawRef = req.body && typeof req.body.tx_ref === 'string' ? req.body.tx_ref.trim() : '';
+  const pendingLatest = !rawRef ? paymentStore.getLatestPendingForUser(user.id) : null;
+  const txRef = rawRef || (pendingLatest ? pendingLatest.txRef : '');
+  if (!paymentLogic.isValidTxRef(txRef)) {
+    return res.status(400).json({ ok: false, error: 'Valid transaction reference is required.' });
+  }
+
+  const ownership = paymentStore.verifyOwnership(txRef, user.id);
+  if (!ownership.ok) {
+    return res.status(403).json({ ok: false, error: 'Transaction reference does not belong to this account.' });
+  }
+  if (!ownership.entry && !paymentLogic.txRefMatchesUser(txRef, user.id)) {
+    return res.status(403).json({ ok: false, error: 'Transaction reference cannot be verified for this account.' });
+  }
+
+  const existingEnt = paymentStore.getEntitlement(user.id);
+  if (existingEnt && paymentLogic.isPaidPlan(existingEnt.plan)) {
+    return res.status(200).json({
+      ok: true,
+      entitled: true,
+      plan: existingEnt.plan,
+      tx_ref: existingEnt.txRef || txRef
+    });
+  }
+
+  const cfg = getPaymentGatewayConfig();
+  if (!cfg.secretKey || !cfg.apiBase) {
+    return res.status(503).json({
+      ok: false,
+      code: 'PAYMENT_NOT_CONFIGURED',
+      error: 'Payment gateway is not configured on the server.'
+    });
+  }
+
+  try {
+    const gwRes = await callGatewayJson(`${cfg.apiBase}/transaction/verify/${encodeURIComponent(txRef)}`, {
+      method: 'GET',
+      secretKey: cfg.secretKey
+    });
+    const expectedAmount = (ownership.entry && ownership.entry.amount) || cfg.priceEtb;
+    const check = paymentLogic.parseGatewayVerifyStatus(gwRes.json, expectedAmount, cfg.currency, txRef);
+    if (!gwRes.ok || !check.verified) {
+      return res.status(402).json({
+        ok: false,
+        entitled: false,
+        status: check.status || 'pending',
+        error: check.reason || 'Payment is not confirmed yet.'
+      });
+    }
+
+    const gwEmail = String(
+      (gwRes.json && gwRes.json.data && gwRes.json.data.email) ||
+      (gwRes.json && gwRes.json.email) ||
+      ''
+    ).trim().toLowerCase();
+    if (!ownership.entry && gwEmail && user.email && gwEmail !== user.email) {
+      return res.status(403).json({ ok: false, error: 'Verified receipt email does not match your account.' });
+    }
+
+    paymentStore.grantEntitlement({
+      userId: user.id,
+      email: user.email,
+      plan: 'pro',
+      txRef,
+      amount: check.amount,
+      currency: check.currency,
+      gateway: 'bg-gateway'
+    });
+    await syncSupabaseProfilePlan(user.id, 'pro', token);
+
+    return res.status(200).json({
+      ok: true,
+      entitled: true,
+      plan: 'pro',
+      tx_ref: txRef
+    });
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      error: 'Unable to confirm payment with gateway right now. Please try again.'
+    });
+  }
+});
+
+app.post('/api/payments/redeem', express.json({ limit: '16kb' }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!checkPaymentRate(`redeem:${req.ip}`, 20, 5 * 60 * 1000)) {
+    return res.status(429).json({ ok: false, error: 'Too many access code attempts. Wait a moment and try again.' });
+  }
+  const token = extractBearerToken(req);
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'Sign in first to activate an access code.' });
+  }
+  const user = await verifySupabaseAccessToken(token);
+  if (!user || !user.id) {
+    return res.status(401).json({ ok: false, error: 'Session expired. Please sign in again.' });
+  }
+
+  const code = req.body && typeof req.body.code === 'string' ? req.body.code.trim().toUpperCase() : '';
+  if (!code || code.length > 64) {
+    return res.status(400).json({ ok: false, code: 'INVALID_CODE', error: 'Enter a valid access code.' });
+  }
+
+  const extraHashes = String(process.env.TV_ACCESS_CODE_HASHES || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const result = paymentStore.redeemAccessCode({
+    code,
+    userId: user.id,
+    email: user.email,
+    extraHashes
+  });
+
+  if (result.ok) {
+    await syncSupabaseProfilePlan(user.id, 'pro', token);
+    return res.status(200).json({
+      ok: true,
+      entitled: true,
+      plan: 'pro'
+    });
+  }
+
+  if (result.status === 'already_used') {
+    return res.status(409).json({
+      ok: false,
+      code: 'ALREADY_USED',
+      error: 'This access code has already been redeemed.'
+    });
+  }
+
+  return res.status(404).json({
+    ok: false,
+    code: 'CODE_NOT_FOUND',
+    error: 'Invalid or already-used access code.'
+  });
+});
+
+app.post('/api/payments/webhook', express.raw({ type: 'application/json', limit: '64kb' }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = getPaymentGatewayConfig();
+  if (!cfg.webhookSecret || !cfg.secretKey || !cfg.apiBase) {
+    return res.status(503).json({ ok: false, error: 'Payment gateway not configured.' });
+  }
+  const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
+  const sig = req.get('chapa-signature') || req.get('x-chapa-signature') || req.get('x-bg-signature') || '';
+  if (!verifyWebhookHmac(rawBody, sig, cfg.webhookSecret)) {
+    return res.status(401).json({ ok: false, error: 'Invalid webhook signature.' });
+  }
+  let payload = null;
+  try {
+    payload = JSON.parse(rawBody.toString('utf8'));
+  } catch (e) {
+    return res.status(400).json({ ok: false, error: 'Invalid webhook payload.' });
+  }
+  const txRef = String((payload && (payload.tx_ref || (payload.data && payload.data.tx_ref))) || '').trim();
+  if (!paymentLogic.isValidTxRef(txRef)) {
+    return res.status(400).json({ ok: false, error: 'Invalid tx_ref.' });
+  }
+  const pendingEntry = paymentStore.getPending(txRef);
+  if (!pendingEntry) {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  try {
+    const gwRes = await callGatewayJson(`${cfg.apiBase}/transaction/verify/${encodeURIComponent(txRef)}`, {
+      method: 'GET',
+      secretKey: cfg.secretKey
+    });
+    const check = paymentLogic.parseGatewayVerifyStatus(gwRes.json, pendingEntry.amount || cfg.priceEtb, cfg.currency, txRef);
+    if (gwRes.ok && check.verified) {
+      paymentStore.grantEntitlement({
+        userId: pendingEntry.userId,
+        email: pendingEntry.email,
+        plan: 'pro',
+        txRef,
+        amount: check.amount,
+        currency: check.currency,
+        gateway: 'bg-gateway'
+      });
+      await syncSupabaseProfilePlan(pendingEntry.userId, 'pro', '');
+    }
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: 'Gateway verification failed.' });
+  }
+});
+
 app.use('/api', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(404).json({ ok: false, error: 'API route not found.' });
@@ -830,6 +1377,7 @@ const BLOCKED_BASENAMES = new Set([
   'auth-handoff.js',
   'auth-code-store.js',
   'mail-delivery.js',
+  'payment-store.js',
   'package.json',
   'package-lock.json',
   'bun.lock',

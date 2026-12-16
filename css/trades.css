@@ -104,7 +104,8 @@
 .trade-info-value { 
     font-size: 1.0625rem; 
     font-weight: 600; 
-    color: #fff; 
+    color: #fff;
+    font-variant-numeric: tabular-nums;
 }
 
 .trade-card-footer { 
@@ -118,7 +119,8 @@
 .trade-pl { 
     font-size: 1.25rem; 
     font-weight: 700; 
-    letter-spacing: -0.02em; 
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
 }
 
 .trade-pl.positive { color: #10b981; }

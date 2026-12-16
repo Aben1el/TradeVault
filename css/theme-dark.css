@@ -464,6 +464,7 @@ html:not([data-theme="light"]) .news-cols-head {
 html:not([data-theme="light"]) .trades-table td {
     border-bottom-color: rgba(255, 255, 255, 0.07) !important;
     color: #E8EEF5 !important;
+    font-variant-numeric: tabular-nums;
 }
 html:not([data-theme="light"]) .trades-table tbody tr:hover,
 html:not([data-theme="light"]) .news-row-btn:hover {
@@ -481,11 +482,11 @@ html:not([data-theme="light"]) .dash-subtitle,
 html:not([data-theme="light"]) .today-label,
 html:not([data-theme="light"]) .stat-label,
 html:not([data-theme="light"]) .m-label {
-    color: #B4C0CE;
+    color: #BBC6D4;
 }
 html:not([data-theme="light"]) .today-sub,
 html:not([data-theme="light"]) .recent-meta {
-    color: #8492A4;
+    color: #93A0B2;
 }
 
 /* Keep Landing Page hero buttons & pricing cards in their intended dark-hero styling */

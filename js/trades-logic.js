@@ -350,6 +350,88 @@
         return { getOrFetch, invalidate, getGeneration: () => generation };
     }
 
+    function formatAxisCurrency(value, currencySymbol) {
+        const sym = (typeof currencySymbol === 'string' && currencySymbol.length > 0) ? currencySymbol : '$';
+        const n = Number(value) || 0;
+        if (Math.abs(n) < 1e-9) return sym + '0';
+        const neg = n < 0;
+        const abs = Math.abs(n);
+        let formatted;
+        if (abs >= 1e6) {
+            const m = abs / 1e6;
+            formatted = (Math.abs(m - Math.round(m)) < 0.05 ? String(Math.round(m)) : m.toFixed(1)) + 'M';
+        } else if (Math.abs(abs - Math.round(abs)) < 1e-6) {
+            formatted = Math.round(abs).toLocaleString('en-US');
+        } else {
+            formatted = abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        return (neg ? '-' : '') + sym + formatted;
+    }
+
+    function computeEquityCurveSummary(trades) {
+        const list = Array.isArray(trades) ? trades : [];
+        if (!list.length) {
+            return {
+                dates: [],
+                data: [],
+                deltas: [],
+                symbols: [],
+                netEquity: 0,
+                peakEquity: 0,
+                troughEquity: 0,
+                maxDrawdown: 0,
+                tradeCount: 0,
+                isPositive: true
+            };
+        }
+
+        const indexed = list.map((t, idx) => ({ t, idx }));
+        indexed.sort((a, b) => {
+            const da = parseLocalDate(a.t && a.t.entryDate).getTime() || 0;
+            const db = parseLocalDate(b.t && b.t.entryDate).getTime() || 0;
+            if (da !== db) return da - db;
+            const ca = a.t && a.t.createdAt ? new Date(a.t.createdAt).getTime() : 0;
+            const cb = b.t && b.t.createdAt ? new Date(b.t.createdAt).getTime() : 0;
+            if (ca !== cb) return ca - cb;
+            return a.idx - b.idx;
+        });
+
+        const dates = [];
+        const data = [];
+        const deltas = [];
+        const symbols = [];
+        let cumulative = 0;
+        let peak = 0;
+        let trough = 0;
+        let maxDrawdown = 0;
+
+        for (const item of indexed) {
+            const t = item.t || {};
+            const delta = +(num(t.profitLoss) || 0).toFixed(2);
+            cumulative = +(cumulative + delta).toFixed(2);
+            peak = Math.max(peak, cumulative);
+            trough = Math.min(trough, cumulative);
+            maxDrawdown = Math.max(maxDrawdown, +(peak - cumulative).toFixed(2));
+            dates.push(t.entryDate || '');
+            data.push(cumulative);
+            deltas.push(delta);
+            symbols.push(String(t.symbol || '').trim());
+        }
+
+        return {
+            dates,
+            data,
+            deltas,
+            symbols,
+            netEquity: cumulative,
+            peakEquity: +peak.toFixed(2),
+            troughEquity: +trough.toFixed(2),
+            maxDrawdown: +maxDrawdown.toFixed(2),
+            tradeCount: indexed.length,
+            isPositive: cumulative >= 0
+        };
+    }
+
     const api = {
         BAD_EMOTIONS,
         SETUP_CHECKLIST_ITEMS,
@@ -359,6 +441,8 @@
         parseChecklist,
         computeEdgeAnalytics,
         computeDailyGuardrails,
+        formatAxisCurrency,
+        computeEquityCurveSummary,
         extractUnsupportedColumn,
         stripUnsupportedSelectColumn,
         createQueryCache,

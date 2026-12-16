@@ -118,7 +118,11 @@
 
         if (typeof window.tvResetCountUps === 'function') window.tvResetCountUps(panel);
         if (typeof window.tvRunCountUps === 'function') window.tvRunCountUps(panel);
-        if (!reduced) {
+        if (typeof window.tvAnimateMeters === 'function') {
+            window.tvResetMeters && window.tvResetMeters(panel);
+            window.tvAnimateMeters(panel);
+        } else if (!reduced) {
+            void panel.getBoundingClientRect().width;
             requestAnimationFrame(() => requestAnimationFrame(() => {
                 if (!panel.isConnected) return;
                 const fill = panel.querySelector('.f-fill');

@@ -325,9 +325,110 @@
         window.__tvVidObs.observe(vid);
     }
 
+    // ---- 7. Cursor-Responsive Volumetric Light Rays (Landing, Auth & Profile) ----
+    const RAY_DEFAULT_TARGET = { rot: 0, shiftX: 0, shiftY: 0, boost: 0.35 };
+    let rayCurrent = { ...RAY_DEFAULT_TARGET };
+    let rayTarget = { ...RAY_DEFAULT_TARGET };
+    let rayRaf = 0;
+
+    function clampNum(n, min, max) {
+        return n < min ? min : (n > max ? max : n);
+    }
+
+    function computeRayTargetFallback(x, y, vw, vh) {
+        const w = Math.max(320, vw || 1440);
+        const h = Math.max(320, vh || 900);
+        const u = clampNum(x / w, 0, 1);
+        const v = clampNum(y / h, 0, 1);
+        const nx = (u - 0.5) * 2;
+        const ny = (v - 0.5) * 2;
+        const angle = Math.atan2(Math.max(0.05, v + 0.04), Math.max(0.05, u + 0.04));
+        const rawDeg = ((angle - Math.PI / 4) / (Math.PI / 4)) * 11.5 + (ny - nx) * 2.5;
+        const diagDist = Math.hypot(u - 0.35, v - 0.35);
+        return {
+            rot: clampNum(rawDeg, -14, 14),
+            shiftX: clampNum(nx * 26 + 8, -34, 44),
+            shiftY: clampNum(ny * 20 + 6, -26, 36),
+            boost: clampNum(0.32 + (1 - clampNum(diagDist / 0.95, 0, 1)) * 0.68, 0, 1)
+        };
+    }
+
+    function applyRayVars(state) {
+        const containers = document.querySelectorAll('.ambient-rays');
+        if (!containers.length) return;
+        const rotVal = `${state.rot.toFixed(2)}deg`;
+        const sxVal = `${state.shiftX.toFixed(1)}px`;
+        const syVal = `${state.shiftY.toFixed(1)}px`;
+        const boostVal = state.boost.toFixed(3);
+        containers.forEach((el) => {
+            el.style.setProperty('--ray-rot', rotVal);
+            el.style.setProperty('--ray-sx', sxVal);
+            el.style.setProperty('--ray-sy', syVal);
+            el.style.setProperty('--ray-boost', boostVal);
+        });
+    }
+
+    function tickRayPointer() {
+        rayRaf = 0;
+        if (reducedMotion() || document.body.classList.contains('tv-app-active')) return;
+        const ml = window.tvMotionLogic;
+        let settled = false;
+        if (ml && typeof ml.stepRayPointerState === 'function') {
+            const res = ml.stepRayPointerState(rayCurrent, rayTarget, 0.14);
+            rayCurrent = res.next;
+            settled = res.settled;
+        } else {
+            const a = 0.14;
+            rayCurrent = {
+                rot: rayCurrent.rot + (rayTarget.rot - rayCurrent.rot) * a,
+                shiftX: rayCurrent.shiftX + (rayTarget.shiftX - rayCurrent.shiftX) * a,
+                shiftY: rayCurrent.shiftY + (rayTarget.shiftY - rayCurrent.shiftY) * a,
+                boost: rayCurrent.boost + (rayTarget.boost - rayCurrent.boost) * a
+            };
+            settled =
+                Math.abs(rayTarget.rot - rayCurrent.rot) < 0.03 &&
+                Math.abs(rayTarget.shiftX - rayCurrent.shiftX) < 0.08 &&
+                Math.abs(rayTarget.shiftY - rayCurrent.shiftY) < 0.08 &&
+                Math.abs(rayTarget.boost - rayCurrent.boost) < 0.005;
+            if (settled) rayCurrent = { ...rayTarget };
+        }
+        applyRayVars(rayCurrent);
+        if (!settled) rayRaf = requestAnimationFrame(tickRayPointer);
+    }
+
+    function scheduleRayTick() {
+        if (!rayRaf && !reducedMotion()) rayRaf = requestAnimationFrame(tickRayPointer);
+    }
+
+    function bindRayPointer() {
+        if (reducedMotion() || window.__tvRayPointerBound) return;
+        if (!document.querySelector('.ambient-rays')) return;
+        window.__tvRayPointerBound = true;
+
+        document.addEventListener('pointermove', (e) => {
+            if (document.body.classList.contains('tv-app-active')) return;
+            if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+            const ml = window.tvMotionLogic;
+            const vw = window.innerWidth || 1440;
+            const vh = window.innerHeight || 900;
+            rayTarget = (ml && typeof ml.computeRayPointerTarget === 'function')
+                ? ml.computeRayPointerTarget(e.clientX, e.clientY, vw, vh)
+                : computeRayTargetFallback(e.clientX, e.clientY, vw, vh);
+            scheduleRayTick();
+        }, { passive: true });
+
+        const relax = () => {
+            rayTarget = { ...RAY_DEFAULT_TARGET };
+            scheduleRayTick();
+        };
+        document.addEventListener('pointerleave', relax, { passive: true });
+        window.addEventListener('blur', relax, { passive: true });
+    }
+
     function boot() {
         ensureProgressBar();
         bindCardSpotlights();
+        bindRayPointer();
         bindHeroCue();
         bindVideoPause();
         refreshReveals();

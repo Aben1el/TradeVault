@@ -109,56 +109,144 @@
             ? tvChartPalette()
             : {
                 light: false,
-                accent: '#D9E0E7',
-                eqTop: 'rgba(217,224,231,0.22)',
-                eqBottom: 'rgba(217,224,231,0)',
-                text: '#A6AEB6',
-                grid: 'rgba(217,224,231,0.06)'
+                eqPosStroke: '#34D399',
+                eqNegStroke: '#F87171',
+                eqPosTop: 'rgba(52, 211, 153, 0.28)',
+                eqPosMid: 'rgba(52, 211, 153, 0.09)',
+                eqPosBottom: 'rgba(52, 211, 153, 0)',
+                eqNegTop: 'rgba(248, 113, 113, 0.25)',
+                eqNegMid: 'rgba(248, 113, 113, 0.08)',
+                eqNegBottom: 'rgba(248, 113, 113, 0)',
+                pointRing: '#0B0D11',
+                axisText: '#CBD5E1',
+                grid: 'rgba(217,224,231,0.085)',
+                zeroGrid: 'rgba(217,224,231,0.24)',
+                tooltipBg: 'rgba(12, 15, 22, 0.96)',
+                tooltipTitle: '#F8FAFC',
+                tooltipBody: '#CBD5E1',
+                tooltipBorder: 'rgba(255, 255, 255, 0.16)'
             };
+        const dpr = typeof tvChartDpr === 'function' ? tvChartDpr() : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        const axisFmt = typeof tvAxisMoney === 'function'
+            ? tvAxisMoney
+            : (v => (Number(v) < 0 ? '-$' : '$') + Math.round(Math.abs(Number(v) || 0)).toLocaleString('en-US'));
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
 
-        const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
-        const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
-        let run = 0;
-        const data = sorted.map(t => run += t.profitLoss || 0);
-        const labels = sorted.map(t => formatDate(t.entryDate));
+        const summary = (window.tvTradesLogic && typeof window.tvTradesLogic.computeEquityCurveSummary === 'function')
+            ? window.tvTradesLogic.computeEquityCurveSummary(trades)
+            : null;
+        let labels, data, isPositive, netEquity, peakEquity, maxDrawdown;
+        if (summary) {
+            labels = summary.dates.map(d => formatDate(d));
+            data = summary.data;
+            isPositive = summary.isPositive;
+            netEquity = summary.netEquity;
+            peakEquity = summary.peakEquity;
+            maxDrawdown = summary.maxDrawdown;
+        } else {
+            const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
+            const sorted = [...trades].sort((a, b) => parseDate(a.entryDate) - parseDate(b.entryDate));
+            let run = 0, peak = 0, dd = 0;
+            data = sorted.map(t => {
+                run = +(run + (t.profitLoss || 0)).toFixed(2);
+                peak = Math.max(peak, run);
+                dd = Math.max(dd, +(peak - run).toFixed(2));
+                return run;
+            });
+            labels = sorted.map(t => formatDate(t.entryDate));
+            netEquity = run;
+            peakEquity = peak;
+            maxDrawdown = dd;
+            isPositive = run >= 0;
+        }
+
         const allZero = data.every(v => v === 0);
-        grid.insertAdjacentHTML('beforeend', '<div class="chart-container large" id="eqCard"><h3>Equity Curve (All Time)</h3><div class="chart-canvas-wrap"><canvas id="eqCanvas"></canvas></div></div>');
+        const ddStr = maxDrawdown > 0 ? '-' + formatCurrency(maxDrawdown) : formatCurrency(0);
+        grid.insertAdjacentHTML('beforeend', `
+            <div class="chart-container large" id="eqCard">
+                <div class="chart-header chart-header--compact">
+                    <h3>Equity Curve (All Time)</h3>
+                    <div class="chart-header-meta">
+                        <div class="eq-summary-pills">
+                            <div class="eq-pill"><span class="eq-pill-label">Net</span><span class="eq-pill-val ${netEquity >= 0 ? 'text-success' : 'text-danger'}">${netEquity > 0 ? '+' : ''}${formatCurrency(netEquity)}</span></div>
+                            <div class="eq-pill"><span class="eq-pill-label">Peak</span><span class="eq-pill-val">${formatCurrency(peakEquity)}</span></div>
+                            <div class="eq-pill"><span class="eq-pill-label">Max DD</span><span class="eq-pill-val ${maxDrawdown > 0 ? 'text-danger' : ''}">${ddStr}</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-canvas-wrap"><canvas id="eqCanvas"></canvas></div>
+            </div>`);
         const canvas = document.getElementById('eqCanvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 0, 320);
-        g.addColorStop(0, pal.eqTop);
-        g.addColorStop(1, pal.eqBottom);
+        const strokeColor = isPositive ? pal.eqPosStroke : pal.eqNegStroke;
+        const lastIdx = data.length - 1;
         new Chart(ctx, {
             type: 'line',
             data: {
                 labels,
                 datasets: [{
                     data,
-                    borderColor: pal.accent,
-                    backgroundColor: g,
+                    borderColor: strokeColor,
+                    backgroundColor: context => {
+                        const area = context.chart && context.chart.chartArea;
+                        const topY = area ? area.top : 0;
+                        const botY = area ? area.bottom : (canvas.clientHeight || 340);
+                        const g = ctx.createLinearGradient(0, topY, 0, Math.max(topY + 40, botY));
+                        if (isPositive) {
+                            g.addColorStop(0, pal.eqPosTop);
+                            g.addColorStop(0.62, pal.eqPosMid);
+                            g.addColorStop(1, pal.eqPosBottom);
+                        } else {
+                            g.addColorStop(0, pal.eqNegTop);
+                            g.addColorStop(0.62, pal.eqNegMid);
+                            g.addColorStop(1, pal.eqNegBottom);
+                        }
+                        return g;
+                    },
                     fill: true,
-                    tension: 0.35,
-                    pointRadius: data.length <= 2 ? 4 : 0,
-                    pointBackgroundColor: pal.accent,
-                    borderWidth: 2.5
+                    tension: 0.34,
+                    cubicInterpolationMode: 'monotone',
+                    pointRadius: context => (data.length <= 2 || context.dataIndex === lastIdx ? 4.5 : 0),
+                    pointBorderWidth: context => (data.length <= 2 || context.dataIndex === lastIdx ? 2 : 0),
+                    pointBorderColor: pal.pointRing,
+                    pointBackgroundColor: strokeColor,
+                    pointHoverRadius: 6,
+                    borderWidth: 2.75
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                devicePixelRatio: dpr,
+                interaction: { intersect: false, mode: 'index' },
                 animation: { duration: 580, easing: 'easeOutQuart' },
                 plugins: {
                     legend: { display: false },
-                    tooltip: { callbacks: { label: c => ' ' + formatCurrency(c.parsed.y) } }
+                    tooltip: {
+                        backgroundColor: pal.tooltipBg,
+                        titleColor: pal.tooltipTitle,
+                        bodyColor: pal.tooltipBody,
+                        borderColor: pal.tooltipBorder,
+                        borderWidth: 1,
+                        padding: 12,
+                        cornerRadius: 12,
+                        displayColors: false,
+                        callbacks: { label: c => ' Equity: ' + formatCurrency(c.parsed.y) }
+                    }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: pal.text, maxTicksLimit: 6, font: { size: 10 } } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.axisText, maxTicksLimit: 7, maxRotation: 0, font: axisFont, padding: 10 } },
                     y: {
-                        grid: { color: pal.grid },
+                        grid: {
+                            color: c => (c.tick && c.tick.value === 0 ? pal.zeroGrid : pal.grid),
+                            lineWidth: c => (c.tick && c.tick.value === 0 ? 1.5 : 1)
+                        },
+                        border: { display: false },
+                        grace: '12%',
                         suggestedMin: allZero ? -10 : undefined,
                         suggestedMax: allZero ? 10 : undefined,
-                        ticks: { color: pal.text, callback: v => (v < 0 ? '-$' : '$') + Math.abs(v), font: { size: 10 } }
+                        ticks: { color: pal.axisText, callback: v => axisFmt(v), font: axisFont, padding: 10, maxTicksLimit: 6 }
                     }
                 }
             }

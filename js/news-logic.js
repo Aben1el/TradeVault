@@ -285,6 +285,117 @@
         });
     }
 
+    function decodeXmlText(str) {
+        return String(str || '')
+            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#0*39;|&apos;/g, "'")
+            .trim();
+    }
+
+    function readXmlTag(block, tag) {
+        const m = String(block || '').match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'i'));
+        return m ? decodeXmlText(m[1]) : '';
+    }
+
+    function parseXmlEventTimestamp(dateStr, timeStr) {
+        const dm = String(dateStr || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+        if (!dm) return { iso: '', timeNote: '' };
+        const mm = parseInt(dm[1], 10);
+        const dd = parseInt(dm[2], 10);
+        const yyyy = parseInt(dm[3], 10);
+        const tRaw = String(timeStr || '').trim().toLowerCase();
+        const tm = tRaw.match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/);
+        if (tm) {
+            let hh = parseInt(tm[1], 10) % 12;
+            if (tm[3] === 'pm') hh += 12;
+            const min = parseInt(tm[2], 10);
+            return {
+                iso: new Date(Date.UTC(yyyy, mm - 1, dd, hh, min, 0)).toISOString(),
+                timeNote: ''
+            };
+        }
+        return {
+            iso: new Date(Date.UTC(yyyy, mm - 1, dd, 0, 0, 0)).toISOString(),
+            timeNote: tRaw.includes('tentative') ? 'Tentative' : (tRaw.includes('all day') ? 'All Day' : '')
+        };
+    }
+
+    function parseForexFactoryXml(xmlText) {
+        const blocks = String(xmlText || '').match(/<event>[\s\S]*?<\/event>/gi) || [];
+        const events = [];
+        for (const block of blocks) {
+            const title = readXmlTag(block, 'title');
+            const country = readXmlTag(block, 'country');
+            const dateStr = readXmlTag(block, 'date');
+            const timeStr = readXmlTag(block, 'time');
+            const impact = readXmlTag(block, 'impact');
+            const forecast = readXmlTag(block, 'forecast');
+            const previous = readXmlTag(block, 'previous');
+            const actual = readXmlTag(block, 'actual');
+            const url = readXmlTag(block, 'url');
+            const { iso, timeNote } = parseXmlEventTimestamp(dateStr, timeStr);
+            if (!title || !iso) continue;
+            events.push({ title, country, date: iso, impact, forecast, previous, actual, url, timeNote });
+        }
+        return events;
+    }
+
+    function isValidRawEventList(arr) {
+        return Array.isArray(arr) && arr.length > 0 && arr.some(item => item && typeof item === 'object' && item.title && item.date);
+    }
+
+    /**
+     * Parses economic calendar events from direct JSON, CORS relay wrappers
+     * (allorigins /get, r.jina.ai markdown wrapper), or Forex Factory XML.
+     */
+    function extractEventsFromFeedText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+
+        // 1. Direct JSON parse (array or { contents } / { events } wrapper)
+        try {
+            const parsed = JSON.parse(text);
+            if (isValidRawEventList(parsed)) return parsed;
+            if (parsed && typeof parsed === 'object') {
+                if (isValidRawEventList(parsed.events)) return parsed.events;
+                if (typeof parsed.contents === 'string') {
+                    const inner = extractEventsFromFeedText(parsed.contents);
+                    if (isValidRawEventList(inner)) return inner;
+                }
+            }
+        } catch (e) {}
+
+        // 2. JSON array embedded inside text/markdown relay (e.g. r.jina.ai)
+        const arrStart = text.indexOf('[{');
+        const arrEnd = text.lastIndexOf(']');
+        if (arrStart !== -1 && arrEnd > arrStart) {
+            try {
+                const sliced = text.slice(arrStart, arrEnd + 1);
+                const parsedArr = JSON.parse(sliced);
+                if (isValidRawEventList(parsedArr)) return parsedArr;
+            } catch (e) {}
+        }
+
+        // 3. Forex Factory XML feed (direct or wrapped)
+        if (/<event>[\s\S]*?<\/event>/i.test(text)) {
+            const xmlEvents = parseForexFactoryXml(text);
+            if (isValidRawEventList(xmlEvents)) return xmlEvents;
+        }
+
+        return null;
+    }
+
+    function shouldPreferClientNews(hostname, apiBase) {
+        const base = String(apiBase || '').trim();
+        if (base) return false;
+        const host = String(hostname || '').trim().toLowerCase();
+        return /\.(github\.io|gitlab\.io|bitbucket\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|surge\.sh|neocities\.org)$/.test(host);
+    }
+
     const api = {
         IMPACT_RANK,
         CURRENCY_NAMES,
@@ -298,7 +409,10 @@
         groupEventsByDay,
         findNearestEvent,
         computeNewsSummary,
-        extractCurrencies
+        extractCurrencies,
+        parseForexFactoryXml,
+        extractEventsFromFeedText,
+        shouldPreferClientNews
     };
 
     if (typeof window !== 'undefined') {

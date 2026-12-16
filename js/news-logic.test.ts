@@ -10,7 +10,10 @@ const {
     computeNewsSummary,
     formatCountdown,
     formatLiveCountdown,
-    extractCurrencies
+    extractCurrencies,
+    parseForexFactoryXml,
+    extractEventsFromFeedText,
+    shouldPreferClientNews
 } = newsLogic;
 
 const SAMPLE_RAW = [
@@ -133,3 +136,38 @@ test('normalizeEvents respects explicit timeNote like Tentative from XML feed', 
     ], { timeZone: 'America/New_York' });
     assert.equal(events[0].timeLabel, 'Tentative');
 });
+
+test('extractEventsFromFeedText handles direct JSON, Jina markdown wrapper, allorigins JSON wrapper, XML, and invalid HTML', () => {
+    const direct = extractEventsFromFeedText(JSON.stringify(SAMPLE_RAW));
+    assert.equal(direct?.length, 4);
+
+    const jinaWrapped = `Title:\n\nURL Source: https://nfs.faireconomy.media/ff_calendar_thisweek.json\n\nMarkdown Content:\n${JSON.stringify(SAMPLE_RAW)}`;
+    const fromJina = extractEventsFromFeedText(jinaWrapped);
+    assert.equal(fromJina?.length, 4);
+    assert.equal(fromJina?.[0].title, 'CPI y/y');
+
+    const allOriginsWrapped = JSON.stringify({ contents: JSON.stringify(SAMPLE_RAW), status: { http_code: 200 } });
+    const fromAo = extractEventsFromFeedText(allOriginsWrapped);
+    assert.equal(fromAo?.length, 4);
+
+    const xmlSample = `<?xml version="1.0"?><weeklyevents><event><title>FOMC Statement</title><country>USD</country><date>12-16-2026</date><time>2:00pm</time><impact>High</impact><forecast></forecast><previous></previous></event></weeklyevents>`;
+    const fromXml = extractEventsFromFeedText(xmlSample);
+    assert.equal(fromXml?.length, 1);
+    assert.equal(fromXml?.[0].title, 'FOMC Statement');
+    assert.equal(fromXml?.[0].country, 'USD');
+    assert.equal(fromXml?.[0].impact, 'High');
+
+    assert.equal(extractEventsFromFeedText('<!doctype html><html><body>404 Not Found</body></html>'), null);
+    assert.equal(extractEventsFromFeedText('{"error":"api_key_required"}'), null);
+});
+
+test('shouldPreferClientNews returns true for static hosts without TV_API_BASE', () => {
+    assert.equal(shouldPreferClientNews('aben1el.github.io', ''), true);
+    assert.equal(shouldPreferClientNews('tradevault.netlify.app', ''), true);
+    assert.equal(shouldPreferClientNews('tradevault.vercel.app', ''), true);
+    assert.equal(shouldPreferClientNews('tradevault.pages.dev', ''), true);
+    assert.equal(shouldPreferClientNews('tradevault.web.app', ''), true);
+    assert.equal(shouldPreferClientNews('aben1el.github.io', 'https://api.tradevault.example.com'), false);
+    assert.equal(shouldPreferClientNews('localhost', ''), false);
+});
+

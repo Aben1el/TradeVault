@@ -133,7 +133,9 @@
         const mistakes = {};
         trades.forEach(t => {
             if (t.profitLoss < 0) { // Only count losses
-                const ms = (t.mistakes || '').split(',').map(s => s.trim()).filter(Boolean);
+                const ms = (Array.isArray(t.mistakes) ? t.mistakes : String(t.mistakes || '').split(','))
+                    .map(s => String(s || '').trim())
+                    .filter(Boolean);
                 ms.forEach(m => { mistakes[m] = (mistakes[m] || 0) + Math.abs(t.profitLoss); });
             }
             // Also count bad emotions as "mistakes"
@@ -154,28 +156,50 @@
                 <div class="chart-canvas-wrap"><canvas id="costCanvas"></canvas></div>
             </div>`);
         const light = document.documentElement.getAttribute('data-theme') === 'light';
+        const dpr = typeof tvChartDpr === 'function' ? tvChartDpr() : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        const axisFmt = typeof tvAxisMoney === 'function'
+            ? tvAxisMoney
+            : (v => '$' + Math.round(Math.abs(Number(v) || 0)).toLocaleString('en-US'));
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
         const canvas = document.getElementById('costCanvas');
         if (!canvas) return;
-        new Chart(canvas, {
+        const ctx = canvas.getContext('2d');
+        const bgGrad = ctx.createLinearGradient(0, 0, 400, 0);
+        bgGrad.addColorStop(0, light ? 'rgba(185,28,28,0.78)' : 'rgba(239,68,68,0.52)');
+        bgGrad.addColorStop(1, light ? '#DC2626' : '#F87171');
+        new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: entries.map(e => e[0]),
                 datasets: [{
                     label: 'Cost ($)',
                     data: entries.map(e => e[1]),
-                    backgroundColor: light ? 'rgba(185,28,28,.82)' : 'rgba(229,83,107,.7)',
-                    borderRadius: 6
+                    backgroundColor: bgGrad,
+                    borderRadius: 9,
+                    borderSkipped: false
                 }]
             },
             options: {
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                devicePixelRatio: dpr,
                 animation: { duration: 580, easing: 'easeOutQuart' },
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => ' Cost: ' + formatCurrency(c.parsed.x) } }
+                },
                 scales: {
-                    x: { ticks: { color: light ? '#1E293B' : '#8a8a93', callback: v => '$' + Math.abs(v) }, grid: { color: light ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.05)' } },
-                    y: { ticks: { color: light ? '#0B111E' : '#c9c9d2' }, grid: { display: false } }
+                    x: {
+                        border: { display: false },
+                        ticks: { color: light ? '#0F172A' : '#CBD5E1', font: axisFont, padding: 8, maxTicksLimit: 5, callback: v => axisFmt(Math.abs(v)) },
+                        grid: { color: light ? 'rgba(15,23,42,.12)' : 'rgba(217,224,231,.085)' }
+                    },
+                    y: {
+                        border: { display: false },
+                        ticks: { color: light ? '#0B111E' : '#F1F5F9', font: { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '700' }, padding: 8 },
+                        grid: { display: false }
+                    }
                 }
             }
         });

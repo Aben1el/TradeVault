@@ -25,20 +25,24 @@
         });
         grid.insertAdjacentHTML('beforeend', '<div class="chart-container" id="gradeChartCard"><h3>Win Rate by Trade Grade</h3><div class="chart-canvas-wrap"><canvas id="gradeCanvas"></canvas></div></div>');
         const light = document.documentElement.getAttribute('data-theme') === 'light';
+        const dpr = typeof tvChartDpr === 'function' ? tvChartDpr() : Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
         const canvas = document.getElementById('gradeCanvas');
         if (!canvas) return;
         new Chart(canvas, {
             type: 'bar',
             data: {
                 labels: stats.map(s => 'Grade ' + s.g),
-                datasets: [{ data: stats.map(s => s.wr), backgroundColor: light ? ['#0F172A', '#1E293B', '#334155', '#475569', '#526071'] : ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#6B737D'], borderRadius: 8 }]
+                datasets: [{ data: stats.map(s => s.wr), backgroundColor: light ? ['#047857', '#0F172A', '#334155', '#475569', '#B91C1C'] : ['#34D399', '#E2E8F0', '#94A3B8', '#64748B', '#F87171'], borderRadius: 9, borderSkipped: false }]
             },
             options: {
-                responsive: true, maintainAspectRatio: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                devicePixelRatio: dpr,
                 plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y}% win rate · ${stats[c.dataIndex].n} trades` } } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: light ? '#1E293B' : '#6B737D' } },
-                    y: { beginAtZero: true, max: 100, ticks: { color: light ? '#1E293B' : '#6B737D', callback: v => v + '%' }, grid: { color: light ? 'rgba(15,23,42,0.16)' : 'rgba(217,224,231,0.06)' } }
+                    x: { grid: { display: false }, border: { display: false }, ticks: { color: light ? '#0F172A' : '#CBD5E1', font: axisFont, padding: 8 } },
+                    y: { beginAtZero: true, max: 100, border: { display: false }, ticks: { color: light ? '#0F172A' : '#CBD5E1', font: axisFont, padding: 8, callback: v => v + '%' }, grid: { color: light ? 'rgba(15,23,42,0.12)' : 'rgba(217,224,231,0.085)' } }
                 }
             }
         });

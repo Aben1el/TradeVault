@@ -59,7 +59,7 @@
         if (typeof goals !== 'undefined') guard(goals, 'showGoalModal');
     }
 
-    // ---- 1. metric count-up animation ----
+    // ---- 1. metric count-up animation + gauges & progress bars ----
     const COUNT_SEL = [
         '.stat-value',
         '.today-value',
@@ -71,8 +71,12 @@
         '.score-gauge .num b',
         '.sbar small span:last-child',
         '.band-value',
-        '.news-stat-val'
+        '.news-stat-val',
+        '.goal-pct',
+        '.strategy-stat-value'
     ].join(', ');
+
+    const METER_SEL = '.score-arc[data-target], .sbar .fill[data-target], .f-fill[data-target], .progress-fill[data-target]';
 
     function fallbackParseMetric(rawInput) {
         const raw = String(rawInput == null ? '' : rawInput).trim();
@@ -131,7 +135,17 @@
         return true;
     }
 
+    function canAnimateMeter(el) {
+        if (!el) return false;
+        const mc = document.getElementById('mainContent');
+        if (mc && mc.contains(el) && !isMainVisible()) return false;
+        if (el.closest('.tv-scroll-pending')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 || rect.height > 0;
+    }
+
     let countObs = null;
+    let meterObs = null;
 
     function animateValue(el, precomputedRaw) {
         const raw = (precomputedRaw !== undefined ? precomputedRaw : el.textContent).trim();
@@ -159,7 +173,7 @@
         }
 
         const start = performance.now();
-        const dur = Math.abs(parsed.target) >= 1000 ? 480 : 420;
+        const dur = Math.abs(parsed.target) >= 1000 ? 960 : 800;
         el.textContent = formatMetric(parsed, 0);
 
         const step = (now) => {
@@ -180,6 +194,93 @@
             }
         };
         el._tvCountRaf = requestAnimationFrame(step);
+    }
+
+    function applyMeterZero(el) {
+        if (!el) return;
+        const prevTransition = el.style.transition;
+        el.style.transition = 'none';
+        if (el.classList.contains('score-arc')) {
+            const c = el.dataset.circumference || el.getAttribute('stroke-dasharray') || '326.73';
+            el.style.strokeDashoffset = `${c}px`;
+        } else {
+            el.style.width = '0%';
+        }
+        void el.getBoundingClientRect().width;
+        el.style.transition = prevTransition || '';
+    }
+
+    function triggerSingleMeter(el, idx) {
+        if (!el || el.dataset.tvMeterDone === '1') return;
+        el.dataset.tvMeterDone = '1';
+        delete el.dataset.tvMeterWaiting;
+        if (meterObs) meterObs.unobserve(el);
+
+        const delayMs = Math.min(240, (idx || 0) * 65);
+        if (el.classList.contains('score-arc')) {
+            const target = el.dataset.target || '0';
+            if (!el.style.strokeDashoffset) applyMeterZero(el);
+            else void el.getBoundingClientRect().width;
+            el.style.transition = `stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`;
+            requestAnimationFrame(() => {
+                if (!el.isConnected) return;
+                el.style.strokeDashoffset = `${target}px`;
+            });
+        } else {
+            const targetW = el.dataset.target || '0%';
+            if (!el.style.width || el.style.width === targetW) applyMeterZero(el);
+            else void el.getBoundingClientRect().width;
+            el.style.transition = `width 0.92s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`;
+            requestAnimationFrame(() => {
+                if (!el.isConnected) return;
+                el.style.width = targetW;
+            });
+        }
+    }
+
+    function resetMeters(root) {
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const list = [];
+        if (root && typeof root.matches === 'function' && root.matches(METER_SEL)) list.push(root);
+        scope.querySelectorAll(METER_SEL).forEach(el => list.push(el));
+        list.forEach(el => {
+            if (meterObs) meterObs.unobserve(el);
+            delete el.dataset.tvMeterDone;
+            delete el.dataset.tvMeterWaiting;
+            if (!reduced) applyMeterZero(el);
+        });
+    }
+
+    function animateMeters(root) {
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const vh = window.innerHeight || 900;
+        const list = [];
+        if (root && typeof root.matches === 'function' && root.matches(METER_SEL)) list.push(root);
+        scope.querySelectorAll(METER_SEL).forEach(el => list.push(el));
+
+        list.forEach((el, idx) => {
+            if (reduced) {
+                el.dataset.tvMeterDone = '1';
+                if (el.classList.contains('score-arc')) {
+                    el.style.strokeDashoffset = `${el.dataset.target || 0}px`;
+                } else {
+                    el.style.width = el.dataset.target || '0%';
+                }
+                return;
+            }
+            if (!canAnimateMeter(el)) return;
+            if (el.dataset.tvMeterDone === '1' || el.dataset.tvMeterWaiting === '1') return;
+            const r = el.getBoundingClientRect();
+            if (r.top <= vh * 1.05 && r.bottom >= -40) {
+                triggerSingleMeter(el, idx);
+            } else if (meterObs) {
+                applyMeterZero(el);
+                el.dataset.tvMeterWaiting = '1';
+                meterObs.observe(el);
+            } else {
+                triggerSingleMeter(el, idx);
+            }
+        });
     }
 
     function resetCountUps(root) {
@@ -246,10 +347,23 @@
                 animateValue(el, raw);
             });
         }, { threshold: 0.05 });
+
+        meterObs = new IntersectionObserver((entries) => {
+            let order = 0;
+            entries.forEach(entry => {
+                const el = entry.target;
+                if (!entry.isIntersecting && entry.boundingClientRect.top > (window.innerHeight || 900)) return;
+                meterObs.unobserve(el);
+                if (!canAnimateMeter(el)) return;
+                triggerSingleMeter(el, order++);
+            });
+        }, { threshold: 0.05 });
     }
 
     window.tvResetCountUps = resetCountUps;
     window.tvRunCountUps = runCountUps;
+    window.tvResetMeters = resetMeters;
+    window.tvAnimateMeters = animateMeters;
 
     // ---- 2. confetti on funded target hit ----
     function confetti() {
@@ -313,11 +427,14 @@
         el.classList.remove('tv-scroll-pending');
         el.classList.add('tv-scroll-in');
         runCountUps(el);
+        animateMeters(el);
         const finish = () => {
             delete el.dataset.tvRevealing;
             el.classList.remove('tv-scroll-in');
             el.style.removeProperty('--tv-scroll-delay');
             el.style.removeProperty('--tv-scroll-dx');
+            el.style.willChange = 'auto';
+            requestAnimationFrame(() => el.style.removeProperty('will-change'));
             if (window.Chart && typeof Chart.getChart === 'function') {
                 el.querySelectorAll('canvas').forEach(cv => {
                     const ch = Chart.getChart(cv);
@@ -413,10 +530,14 @@
             const orig = dashboard.loadDashboard.bind(dashboard);
             dashboard.loadDashboard = async function () {
                 const dashEl = document.getElementById('dashboard');
-                if (dashEl) resetCountUps(dashEl);
+                if (dashEl) {
+                    resetCountUps(dashEl);
+                    resetMeters(dashEl);
+                }
                 const r = await orig();
                 scanScrollables();
                 runCountUps(dashEl || document);
+                animateMeters(dashEl || document);
                 if (document.querySelector('.funded-alert.success')) confetti();
                 return r;
             };
@@ -454,16 +575,40 @@
                 return r;
             };
         }
+        if (typeof goals !== 'undefined' && typeof goals.loadGoals === 'function' && !goals.__polishHooked) {
+            goals.__polishHooked = true;
+            const origGoals = goals.loadGoals.bind(goals);
+            goals.loadGoals = async function (...args) {
+                const goalsEl = document.getElementById('goals');
+                if (goalsEl) {
+                    resetCountUps(goalsEl);
+                    resetMeters(goalsEl);
+                }
+                const r = await origGoals(...args);
+                scanScrollables();
+                if (goalsEl) {
+                    runCountUps(goalsEl);
+                    animateMeters(goalsEl);
+                }
+                return r;
+            };
+        }
         if (typeof app !== 'undefined' && typeof app.navigateTo === 'function' && !app.__polishNavHooked) {
             app.__polishNavHooked = true;
             const origNav = app.navigateTo.bind(app);
             app.navigateTo = function (secId, ...rest) {
                 const targetSec = typeof secId === 'string' ? document.getElementById(secId) : null;
-                if (targetSec) resetCountUps(targetSec);
+                if (targetSec) {
+                    resetCountUps(targetSec);
+                    resetMeters(targetSec);
+                }
                 const r = origNav(secId, ...rest);
                 requestAnimationFrame(() => {
                     scanScrollables();
-                    if (targetSec) runCountUps(targetSec);
+                    if (targetSec) {
+                        runCountUps(targetSec);
+                        animateMeters(targetSec);
+                    }
                 });
                 return r;
             };
@@ -474,7 +619,18 @@
         guardAll();
         hookDash();
         scanScrollables();
-        runCountUps();
+        if (isMainVisible()) {
+            const active = document.querySelector('#mainContent .section.active') || document.getElementById('mainContent');
+            if (active) {
+                resetCountUps(active);
+                resetMeters(active);
+                runCountUps(active);
+                animateMeters(active);
+            }
+        } else {
+            runCountUps();
+            animateMeters();
+        }
     }
     if (document.readyState !== 'loading') boot();
     else addEventListener('load', boot);
@@ -488,9 +644,11 @@
             if (visible && !wasMainVisible) {
                 wasMainVisible = true;
                 resetCountUps(mc);
+                resetMeters(mc);
                 requestAnimationFrame(() => {
                     scanScrollables();
                     runCountUps(mc);
+                    animateMeters(mc);
                 });
             } else if (!visible && wasMainVisible) {
                 wasMainVisible = false;
@@ -512,6 +670,7 @@
                 queued = false;
                 scanScrollables();
                 runCountUps(obsRoot);
+                animateMeters(obsRoot);
             });
         }).observe(obsRoot, { childList: true, subtree: true });
     }

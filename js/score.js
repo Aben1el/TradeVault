@@ -90,7 +90,7 @@
                 <svg viewBox="0 0 120 120">
                     <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${isLight ? '#1E293B' : '#E2E8EE'}"/><stop offset="1" stop-color="${isLight ? '#0F172A' : '#99A3AE'}"/></linearGradient></defs>
                     <circle cx="60" cy="60" r="52" stroke="${isLight ? 'rgba(15,23,42,.16)' : 'rgba(255,255,255,.08)'}" stroke-width="10" fill="none"/>
-                    <circle class="score-arc" cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${reduced ? targetDash : C}" data-target="${targetDash}"/>
+                    <circle class="score-arc" cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="stroke-dashoffset:${reduced ? targetDash : C}px;" data-circumference="${C}" data-target="${targetDash}"/>
                 </svg>
                 <div class="num"><b>${score}</b><span>Score</span></div>
             </div>
@@ -110,11 +110,15 @@
 
         if (typeof window.tvResetCountUps === 'function') window.tvResetCountUps(card);
         if (typeof window.tvRunCountUps === 'function') window.tvRunCountUps(card);
-        if (!reduced) {
+        if (typeof window.tvAnimateMeters === 'function') {
+            window.tvResetMeters && window.tvResetMeters(card);
+            window.tvAnimateMeters(card);
+        } else if (!reduced) {
+            void card.getBoundingClientRect().width;
             requestAnimationFrame(() => requestAnimationFrame(() => {
                 if (!card.isConnected) return;
                 const arc = card.querySelector('.score-arc');
-                if (arc) arc.setAttribute('stroke-dashoffset', arc.dataset.target);
+                if (arc) arc.style.strokeDashoffset = `${arc.dataset.target || 0}px`;
                 card.querySelectorAll('.sbar .fill').forEach(fill => {
                     fill.style.width = fill.dataset.target || '0%';
                 });

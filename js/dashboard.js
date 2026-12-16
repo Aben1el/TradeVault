@@ -1,10 +1,10 @@
-// Dashboard Module — professional chart system (Moonstone palette)
+// Dashboard Module — crisp high-DPI chart system (Obsidian & Smoked Mist palettes)
 const CHART_COLORS = {
-    green: '#3FA87A',
-    red: '#D66A6A',
-    gray: '#6B737D',
-    accent: '#D9E0E7',
-    indigo: ['#D9E0E7', '#C3CBD4', '#AEB6BF', '#99A1AA', '#848C95', '#6B737D']
+    green: '#34D399',
+    red: '#F87171',
+    gray: '#94A3B8',
+    accent: '#E2E8F0',
+    indigo: ['#E2E8F0', '#CBD5E1', '#94A3B8', '#64748B', '#475569', '#334155']
 };
 
 function tvChartPalette() {
@@ -13,36 +13,68 @@ function tvChartPalette() {
         light,
         green: light ? '#047857' : CHART_COLORS.green,
         red: light ? '#B91C1C' : CHART_COLORS.red,
-        gray: light ? '#475569' : CHART_COLORS.gray,
-        accent: light ? '#0B111E' : CHART_COLORS.accent,
+        gray: light ? '#64748B' : '#6B7280',
+        accent: light ? '#0F172A' : CHART_COLORS.accent,
         indigo: light
             ? ['#0F172A', '#1E293B', '#334155', '#475569', '#3B4A5E', '#526071']
             : CHART_COLORS.indigo,
-        text: light ? '#0B111E' : '#A6AEB6',
-        muted: light ? '#1E293B' : '#6B737D',
-        grid: light ? 'rgba(15, 23, 42, 0.13)' : 'rgba(217,224,231,0.06)',
-        eqTop: light ? 'rgba(15, 23, 42, 0.20)' : 'rgba(217, 224, 231, 0.22)',
+        text: light ? '#0B111E' : '#F1F5F9',
+        axisText: light ? '#0F172A' : '#CBD5E1',
+        axisSub: light ? '#334155' : '#94A3B8',
+        muted: light ? '#1E293B' : '#94A3B8',
+        grid: light ? 'rgba(15, 23, 42, 0.12)' : 'rgba(217, 224, 231, 0.085)',
+        zeroGrid: light ? 'rgba(15, 23, 42, 0.34)' : 'rgba(217, 224, 231, 0.24)',
+        crosshair: light ? 'rgba(15, 23, 42, 0.24)' : 'rgba(226, 232, 240, 0.24)',
+        eqTop: light ? 'rgba(15, 23, 42, 0.22)' : 'rgba(217, 224, 231, 0.24)',
         eqBottom: light ? 'rgba(15, 23, 42, 0)' : 'rgba(217, 224, 231, 0)',
-        tooltipBg: light ? 'rgba(241, 245, 250, 0.96)' : 'rgba(11, 13, 16, 0.95)',
-        tooltipTitle: light ? '#0B111E' : '#D9E0E7',
-        tooltipBody: light ? '#1E293B' : '#A6AEB6',
-        tooltipBorder: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(217, 224, 231, 0.12)'
+        eqPosStroke: light ? '#047857' : '#34D399',
+        eqPosTop: light ? 'rgba(4, 120, 87, 0.26)' : 'rgba(52, 211, 153, 0.28)',
+        eqPosMid: light ? 'rgba(4, 120, 87, 0.08)' : 'rgba(52, 211, 153, 0.09)',
+        eqPosBottom: light ? 'rgba(4, 120, 87, 0.0)' : 'rgba(52, 211, 153, 0.0)',
+        eqNegStroke: light ? '#B91C1C' : '#F87171',
+        eqNegTop: light ? 'rgba(185, 28, 28, 0.22)' : 'rgba(248, 113, 113, 0.25)',
+        eqNegMid: light ? 'rgba(185, 28, 28, 0.07)' : 'rgba(248, 113, 113, 0.08)',
+        eqNegBottom: light ? 'rgba(185, 28, 28, 0.0)' : 'rgba(248, 113, 113, 0.0)',
+        barPosTop: light ? '#059669' : '#34D399',
+        barPosBottom: light ? 'rgba(4, 120, 87, 0.78)' : 'rgba(16, 185, 129, 0.48)',
+        barNegTop: light ? '#DC2626' : '#F87171',
+        barNegBottom: light ? 'rgba(185, 28, 28, 0.78)' : 'rgba(239, 68, 68, 0.48)',
+        barNeuTop: light ? '#1E293B' : '#E2E8F0',
+        barNeuBottom: light ? 'rgba(15, 23, 42, 0.78)' : 'rgba(148, 163, 184, 0.52)',
+        pointRing: light ? '#F8FAFC' : '#0B0D11',
+        tooltipBg: light ? 'rgba(248, 250, 252, 0.97)' : 'rgba(12, 15, 22, 0.96)',
+        tooltipTitle: light ? '#0B111E' : '#F8FAFC',
+        tooltipBody: light ? '#1E293B' : '#CBD5E1',
+        tooltipBorder: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)'
     };
 }
 
 function tvChartDpr() {
-    return Math.min(window.devicePixelRatio || 1, 2);
+    return Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+}
+
+function tvAxisMoney(v) {
+    if (typeof window !== 'undefined' && window.tvTradesLogic && typeof window.tvTradesLogic.formatAxisCurrency === 'function') {
+        return window.tvTradesLogic.formatAxisCurrency(v, '$');
+    }
+    const n = Number(v) || 0;
+    if (Math.abs(n) < 1e-9) return '$0';
+    const abs = Math.abs(n);
+    const clean = Math.abs(abs - Math.round(abs)) < 1e-6
+        ? Math.round(abs).toLocaleString('en-US')
+        : abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? '-$' : '$') + clean;
 }
 
 // TradeVault chart defaults
 if (window.Chart) {
     const pal = tvChartPalette();
-    Chart.defaults.color = pal.text;
-    Chart.defaults.borderColor = pal.light ? 'rgba(15,23,42,0.14)' : 'rgba(107,115,125,0.25)';
+    Chart.defaults.color = pal.axisText;
+    Chart.defaults.borderColor = pal.grid;
     Chart.defaults.devicePixelRatio = tvChartDpr();
 }
 
-// Draws win-rate % in the middle of the doughnut
+// Draws win-rate % and trade breakdown cleanly in the center of the doughnut
 const centerTextPlugin = {
     id: 'centerText',
     afterDraw(chart) {
@@ -52,15 +84,97 @@ const centerTextPlugin = {
         const { ctx } = chart;
         const pal = tvChartPalette();
         const x = meta.data[0].x, y = meta.data[0].y;
-        const data = chart.data.datasets[0].data;
+        const data = chart.data.datasets[0].data || [];
         const total = data.reduce((a, b) => a + b, 0);
-        const pct = total ? Math.round(((data[0] || 0) / total) * 100) : 0;
+        const wins = data[0] || 0;
+        const losses = data[1] || 0;
+        const pct = total ? Math.round((wins / total) * 100) : 0;
         ctx.save();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = "800 22px Inter, sans-serif"; ctx.fillStyle = pal.accent;
-        ctx.fillText(pct + '%', x, y - 8);
-        ctx.font = "600 9px Inter, sans-serif"; ctx.fillStyle = pal.muted;
-        ctx.fillText('WIN RATE', x, y + 12);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = "800 26px 'Inter', -apple-system, sans-serif";
+        ctx.fillStyle = pal.text;
+        ctx.fillText(pct + '%', x, y - 10);
+        ctx.font = "700 10.5px 'Inter', -apple-system, sans-serif";
+        ctx.fillStyle = pal.axisSub;
+        ctx.fillText('WIN RATE', x, y + 11);
+        if (total > 0) {
+            ctx.font = "600 10.5px 'Inter', -apple-system, sans-serif";
+            ctx.fillStyle = pal.axisText;
+            ctx.fillText(`${wins}W · ${losses}L`, x, y + 27);
+        }
+        ctx.restore();
+    }
+};
+
+// Draws crisp vertical crosshair guide on line charts during hover
+const tvCrosshairPlugin = {
+    id: 'tvCrosshair',
+    beforeDatasetsDraw(chart) {
+        if (chart.config.type !== 'line' || !chart.tooltip || !chart.tooltip._active || !chart.tooltip._active.length) return;
+        const active = chart.tooltip._active[0];
+        if (!active || !active.element) return;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const pal = tvChartPalette();
+        const x = active.element.x;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.crosshair;
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.stroke();
+        ctx.restore();
+    }
+};
+
+// Draws clean value callouts above/beside bars on uncrowded bar charts
+const tvBarValuePlugin = {
+    id: 'tvBarValues',
+    afterDatasetsDraw(chart, _args, pluginOpts) {
+        if (chart.config.type !== 'bar' || !pluginOpts || !pluginOpts.enabled) return;
+        const meta = chart.getDatasetMeta(0);
+        const raw = (chart.data.datasets[0] && chart.data.datasets[0].data) || [];
+        if (!meta || !meta.data || !meta.data.length) return;
+        const horizontal = !!(chart.options && chart.options.indexAxis === 'y');
+        const pal = tvChartPalette();
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        ctx.save();
+        ctx.font = "700 11px 'Inter', -apple-system, sans-serif";
+        ctx.fillStyle = pal.axisText;
+        meta.data.forEach((bar, i) => {
+            const val = Number(raw[i]) || 0;
+            if (Math.abs(val) < 1e-6 && !pluginOpts.showZero) return;
+            const text = pluginOpts.money !== false
+                ? ((val > 0 ? '+' : '') + tvAxisMoney(val))
+                : String(Math.round(val));
+            if (horizontal) {
+                ctx.textBaseline = 'middle';
+                if (val >= 0) {
+                    ctx.textAlign = 'left';
+                    const tx = Math.min(bar.x + 8, chartArea.right + 4);
+                    ctx.fillText(text, tx, bar.y);
+                } else {
+                    ctx.textAlign = 'right';
+                    const tx = Math.max(bar.x - 8, chartArea.left + 4);
+                    ctx.fillText(text, tx, bar.y);
+                }
+            } else {
+                ctx.textAlign = 'center';
+                if (val >= 0) {
+                    ctx.textBaseline = 'bottom';
+                    const ty = Math.max(bar.y - 6, chartArea.top + 12);
+                    ctx.fillText(text, bar.x, ty);
+                } else {
+                    ctx.textBaseline = 'top';
+                    const ty = Math.min(bar.y + 6, chartArea.bottom - 12);
+                    ctx.fillText(text, bar.x, ty);
+                }
+            }
+        });
         ctx.restore();
     }
 };
@@ -72,15 +186,18 @@ class Dashboard {
         this.analyticsCharts = {};
         this._dashSeq = 0;
         this._analyticsSeq = 0;
+        this._resizeObs = null;
+        this._resizeTimer = null;
         this.viewMonth = getMonthKey(new Date());
         if (window.Chart) {
             Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
-            Chart.defaults.color = tvChartPalette().text;
+            Chart.defaults.color = tvChartPalette().axisText;
             Chart.defaults.devicePixelRatio = tvChartDpr();
             Chart.defaults.animation.duration = 760;
             Chart.defaults.animation.easing = 'easeOutQuart';
         }
         this._bindMonthNav();
+        this._bindChartResizeSync();
     }
 
     setFilter(f) { this.currentFilter = f; this.loadDashboard(); }
@@ -92,30 +209,72 @@ class Dashboard {
         if (next) next.onclick = () => { this.viewMonth = shiftMonthKey(this.viewMonth, 1); this._refreshMonthly(); };
     }
 
+    _bindChartResizeSync() {
+        if (typeof window === 'undefined') return;
+        const schedule = () => {
+            clearTimeout(this._resizeTimer);
+            this._resizeTimer = setTimeout(() => this.resizeActiveCharts(), 80);
+        };
+        window.addEventListener('resize', schedule, { passive: true });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => this.resizeActiveCharts()).catch(() => {});
+        }
+        if (typeof ResizeObserver === 'function' && !this._resizeObs) {
+            this._resizeObs = new ResizeObserver(() => schedule());
+            document.querySelectorAll('.chart-canvas-wrap').forEach(wrap => this._resizeObs.observe(wrap));
+        }
+    }
+
     // ---------- shared chart helpers ----------
     _tooltip(money = true, horizontal = false) {
         const pal = tvChartPalette();
         return {
             backgroundColor: pal.tooltipBg,
-            titleColor: pal.tooltipTitle, bodyColor: pal.tooltipBody,
-            borderColor: pal.tooltipBorder, borderWidth: 1,
-            padding: 12, cornerRadius: 10, displayColors: false,
-            titleFont: { size: 12, weight: '600' }, bodyFont: { size: 12 },
+            titleColor: pal.tooltipTitle,
+            bodyColor: pal.tooltipBody,
+            borderColor: pal.tooltipBorder,
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 12,
+            displayColors: false,
+            titleFont: { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '700' },
+            bodyFont: { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '500' },
             callbacks: money ? { label: c => ' ' + formatCurrency(horizontal ? c.parsed.x : c.parsed.y) } : {}
         };
     }
 
     _axisMoney(v) {
-        const n = Number(v) || 0;
-        const abs = Math.abs(n);
-        const clean = Math.abs(abs - Math.round(abs)) < 1e-6 ? String(Math.round(abs)) : abs.toFixed(2);
-        return (n < 0 ? '-$' : '$') + clean;
+        return tvAxisMoney(v);
     }
 
     _destroyCanvasChart(el) {
         if (!el || !window.Chart || typeof Chart.getChart !== 'function') return;
         const existing = Chart.getChart(el);
         if (existing) existing.destroy();
+    }
+
+    _setChartHeaderMeta(canvasEl, html) {
+        const card = canvasEl ? canvasEl.closest('.chart-container') : null;
+        if (!card) return;
+        let hdr = card.querySelector('.chart-header');
+        if (!hdr) {
+            const h3 = card.querySelector('h3, h2');
+            hdr = document.createElement('div');
+            hdr.className = 'chart-header chart-header--compact';
+            if (h3) {
+                h3.parentNode.insertBefore(hdr, h3);
+                hdr.appendChild(h3);
+            } else {
+                card.prepend(hdr);
+            }
+        }
+        let slot = hdr.querySelector('.chart-header-meta');
+        if (!slot) {
+            slot = document.createElement('div');
+            slot.className = 'chart-header-meta';
+            hdr.appendChild(slot);
+        }
+        slot.innerHTML = html || '';
     }
 
     resizeActiveCharts() {
@@ -137,49 +296,126 @@ class Dashboard {
         });
     }
 
-    _bar(ctx, { labels, data, colors, horizontal = false, money = true, allLabels = false }) {
+    _makeBarGradients(ctx, values, pal, semantic = true, horizontal = false) {
+        return (values || []).map((v, i) => {
+            const grad = horizontal
+                ? ctx.createLinearGradient(0, 0, 420, 0)
+                : ctx.createLinearGradient(0, 0, 0, 260);
+            if (semantic) {
+                if ((Number(v) || 0) >= 0) {
+                    grad.addColorStop(0, pal.barPosTop);
+                    grad.addColorStop(1, pal.barPosBottom);
+                } else {
+                    grad.addColorStop(0, pal.barNegTop);
+                    grad.addColorStop(1, pal.barNegBottom);
+                }
+            } else {
+                const top = pal.indigo[i % pal.indigo.length] || pal.barNeuTop;
+                grad.addColorStop(0, top);
+                grad.addColorStop(1, pal.light ? 'rgba(15, 23, 42, 0.72)' : 'rgba(148, 163, 184, 0.45)');
+            }
+            return grad;
+        });
+    }
+
+    _bar(ctx, { labels, data, colors, horizontal = false, money = true, allLabels = false, semantic = true, showValues = false, tooltipLabels = null }) {
         const pal = tvChartPalette();
+        const dpr = tvChartDpr();
         const canvas = ctx && ctx.canvas ? ctx.canvas : ctx;
         this._destroyCanvasChart(canvas);
         const numeric = (data || []).map(v => Number(v) || 0);
         const allZero = numeric.length > 0 && numeric.every(v => v === 0);
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
+        const bg = colors || this._makeBarGradients(ctx, numeric, pal, semantic, horizontal);
+
         const valueScale = money ? {
-            grid: { color: pal.grid },
+            grid: {
+                color: c => (c.tick && c.tick.value === 0 ? pal.zeroGrid : pal.grid),
+                lineWidth: c => (c.tick && c.tick.value === 0 ? 1.4 : 1)
+            },
             border: { display: false },
-            grace: allZero ? undefined : '10%',
+            grace: allZero ? undefined : (showValues ? '16%' : '12%'),
             suggestedMin: allZero ? -10 : undefined,
             suggestedMax: allZero ? 10 : undefined,
-            ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => this._axisMoney(v) }
+            ticks: {
+                color: pal.axisText,
+                font: axisFont,
+                padding: 8,
+                maxTicksLimit: 5,
+                callback: v => this._axisMoney(v)
+            }
         } : {
             grid: { color: pal.grid },
             border: { display: false },
             beginAtZero: true,
+            grace: '12%',
             suggestedMax: Math.max(2, ...numeric),
-            ticks: { color: pal.muted, font: { size: 10 }, precision: 0, stepSize: 1, maxTicksLimit: 5 }
+            ticks: {
+                color: pal.axisText,
+                font: axisFont,
+                padding: 8,
+                precision: 0,
+                stepSize: 1,
+                maxTicksLimit: 5
+            }
         };
+
+        const tooltip = this._tooltip(money, horizontal);
+        if (Array.isArray(tooltipLabels) && tooltipLabels.length) {
+            tooltip.callbacks = Object.assign({}, tooltip.callbacks, {
+                title: items => {
+                    const idx = items && items[0] ? items[0].dataIndex : 0;
+                    return tooltipLabels[idx] || (items && items[0] ? items[0].label : '');
+                }
+            });
+        }
+
         return new Chart(ctx, {
             type: 'bar',
             data: {
                 labels,
                 datasets: [{
-                    data: numeric, backgroundColor: colors,
-                    borderRadius: 8, borderSkipped: false,
-                    maxBarThickness: horizontal ? 34 : 46,
-                    categoryPercentage: 0.7, barPercentage: 0.9
+                    data: numeric,
+                    backgroundColor: bg,
+                    borderRadius: 9,
+                    borderSkipped: false,
+                    maxBarThickness: horizontal ? 36 : 48,
+                    categoryPercentage: horizontal ? 0.56 : 0.72,
+                    barPercentage: 0.88
                 }]
             },
             options: {
-                responsive: true, maintainAspectRatio: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                devicePixelRatio: dpr,
                 indexAxis: horizontal ? 'y' : 'x',
-                plugins: { legend: { display: false }, tooltip: this._tooltip(money, horizontal) },
+                layout: {
+                    padding: horizontal
+                        ? { top: 8, right: showValues ? 68 : 16, bottom: 4, left: 4 }
+                        : { top: showValues ? 22 : 10, right: 12, bottom: 2, left: 4 }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip,
+                    tvBarValues: { enabled: !!showValues && numeric.length <= 9, money }
+                },
                 scales: horizontal ? {
-                    x: { ...valueScale, ticks: { ...valueScale.ticks, maxTicksLimit: 6 } },
-                    y: { grid: { display: false }, border: { display: false }, ticks: { color: pal.text, font: { size: 11 } } }
+                    x: { ...valueScale, ticks: { ...valueScale.ticks, maxTicksLimit: 5 } },
+                    y: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { color: pal.text, font: { family: "'Inter', -apple-system, sans-serif", size: 12.5, weight: '700' }, padding: 10 }
+                    }
                 } : {
-                    x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxRotation: 0, autoSkip: !allLabels } },
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { color: pal.axisText, font: axisFont, padding: 8, maxRotation: 0, autoSkip: !allLabels }
+                    },
                     y: valueScale
                 }
-            }
+            },
+            plugins: [tvBarValuePlugin]
         });
     }
 
@@ -425,84 +661,279 @@ class Dashboard {
         if (eqCard) eqCard.style.display = '';
         if (dashGrid) dashGrid.style.display = '';
         const pal = tvChartPalette();
+        const dpr = tvChartDpr();
+        const axisFont = { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' };
+        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s ?? ''));
+
         if (eq) {
             this._destroyCanvasChart(eq);
             const ctx = eq.getContext('2d');
-            const { labels, data } = analytics.getEquityCurveData(trades);
+            const eqData = analytics.getEquityCurveData(trades);
+            const { labels, data, deltas = [], symbols = [], netEquity = 0, peakEquity = 0, maxDrawdown = 0, tradeCount = 0, isPositive = true } = eqData;
             const numeric = (data || []).map(v => Number(v) || 0);
             const allZero = numeric.length > 0 && numeric.every(v => v === 0);
-            const gradient = ctx.createLinearGradient(0, 0, 0, 320);
-            gradient.addColorStop(0, pal.eqTop);
-            gradient.addColorStop(1, pal.eqBottom);
+            const strokeColor = isPositive ? pal.eqPosStroke : pal.eqNegStroke;
+
+            const ddText = maxDrawdown > 0 ? '-' + formatCurrency(maxDrawdown) : formatCurrency(0);
+            this._setChartHeaderMeta(eq, `
+                <div class="eq-summary-pills" id="equitySummaryStats">
+                    <div class="eq-pill">
+                        <span class="eq-pill-label">Net Equity</span>
+                        <span class="eq-pill-val ${netEquity >= 0 ? 'text-success' : 'text-danger'}">${netEquity > 0 ? '+' : ''}${formatCurrency(netEquity)}</span>
+                    </div>
+                    <div class="eq-pill">
+                        <span class="eq-pill-label">Peak</span>
+                        <span class="eq-pill-val">${formatCurrency(peakEquity)}</span>
+                    </div>
+                    <div class="eq-pill">
+                        <span class="eq-pill-label">Max DD</span>
+                        <span class="eq-pill-val ${maxDrawdown > 0 ? 'text-danger' : ''}">${ddText}</span>
+                    </div>
+                    <div class="eq-pill">
+                        <span class="eq-pill-label">Trades</span>
+                        <span class="eq-pill-val">${tradeCount || numeric.length}</span>
+                    </div>
+                </div>`);
+
+            const makeAreaGrad = (chart) => {
+                const area = chart && chart.chartArea;
+                const topY = area ? area.top : 0;
+                const botY = area ? area.bottom : (eq.clientHeight || 340);
+                const grad = ctx.createLinearGradient(0, topY, 0, Math.max(topY + 40, botY));
+                if (isPositive) {
+                    grad.addColorStop(0, pal.eqPosTop);
+                    grad.addColorStop(0.62, pal.eqPosMid);
+                    grad.addColorStop(1, pal.eqPosBottom);
+                } else {
+                    grad.addColorStop(0, pal.eqNegTop);
+                    grad.addColorStop(0.62, pal.eqNegMid);
+                    grad.addColorStop(1, pal.eqNegBottom);
+                }
+                return grad;
+            };
+
+            const lastIdx = numeric.length - 1;
+            const eqTooltip = this._tooltip();
+            eqTooltip.callbacks = {
+                title: items => {
+                    const item = items && items[0];
+                    if (!item) return '';
+                    const sym = symbols[item.dataIndex];
+                    return sym ? `${item.label} · ${sym}` : item.label;
+                },
+                label: item => {
+                    const eqVal = Number(item.parsed.y) || 0;
+                    return ` Equity: ${eqVal > 0 ? '+' : ''}${formatCurrency(eqVal)}`;
+                },
+                afterLabel: item => {
+                    if (!deltas || deltas[item.dataIndex] === undefined) return '';
+                    const d = Number(deltas[item.dataIndex]) || 0;
+                    return ` Trade P/L: ${d > 0 ? '+' : ''}${formatCurrency(d)}`;
+                }
+            };
+
             this.charts.equity = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels,
                     datasets: [{
                         data: numeric,
-                        borderColor: pal.accent,
-                        backgroundColor: gradient,
-                        borderWidth: 2.5,
+                        borderColor: strokeColor,
+                        backgroundColor: context => makeAreaGrad(context.chart),
+                        borderWidth: 2.75,
                         fill: true,
-                        tension: 0.35,
-                        pointRadius: numeric.length <= 2 ? 4 : 0,
-                        pointHoverRadius: 5,
-                        pointBackgroundColor: pal.accent,
-                        pointHoverBackgroundColor: pal.accent,
-                        pointHoverBorderColor: pal.light ? '#0F172A' : '#fff'
+                        tension: 0.34,
+                        cubicInterpolationMode: 'monotone',
+                        pointRadius: context => (numeric.length <= 2 || context.dataIndex === lastIdx ? 4.5 : 0),
+                        pointBorderWidth: context => (numeric.length <= 2 || context.dataIndex === lastIdx ? 2 : 0),
+                        pointBorderColor: pal.pointRing,
+                        pointBackgroundColor: strokeColor,
+                        pointHoverRadius: 6,
+                        pointHoverBorderWidth: 2.5,
+                        pointHoverBackgroundColor: strokeColor,
+                        pointHoverBorderColor: pal.pointRing
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    devicePixelRatio: dpr,
                     interaction: { intersect: false, mode: 'index' },
-                    plugins: { legend: { display: false }, tooltip: this._tooltip() },
+                    layout: { padding: { top: 8, right: 12, bottom: 2, left: 2 } },
+                    plugins: { legend: { display: false }, tooltip: eqTooltip },
                     scales: {
-                        x: { grid: { display: false }, border: { display: false }, ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 } },
-                        y: {
-                            grid: { color: pal.grid },
+                        x: {
+                            grid: { display: false },
                             border: { display: false },
-                            grace: allZero ? undefined : '10%',
+                            ticks: {
+                                color: pal.axisText,
+                                font: axisFont,
+                                padding: 10,
+                                maxTicksLimit: 7,
+                                maxRotation: 0
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: c => (c.tick && c.tick.value === 0 ? pal.zeroGrid : pal.grid),
+                                lineWidth: c => (c.tick && c.tick.value === 0 ? 1.5 : 1)
+                            },
+                            border: { display: false },
+                            grace: allZero ? undefined : '12%',
                             suggestedMin: allZero ? -10 : undefined,
                             suggestedMax: allZero ? 10 : undefined,
-                            ticks: { color: pal.muted, font: { size: 10 }, maxTicksLimit: 5, callback: v => this._axisMoney(v) }
+                            ticks: {
+                                color: pal.axisText,
+                                font: axisFont,
+                                padding: 10,
+                                maxTicksLimit: 6,
+                                callback: v => this._axisMoney(v)
+                            }
                         }
                     }
-                }
+                },
+                plugins: [tvCrosshairPlugin]
             });
         }
+
         const wl = document.getElementById('winLossChart');
         if (wl) {
             this._destroyCanvasChart(wl);
             const d = analytics.getWinLossDistribution(trades);
+            const rawCounts = d.data || [0, 0, 0];
+            const wins = rawCounts[0] || 0;
+            const losses = rawCounts[1] || 0;
+            const be = rawCounts[2] || 0;
+            const wlLabels = be > 0 ? ['Wins', 'Losses', 'Breakeven'] : ['Wins', 'Losses'];
+            const wlData = be > 0 ? [wins, losses, be] : [wins, losses];
+            const wlColors = be > 0 ? [pal.green, pal.red, pal.gray] : [pal.green, pal.red];
+            const ratio = losses > 0 ? `${(wins / losses).toFixed(2)} W/L` : (wins > 0 ? 'Unbeaten' : '0 trades');
+            this._setChartHeaderMeta(wl, `<span class="chart-header-badge">${wins}W · ${losses}L${be > 0 ? ` · ${be}BE` : ''} · ${ratio}</span>`);
             this.charts.wl = new Chart(wl.getContext('2d'), {
                 type: 'doughnut',
-                data: { labels: d.labels, datasets: [{ data: d.data, backgroundColor: [pal.green, pal.red, pal.gray], borderWidth: 0, borderRadius: 6, spacing: 2, hoverOffset: 8 }] },
+                data: {
+                    labels: wlLabels,
+                    datasets: [{
+                        data: wlData,
+                        backgroundColor: wlColors,
+                        borderColor: pal.light ? 'rgba(241, 245, 250, 0.7)' : 'rgba(13, 15, 19, 0.7)',
+                        borderWidth: 2,
+                        borderRadius: 7,
+                        spacing: 3,
+                        hoverOffset: 8
+                    }]
+                },
                 options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '76%',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    devicePixelRatio: dpr,
+                    cutout: '74%',
+                    layout: { padding: { top: 6, bottom: 2 } },
                     plugins: {
-                        legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 6, boxHeight: 6, padding: 16, color: pal.text, font: { size: 11 } } },
-                        tooltip: { ...this._tooltip(false), callbacks: { label: c => ` ${c.label}: ${c.parsed} trades` } }
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                boxWidth: 8,
+                                boxHeight: 8,
+                                padding: 18,
+                                color: pal.axisText,
+                                font: { family: "'Inter', -apple-system, sans-serif", size: 12, weight: '600' },
+                                generateLabels: chart => {
+                                    const ds = chart.data.datasets[0];
+                                    return (chart.data.labels || []).map((lbl, idx) => ({
+                                        text: `${lbl} (${ds.data[idx] || 0})`,
+                                        fillStyle: ds.backgroundColor[idx],
+                                        strokeStyle: ds.backgroundColor[idx],
+                                        fontColor: pal.axisText,
+                                        hidden: !chart.getDataVisibility(idx),
+                                        index: idx
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            ...this._tooltip(false),
+                            callbacks: {
+                                label: c => {
+                                    const sum = (wlData || []).reduce((a, b) => a + b, 0);
+                                    const share = sum ? Math.round((c.parsed / sum) * 100) : 0;
+                                    return ` ${c.label}: ${c.parsed} trades (${share}%)`;
+                                }
+                            }
+                        }
                     }
                 },
                 plugins: [centerTextPlugin]
             });
         }
+
         const st = document.getElementById('strategyChart');
         if (st) {
             const d = analytics.getPerformanceByStrategy(trades);
-            this.charts.st = this._bar(st.getContext('2d'), { labels: d.labels, data: d.data, colors: d.data.map((_, i) => pal.indigo[i % pal.indigo.length]) });
+            let bestIdx = -1;
+            (d.data || []).forEach((v, idx) => {
+                if (bestIdx === -1 || v > d.data[bestIdx]) bestIdx = idx;
+            });
+            if (bestIdx >= 0 && d.labels[bestIdx]) {
+                const bv = Number(d.data[bestIdx]) || 0;
+                this._setChartHeaderMeta(st, `<span class="chart-header-badge ${bv >= 0 ? 'is-pos' : 'is-neg'}">Top: ${esc(d.labels[bestIdx])} (${bv > 0 ? '+' : ''}${this._axisMoney(bv)})</span>`);
+            } else {
+                this._setChartHeaderMeta(st, '');
+            }
+            this.charts.st = this._bar(st.getContext('2d'), {
+                labels: d.labels,
+                data: d.data,
+                semantic: true,
+                showValues: true
+            });
         }
+
         const dw = document.getElementById('dayOfWeekChart');
         if (dw) {
             const d = analytics.getProfitByDayOfWeek(trades);
-            this.charts.dw = this._bar(dw.getContext('2d'), { labels: d.labels, data: d.data, colors: this._signColors(d.data), allLabels: true });
+            const fullDays = d.labels || [];
+            const shortDays = fullDays.map(name => String(name).slice(0, 3));
+            let bestDayIdx = -1;
+            (d.data || []).forEach((v, idx) => {
+                if (bestDayIdx === -1 || v > d.data[bestDayIdx]) bestDayIdx = idx;
+            });
+            if (bestDayIdx >= 0 && fullDays[bestDayIdx]) {
+                const bv = Number(d.data[bestDayIdx]) || 0;
+                this._setChartHeaderMeta(dw, `<span class="chart-header-badge ${bv >= 0 ? 'is-pos' : 'is-neg'}">Best: ${esc(fullDays[bestDayIdx])} (${bv > 0 ? '+' : ''}${this._axisMoney(bv)})</span>`);
+            } else {
+                this._setChartHeaderMeta(dw, '');
+            }
+            this.charts.dw = this._bar(dw.getContext('2d'), {
+                labels: shortDays,
+                tooltipLabels: fullDays,
+                data: d.data,
+                allLabels: true,
+                semantic: true,
+                showValues: true
+            });
         }
+
         const ls = document.getElementById('longShortChart');
         if (ls) {
             const d = analytics.getLongVsShortPerformance(trades);
-            this.charts.ls = this._bar(ls.getContext('2d'), { labels: d.labels, data: d.data, colors: this._signColors(d.data), horizontal: true });
+            const longPL = Number((d.data && d.data[0]) || 0);
+            const shortPL = Number((d.data && d.data[1]) || 0);
+            const lead = longPL >= shortPL ? 'Long leads' : 'Short leads';
+            const netBias = longPL + shortPL;
+            this._setChartHeaderMeta(ls, `<span class="chart-header-badge ${netBias >= 0 ? 'is-pos' : 'is-neg'}">${lead} · Net ${netBias > 0 ? '+' : ''}${this._axisMoney(netBias)}</span>`);
+            this.charts.ls = this._bar(ls.getContext('2d'), {
+                labels: d.labels,
+                data: d.data,
+                horizontal: true,
+                semantic: true,
+                showValues: true
+            });
         }
+
         this.resizeActiveCharts();
+        setTimeout(() => this.resizeActiveCharts(), 650);
     }
 
     renderAnalyticsBreakdown(tradeList) {
@@ -601,31 +1032,52 @@ class Dashboard {
         }
         this.renderAnalyticsBreakdown(trades);
         const pal = tvChartPalette();
+        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s => String(s ?? ''));
+
         const mo = document.getElementById('monthlyChart');
         if (mo) {
             const d = analytics.getMonthlyPerformance(trades);
-            this.analyticsCharts.mo = this._bar(mo.getContext('2d'), { labels: d.labels, data: d.data, colors: this._signColors(d.data) });
+            let bestMo = -1;
+            (d.data || []).forEach((v, i) => { if (bestMo === -1 || v > d.data[bestMo]) bestMo = i; });
+            if (bestMo >= 0 && d.labels[bestMo]) {
+                const bv = Number(d.data[bestMo]) || 0;
+                this._setChartHeaderMeta(mo, `<span class="chart-header-badge ${bv >= 0 ? 'is-pos' : 'is-neg'}">Best: ${esc(d.labels[bestMo])} (${bv > 0 ? '+' : ''}${this._axisMoney(bv)})</span>`);
+            }
+            this.analyticsCharts.mo = this._bar(mo.getContext('2d'), { labels: d.labels, data: d.data, semantic: true, showValues: true });
         }
         const dp = document.getElementById('dailyPLChart');
         if (dp) {
             const d = analytics.getDailyPL(trades);
-            this.analyticsCharts.dp = this._bar(dp.getContext('2d'), { labels: d.labels, data: d.data, colors: this._signColors(d.data) });
+            const greenDays = (d.data || []).filter(v => v > 0).length;
+            this._setChartHeaderMeta(dp, `<span class="chart-header-badge">${greenDays}/${(d.data || []).length} green days</span>`);
+            this.analyticsCharts.dp = this._bar(dp.getContext('2d'), { labels: d.labels, data: d.data, semantic: true, showValues: false });
         }
         const se = document.getElementById('sessionChart');
         if (se) {
             const d = analytics.getPerformanceBySession(trades);
-            this.analyticsCharts.se = this._bar(se.getContext('2d'), { labels: d.labels, data: d.data, colors: d.data.map((_, i) => pal.indigo[i % pal.indigo.length]) });
+            let bestSe = -1;
+            (d.data || []).forEach((v, i) => { if (bestSe === -1 || v > d.data[bestSe]) bestSe = i; });
+            if (bestSe >= 0 && d.labels[bestSe]) {
+                const bv = Number(d.data[bestSe]) || 0;
+                this._setChartHeaderMeta(se, `<span class="chart-header-badge ${bv >= 0 ? 'is-pos' : 'is-neg'}">Top: ${esc(d.labels[bestSe])} (${bv > 0 ? '+' : ''}${this._axisMoney(bv)})</span>`);
+            }
+            this.analyticsCharts.se = this._bar(se.getContext('2d'), { labels: d.labels, data: d.data, semantic: true, showValues: true });
         }
         const rr = document.getElementById('rrDistributionChart');
         if (rr) {
             const d = analytics.getRRDistribution(trades);
             this.analyticsCharts.rr = this._bar(rr.getContext('2d'), {
-                labels: d.labels, data: d.data, colors: pal.accent, money: false,
-                allLabels: true
+                labels: d.labels,
+                data: d.data,
+                semantic: false,
+                money: false,
+                allLabels: true,
+                showValues: true
             });
             this.analyticsCharts.rr.options.plugins.tooltip.callbacks = { label: c => ` ${c.parsed.y} trades` };
         }
         this.resizeActiveCharts();
+        setTimeout(() => this.resizeActiveCharts(), 650);
     }
 }
 

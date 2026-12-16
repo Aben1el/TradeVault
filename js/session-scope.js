@@ -16,6 +16,7 @@
         'tv_sb_collapsed',
         'tv_trading_plan',
         'tv_chapa_tx',
+        'tv_bg_tx',
         'tv_currency',
         'tv_timezone',
         'tv_profile_meta'
