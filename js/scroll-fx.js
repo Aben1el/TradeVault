@@ -127,64 +127,252 @@
         });
     }
 
-    // ---- 4. Delegated Pointer Spotlight Glow (Site-Wide Glass Cards) ----
-    const SPOT_SELECTOR = [
-        '.feature-card', '.t-card', '.plan-card2',
-        '.today-card:not(.today-card--balance)', '.stat-card',
-        '.trade-card', '.strategy-card', '.goal-card',
-        '.calculator-card', '.settings-card', '.score-card',
-        '.week-card', '.quote-card', '.funded-card', '.plan-card',
-        '.profile-card', '.edit-card', '.pstat', '.auth-card',
-        '.profile-fallback-card', '.badge-grid-wrap',
-        '.journal-plan-card', '.review-form-card', '.review-item',
-        '.news-stat-card', '.onb-card'
+    // ---- 4. Unified Smooth Cursor-Physics Engine (Calendar, Cards, Glass & Panels) ----
+    const TILT_TRADE_CAL = '.tv-cal-cell.has-trades';
+    const TILT_QUIET_CAL = '.tv-cal-cell:not(.empty):not(.has-trades)';
+    const TILT_AUTH_GLASS = '.auth-split-card';
+    const TILT_KPI_CARDS = [
+        '.today-card:not(.today-card--balance)', '.stat-card', '.pstat',
+        '.oa-kpi', '.news-stat-card', '.band-card', '.monthly-item',
+        '.score-card', '.week-card', '.quote-card', '.funded-card', '.onb-card'
+    ].join(', ');
+    const TILT_CONTENT_CARDS = [
+        '.trade-card', '.strategy-card', '.goal-card', '.feature-card',
+        '.t-card', '.plan-card', '.plan-card2', '.review-item',
+        '.journal-plan-card', '.review-form-card', '.calculator-card',
+        '.settings-card', '.profile-card', '.edit-card', '.badge-grid-wrap',
+        '.auth-card', '.profile-fallback-card', '.tv-cal-pop-item',
+        '.tv-mode-card', '.tv-theme-swatch-card', '.tv-theme-preview-card'
+    ].join(', ');
+    const SPOT_ONLY_PANELS = [
+        '.chart-container', '.table-container', '.insights-container',
+        '.emotion-stats', '.tv-cal', '.news-day-group', '.oa-panel'
     ].join(', ');
 
-    let spotQueued = false;
-    let spotTarget = null;
-    let spotRect = null;
-    let spotRectTime = 0;
-    let spotX = 0;
-    let spotY = 0;
+    const TILT_SELECTOR = [
+        TILT_TRADE_CAL, TILT_QUIET_CAL, TILT_AUTH_GLASS,
+        TILT_KPI_CARDS, TILT_CONTENT_CARDS, SPOT_ONLY_PANELS
+    ].join(', ');
 
-    function flushCardSpotlight() {
-        spotQueued = false;
-        const card = spotTarget;
-        if (!card || !card.isConnected) return;
-        const now = performance.now();
-        if (!spotRect || (now - spotRectTime) > 250) {
-            spotRect = card.getBoundingClientRect();
-            spotRectTime = now;
+    const REST_STATE = { cx: 50, cy: 50, rx: 0, ry: 0, lift: 0, scale: 1 };
+    const activeSurfaces = new Map();
+    let currentHovered = null;
+    let surfaceRaf = 0;
+    let lastFrameTime = 0;
+
+    function getSurfaceConfig(el) {
+        if (!el || !el.matches) return null;
+        if (el.matches(TILT_TRADE_CAL)) {
+            return { tilt: 5.5, lift: 4.5, scale: 1.045, speed: 15, perspective: 600, hasTilt: true };
         }
-        const r = spotRect;
-        if (!r || !r.width || !r.height) return;
-        const x = Math.max(0, Math.min(100, ((spotX - r.left) / r.width) * 100));
-        const y = Math.max(0, Math.min(100, ((spotY - r.top) / r.height) * 100));
-        card.style.setProperty('--mx', `${x.toFixed(1)}%`);
-        card.style.setProperty('--my', `${y.toFixed(1)}%`);
+        if (el.matches(TILT_QUIET_CAL)) {
+            return { tilt: 3.0, lift: 2.5, scale: 1.028, speed: 15, perspective: 600, hasTilt: true };
+        }
+        if (el.matches(TILT_AUTH_GLASS)) {
+            return { tilt: 1.8, lift: 2.0, scale: 1.006, speed: 9.5, perspective: 960, hasTilt: true };
+        }
+        if (el.matches(TILT_KPI_CARDS)) {
+            return { tilt: 3.2, lift: 3.5, scale: 1.022, speed: 12.5, perspective: 720, hasTilt: true };
+        }
+        if (el.matches(TILT_CONTENT_CARDS)) {
+            return { tilt: 2.2, lift: 3.5, scale: 1.012, speed: 11.5, perspective: 820, hasTilt: true };
+        }
+        return { tilt: 0, lift: 0, scale: 1, speed: 10.5, perspective: 0, hasTilt: false };
+    }
+
+    function stepSurfaceFallback(cur, tgt, dtMs, speed) {
+        const dtSec = Math.max(0.001, Math.min(0.05, (dtMs || 16.67) / 1000));
+        const a = 1 - Math.exp(-(speed || 13) * dtSec);
+        const next = {
+            cx: cur.cx + (tgt.cx - cur.cx) * a,
+            cy: cur.cy + (tgt.cy - cur.cy) * a,
+            rx: cur.rx + (tgt.rx - cur.rx) * a,
+            ry: cur.ry + (tgt.ry - cur.ry) * a,
+            lift: cur.lift + (tgt.lift - cur.lift) * a,
+            scale: cur.scale + (tgt.scale - cur.scale) * a
+        };
+        const settled =
+            Math.abs(tgt.cx - next.cx) < 0.08 &&
+            Math.abs(tgt.cy - next.cy) < 0.08 &&
+            Math.abs(tgt.rx - next.rx) < 0.025 &&
+            Math.abs(tgt.ry - next.ry) < 0.025 &&
+            Math.abs(tgt.lift - next.lift) < 0.03 &&
+            Math.abs(tgt.scale - next.scale) < 0.0004;
+        return { next: settled ? { ...tgt } : next, settled };
+    }
+
+    function computeSurfaceTarget(px, py, cfg) {
+        const ml = window.tvMotionLogic;
+        if (ml && typeof ml.computePointerTiltTarget === 'function') {
+            return ml.computePointerTiltTarget(px, py, cfg.tilt, cfg.lift, cfg.scale);
+        }
+        const u = clampNum(px, 0, 1);
+        const v = clampNum(py, 0, 1);
+        return {
+            cx: Number((u * 100).toFixed(2)),
+            cy: Number((v * 100).toFixed(2)),
+            rx: Number(((0.5 - v) * cfg.tilt * 2).toFixed(3)),
+            ry: Number(((u - 0.5) * cfg.tilt * 2).toFixed(3)),
+            lift: cfg.lift,
+            scale: cfg.scale
+        };
+    }
+
+    function paintSurface(el, state, cfg) {
+        const xStr = `${state.cx.toFixed(2)}%`;
+        const yStr = `${state.cy.toFixed(2)}%`;
+        el.style.setProperty('--mx', xStr);
+        el.style.setProperty('--my', yStr);
+        el.style.setProperty('--cx', xStr);
+        el.style.setProperty('--cy', yStr);
+        if (cfg.hasTilt) {
+            el.style.transform = `perspective(${cfg.perspective}px) translate3d(0, ${(-state.lift).toFixed(2)}px, 0) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg) scale3d(${state.scale.toFixed(4)}, ${state.scale.toFixed(4)}, 1)`;
+        }
+    }
+
+    function tickSurfaces(now) {
+        surfaceRaf = 0;
+        if (reducedMotion()) {
+            activeSurfaces.clear();
+            return;
+        }
+        const dtMs = lastFrameTime ? (now - lastFrameTime) : 16.67;
+        lastFrameTime = now;
+        const ml = window.tvMotionLogic;
+
+        let needsNext = false;
+        activeSurfaces.forEach((entry, el) => {
+            if (!el.isConnected) {
+                activeSurfaces.delete(el);
+                return;
+            }
+            const res = (ml && typeof ml.stepPointerSurfaceState === 'function')
+                ? ml.stepPointerSurfaceState(entry.current, entry.target, dtMs, entry.cfg.speed)
+                : stepSurfaceFallback(entry.current, entry.target, dtMs, entry.cfg.speed);
+            entry.current = res.next;
+            paintSurface(el, entry.current, entry.cfg);
+
+            if (res.settled && !entry.active) {
+                el.classList.remove('tv-cursor-active');
+                el.classList.remove('is-hover');
+                if (entry.cfg.hasTilt) el.style.transform = '';
+                activeSurfaces.delete(el);
+            } else if (!res.settled) {
+                needsNext = true;
+            }
+        });
+
+        if (needsNext) {
+            surfaceRaf = requestAnimationFrame(tickSurfaces);
+        } else {
+            lastFrameTime = 0;
+        }
+    }
+
+    function ensureSurfaceLoop() {
+        if (!surfaceRaf && activeSurfaces.size > 0 && !reducedMotion()) {
+            lastFrameTime = performance.now();
+            surfaceRaf = requestAnimationFrame(tickSurfaces);
+        }
+    }
+
+    function releaseSurface(el) {
+        if (!el) return;
+        const entry = activeSurfaces.get(el);
+        if (!entry) return;
+        entry.active = false;
+        entry.rect = null;
+        entry.target = {
+            cx: entry.current.cx,
+            cy: entry.current.cy,
+            rx: 0,
+            ry: 0,
+            lift: 0,
+            scale: 1
+        };
+        el.classList.remove('is-hover');
+        ensureSurfaceLoop();
+    }
+
+    function activateAndUpdateSurface(el, clientX, clientY) {
+        let entry = activeSurfaces.get(el);
+        const now = performance.now();
+        if (!entry) {
+            const cfg = getSurfaceConfig(el);
+            if (!cfg) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const px = clampNum((clientX - r.left) / r.width, 0, 1);
+            const py = clampNum((clientY - r.top) / r.height, 0, 1);
+            entry = {
+                cfg,
+                active: true,
+                rect: r,
+                rectTime: now,
+                current: { ...REST_STATE, cx: px * 100, cy: py * 100 },
+                target: computeSurfaceTarget(px, py, cfg)
+            };
+            activeSurfaces.set(el, entry);
+            if (cfg.hasTilt) el.classList.add('tv-cursor-active');
+            el.classList.add('is-hover');
+        } else {
+            entry.active = true;
+            if (entry.cfg.hasTilt) el.classList.add('tv-cursor-active');
+            el.classList.add('is-hover');
+            if (!entry.rect || (now - entry.rectTime) > 180) {
+                entry.rect = el.getBoundingClientRect();
+                entry.rectTime = now;
+            }
+            const r = entry.rect;
+            if (!r || !r.width || !r.height) return;
+            const px = clampNum((clientX - r.left) / r.width, 0, 1);
+            const py = clampNum((clientY - r.top) / r.height, 0, 1);
+            entry.target = computeSurfaceTarget(px, py, entry.cfg);
+        }
+        ensureSurfaceLoop();
     }
 
     function bindCardSpotlights() {
         if (reducedMotion() || window.__tvSpotDelegated) return;
         window.__tvSpotDelegated = true;
+
         document.addEventListener('pointermove', (e) => {
             if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-            const target = e.target && e.target.closest ? e.target.closest(SPOT_SELECTOR) : null;
-            if (!target) {
-                spotTarget = null;
-                spotRect = null;
-                return;
+            const raw = e.target && e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+            if (raw !== currentHovered) {
+                releaseSurface(currentHovered);
+                currentHovered = raw;
             }
-            if (target !== spotTarget) {
-                spotTarget = target;
-                spotRect = null;
+            if (currentHovered) {
+                activateAndUpdateSurface(currentHovered, e.clientX, e.clientY);
             }
-            spotX = e.clientX;
-            spotY = e.clientY;
-            if (!spotQueued) {
-                spotQueued = true;
-                requestAnimationFrame(flushCardSpotlight);
+        }, { passive: true });
+
+        document.addEventListener('pointerdown', () => {
+            // Brief tactile press resets lift/tilt cleanly via CSS :active while active
+            if (currentHovered) {
+                const entry = activeSurfaces.get(currentHovered);
+                if (entry && entry.cfg.hasTilt) {
+                    entry.target = { ...entry.target, lift: 0.5, scale: 0.985, rx: 0, ry: 0 };
+                    ensureSurfaceLoop();
+                }
             }
+        }, { passive: true });
+
+        const relaxAll = () => {
+            if (currentHovered) {
+                releaseSurface(currentHovered);
+                currentHovered = null;
+            }
+            activeSurfaces.forEach((entry, el) => releaseSurface(el));
+        };
+        document.addEventListener('pointerleave', relaxAll, { passive: true });
+        window.addEventListener('blur', relaxAll, { passive: true });
+        window.addEventListener('scroll', () => {
+            activeSurfaces.forEach((entry) => { entry.rect = null; });
+        }, { passive: true });
+        window.addEventListener('resize', () => {
+            activeSurfaces.forEach((entry) => { entry.rect = null; });
         }, { passive: true });
     }
 
@@ -437,14 +625,12 @@
 
     let scrollSettleTimer = null;
     window.addEventListener('scroll', () => {
-        spotRect = null;
         onScroll();
         if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
         scrollSettleTimer = setTimeout(syncViewportReveals, 180);
     }, { passive: true });
 
     window.addEventListener('resize', () => {
-        spotRect = null;
         onScroll();
         refreshReveals();
     }, { passive: true });

@@ -473,6 +473,13 @@ html[data-theme="light"] .filter-select:not(:focus):hover {
 .today-card,
 .stat-card,
 .pstat,
+.oa-kpi,
+.oa-panel,
+.monthly-item,
+.band-card,
+.chart-container,
+.table-container,
+.tv-cal,
 .trade-card,
 .strategy-card,
 .goal-card,
@@ -500,6 +507,13 @@ html[data-theme="light"] .filter-select:not(:focus):hover {
 .today-card:not(.today-card--balance),
 .stat-card,
 .pstat,
+.oa-kpi,
+.oa-panel,
+.monthly-item,
+.band-card,
+.chart-container,
+.table-container,
+.tv-cal,
 .trade-card,
 .strategy-card,
 .goal-card,
@@ -527,6 +541,14 @@ html[data-theme="light"] .filter-select:not(:focus):hover {
 .today-card:not(.today-card--balance)::after,
 .stat-card::after,
 .pstat::after,
+.oa-kpi::after,
+.oa-panel::after,
+.monthly-item::after,
+.band-card::after,
+.chart-container::after,
+.table-container::after,
+.tv-cal::after,
+.auth-split-card::after,
 .trade-card::after,
 .strategy-card::after,
 .goal-card::after,
@@ -556,15 +578,23 @@ html[data-theme="light"] .filter-select:not(:focus):hover {
     opacity: 0;
     background: radial-gradient(
         340px circle at var(--mx, 50%) var(--my, 35%),
-        rgba(255, 255, 255, 0.13),
-        transparent 60%
+        rgba(255, 255, 255, 0.14),
+        transparent 62%
     );
-    transition: opacity 0.28s ease;
+    transition: opacity 0.3s ease;
     z-index: 1;
 }
 html[data-theme="light"] .today-card:not(.today-card--balance)::after,
 html[data-theme="light"] .stat-card::after,
 html[data-theme="light"] .pstat::after,
+html[data-theme="light"] .oa-kpi::after,
+html[data-theme="light"] .oa-panel::after,
+html[data-theme="light"] .monthly-item::after,
+html[data-theme="light"] .band-card::after,
+html[data-theme="light"] .chart-container::after,
+html[data-theme="light"] .table-container::after,
+html[data-theme="light"] .tv-cal::after,
+html[data-theme="light"] .auth-split-card::after,
 html[data-theme="light"] .trade-card::after,
 html[data-theme="light"] .strategy-card::after,
 html[data-theme="light"] .goal-card::after,
@@ -588,13 +618,27 @@ html[data-theme="light"] .plan-card::after,
 html[data-theme="light"] .plan-card2::after {
     background: radial-gradient(
         340px circle at var(--mx, 50%) var(--my, 35%),
-        rgba(255, 255, 255, 0.34),
+        rgba(255, 255, 255, 0.36),
         transparent 62%
     );
+}
+.tv-cal::after,
+.chart-container::after,
+.table-container::after,
+.oa-panel::after {
+    z-index: 0;
 }
 .today-card:not(.today-card--balance):hover::after,
 .stat-card:hover::after,
 .pstat:hover::after,
+.oa-kpi:hover::after,
+.oa-panel:hover::after,
+.monthly-item:hover::after,
+.band-card:hover::after,
+.chart-container:hover::after,
+.table-container:hover::after,
+.tv-cal:hover::after,
+.auth-split-card:hover::after,
 .trade-card:hover::after,
 .strategy-card:hover::after,
 .goal-card:hover::after,
@@ -839,9 +883,9 @@ html[data-theme="light"] body .auth-card:hover {
 .plan-card2 {
     transition: transform 0.28s var(--tv-ease-spring), box-shadow 0.28s ease, background 0.28s ease !important;
 }
-.t-card:hover,
-.t-card.reveal.revealed:hover,
-.plan-card2:hover {
+.t-card:not(.tv-cursor-active):hover,
+.t-card.reveal.revealed:not(.tv-cursor-active):hover,
+.plan-card2:not(.tv-cursor-active):hover {
     transform: translateY(-5px) !important;
 }
 
@@ -891,9 +935,9 @@ html[data-theme="light"] body .auth-card:hover {
     transform: translateY(-3px);
 }
 
-.trade-card:hover,
-.strategy-card:hover,
-.goal-card:hover {
+.trade-card:not(.tv-cursor-active):hover,
+.strategy-card:not(.tv-cursor-active):hover,
+.goal-card:not(.tv-cursor-active):hover {
     transform: translateY(-4px) scale(1.012) !important;
 }
 
@@ -1099,18 +1143,21 @@ html[data-theme="light"] body .news-day-group:hover {
     transform: scaleY(1.16);
 }
 
-.tv-cal-cell.has-trades {
-    transition: transform 0.22s var(--tv-ease-spring), box-shadow 0.22s ease !important;
-}
-.tv-cal-cell.has-trades:hover {
-    transform: translateY(-3px) scale(1.035) !important;
-}
+/* Calendar cell cursor-tracked tilt & spotlight live in css/calendar.css */
 
 .toast {
     transition: transform 0.24s var(--tv-ease-spring), opacity 0.24s ease, box-shadow 0.24s ease;
 }
 .toast:hover {
     transform: translateY(-2px);
+}
+
+/* Unified rAF cursor physics override — keeps CSS from fighting live transform frames */
+html body .tv-cursor-active,
+html body .tv-cal-cell.tv-cursor-active,
+.tv-cursor-active {
+    transition-property: box-shadow, background, border-color, color, opacity !important;
+    will-change: transform;
 }
 
 /* ============ 8. ACCESSIBILITY: REDUCED MOTION ============ */
@@ -1138,7 +1185,8 @@ html[data-theme="light"] body .news-day-group:hover {
     .goal-card:hover,
     .recent-row:hover,
     .tv-cal-cell.has-trades:hover,
-    .news-row-btn:hover {
+    .news-row-btn:hover,
+    .tv-cursor-active {
         transition: none !important;
         transform: none !important;
     }

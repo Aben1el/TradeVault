@@ -101,7 +101,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         }
     }
 
-    function recordPending({ txRef, userId, email, amount, currency, checkoutUrl }) {
+    function recordPending({ txRef, userId, email, amount, currency, billingCycle = 'monthly', durationDays = 30, checkoutUrl }) {
         prunePending();
         const entry = {
             txRef: String(txRef),
@@ -109,6 +109,8 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
             email: String(email || '').trim().toLowerCase(),
             amount: Number(amount) || 0,
             currency: String(currency || 'ETB').toUpperCase(),
+            billingCycle: String(billingCycle || 'monthly'),
+            durationDays: Number(durationDays) > 0 ? Number(durationDays) : 30,
             checkoutUrl: String(checkoutUrl || ''),
             createdAt: now()
         };
@@ -147,23 +149,60 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         return { ok: true, entry: null };
     }
 
-    function grantEntitlement({ userId, email, plan = 'pro', txRef = '', amount = 0, currency = 'ETB', gateway = 'gateway' }) {
+    function grantEntitlement({ userId, email, plan = 'pro', billingCycle = 'monthly', durationDays = 0, expiresAt = null, txRef = '', amount = 0, currency = 'ETB', gateway = 'gateway' }) {
         const uid = String(userId || '').trim();
         if (!uid) return null;
+        const curNow = now();
+        const existing = entitled.get(uid);
+        let resolvedExpiresAt = Number.isFinite(Number(expiresAt)) && Number(expiresAt) > 0 ? Number(expiresAt) : null;
+        const days = Number(durationDays);
+        if (!resolvedExpiresAt && Number.isFinite(days) && days > 0) {
+            const baseMs = (existing && Number(existing.expiresAt) > curNow) ? Number(existing.expiresAt) : curNow;
+            resolvedExpiresAt = Math.round(baseMs + days * 24 * 60 * 60 * 1000);
+        }
         const record = {
             userId: uid,
             email: String(email || '').trim().toLowerCase(),
             plan: String(plan || 'pro').toLowerCase(),
+            billingCycle: String(billingCycle || 'monthly'),
+            durationDays: Number.isFinite(days) && days > 0 ? days : 0,
+            expiresAt: resolvedExpiresAt,
             txRef: String(txRef || ''),
             amount: Number(amount) || 0,
             currency: String(currency || 'ETB').toUpperCase(),
             gateway: String(gateway || 'gateway'),
-            verifiedAt: now()
+            verifiedAt: curNow,
+            subscriptionEmailSentTxRef: (existing && existing.subscriptionEmailSentTxRef) || ''
         };
         entitled.set(uid, record);
         if (txRef) pending.delete(String(txRef));
         persist();
         return record;
+    }
+
+    function claimSubscriptionEmailDispatch(userId, txRef) {
+        const uid = String(userId || '').trim();
+        const ref = String(txRef || '').trim();
+        if (!uid || !ref) return false;
+        const record = entitled.get(uid);
+        if (!record) return false;
+        if (record.subscriptionEmailSentTxRef === ref) return false;
+        record.subscriptionEmailSentTxRef = ref;
+        entitled.set(uid, record);
+        persist();
+        return true;
+    }
+
+    function clearSubscriptionEmailDispatch(userId, txRef) {
+        const uid = String(userId || '').trim();
+        const ref = String(txRef || '').trim();
+        if (!uid || !ref) return false;
+        const record = entitled.get(uid);
+        if (!record || record.subscriptionEmailSentTxRef !== ref) return false;
+        record.subscriptionEmailSentTxRef = '';
+        entitled.set(uid, record);
+        persist();
+        return true;
     }
 
     function redeemAccessCode({ code, userId, email, extraHashes = [] }) {
@@ -224,6 +263,15 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         return entitled.get(uid) || null;
     }
 
+    function isEntitlementActive(userId, atMs = now()) {
+        const record = getEntitlement(userId);
+        if (!record) return false;
+        const plan = String(record.plan || '').trim().toLowerCase();
+        if (plan !== 'pro' && plan !== 'owner' && plan !== 'paid' && plan !== 'active') return false;
+        if (record.expiresAt === null || record.expiresAt === undefined) return true;
+        return Number(atMs) < Number(record.expiresAt);
+    }
+
     function getLatestPendingForUser(userId) {
         prunePending();
         const uid = String(userId || '').trim();
@@ -239,6 +287,15 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         return latest;
     }
 
+    function getSnapshot() {
+        prunePending();
+        return {
+            pending: Array.from(pending.values()),
+            entitled: Array.from(entitled.values()),
+            redeemedCodes: Array.from(redeemedCodes.values())
+        };
+    }
+
     load();
 
     return {
@@ -246,9 +303,13 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         getPending,
         verifyOwnership,
         grantEntitlement,
+        claimSubscriptionEmailDispatch,
+        clearSubscriptionEmailDispatch,
         redeemAccessCode,
         getEntitlement,
-        getLatestPendingForUser
+        isEntitlementActive,
+        getLatestPendingForUser,
+        getSnapshot
     };
 }
 

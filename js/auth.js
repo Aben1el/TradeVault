@@ -5,10 +5,10 @@
 
     function sanitizeNextTarget(raw) {
         if (typeof L.sanitizeNextTarget === 'function') return L.sanitizeNextTarget(raw);
-        if (!raw || typeof raw !== 'string') return 'index.html#journal';
+        if (!raw || typeof raw !== 'string') return 'index.html#dashboard';
         const val = raw.trim();
-        if (val === 'profile.html' || val === 'index.html' || val === 'index.html#journal') return val;
-        return 'index.html#journal';
+        if (val === 'profile.html' || val === 'index.html' || val === 'index.html#dashboard' || val === 'index.html#journal') return val;
+        return 'index.html#dashboard';
     }
 
     function waitForClient(timeoutMs = 7000) {
@@ -559,6 +559,9 @@
                 await bestEffortUpsertProfile(client, user, profileFields || {});
             }
             applyPersistencePreference(!$('rememberMe') || $('rememberMe').checked);
+            if (typeof window.tvTrack === 'function') {
+                window.tvTrack(profileFields ? 'signup' : 'login', { section: 'auth' }).catch(() => {});
+            }
             try { sessionStorage.removeItem('tv_oauth_next'); } catch (e) {}
             location.href = nextTarget;
         }

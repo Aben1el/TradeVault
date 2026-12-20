@@ -35,6 +35,7 @@
     });
 
     if (!client) {
+        document.body.classList.remove('is-profile-loading');
         if ($('profileWrap')) $('profileWrap').style.display = 'none';
         if ($('profileFallbackWrap')) $('profileFallbackWrap').style.display = 'block';
         if ($('switchAccountBtn')) $('switchAccountBtn').onclick = () => { location.href = 'auth.html?next=profile.html'; };
@@ -700,7 +701,13 @@
     }
     $('logoutBtn').onclick = () => signOutTo('index.html');
 
-    await loadProfile();
-    await loadStats();
+    try {
+        await loadProfile();
+        await loadStats();
+    } finally {
+        document.body.classList.remove('is-profile-loading');
+        const pw = $('profileWrap');
+        if (pw) pw.classList.add('tv-skel-reveal');
+    }
     window.dispatchEvent(new Event('tv-profile-loaded'));
 })();

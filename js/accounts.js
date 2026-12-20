@@ -488,7 +488,14 @@
 
     window.addEventListener('tv-scope-changed', () => {
         window.tvAccountsList = [];
-        renderSwitcher();
+        const setList = document.getElementById('settingsAccountsList');
+        if (setList && window.tvSkeleton && typeof window.tvSkeleton.html === 'function') {
+            setList.innerHTML = window.tvSkeleton.html('settings-accounts');
+        } else {
+            renderSwitcher();
+        }
+        if (typeof trades !== 'undefined') trades._loadedOnce = false;
+        if (typeof reviews !== 'undefined') reviews._loadedOnce = false;
     });
     window.addEventListener('tv-client-ready', () => ensureAccounts());
     window.addEventListener('tv-navbar-ready', () => renderSwitcher());

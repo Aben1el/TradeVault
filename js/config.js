@@ -1,12 +1,21 @@
 const TV_SUPABASE_URL = 'https://lwdegtvvlwcrocjajzvd.supabase.co';
 const TV_SUPABASE_ANON_KEY = 'sb_publishable_fVqLhHfCZcDg66ZBM-AXow_8VM9bzqr';
 // Optional Node API origin when hosting static files separately (e.g. GitHub Pages). Leave empty on server hosts.
-const TV_API_BASE = '';
+const TV_API_BASE = (() => {
+  const direct = '';
+  if (direct) return direct;
+  try {
+    const meta = typeof document !== 'undefined' ? document.querySelector('meta[name="tv-api-base"]') : null;
+    const content = meta ? String(meta.getAttribute('content') || '').trim() : '';
+    if (content && /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(content)) return content;
+  } catch (e) {}
+  return '';
+})();
 
 window.TV_API_BASE = TV_API_BASE;
 window.tvApiUrl = function (p) {
   const cleanPath = String(p || '').startsWith('/') ? String(p || '') : '/' + String(p || '');
-  const base = String(TV_API_BASE || '').trim().replace(/\/+$/, '');
+  const base = String(window.TV_API_BASE || TV_API_BASE || '').trim().replace(/\/+$/, '');
   return base ? base + cleanPath : cleanPath;
 };
 
@@ -26,9 +35,11 @@ window.tvClient = null;
         document.documentElement.dataset.theme = t === 'auto'
             ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
             : t;
+        const p = localStorage.getItem('tv_palette') || 'obsidian';
+        document.documentElement.dataset.palette = p;
     }
     const s = document.createElement('script');
-    s.src = 'js/theme.js?v=9';
+    s.src = 'js/theme.js?v=11';
     document.body.appendChild(s);
 })();
 

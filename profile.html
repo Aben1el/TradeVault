@@ -11,11 +11,20 @@
     <link rel="stylesheet" href="css/main.css?v=29">
     <link rel="stylesheet" href="css/profile.css?v=12">
     <link rel="stylesheet" href="css/theme-dark.css?v=8">
-    <link rel="stylesheet" href="css/theme-light.css?v=12">
-    <link rel="stylesheet" href="css/hover-motion.css?v=4">
+    <link rel="stylesheet" href="css/theme-light.css?v=13">
+    <link rel="stylesheet" href="css/themes-page.css?v=3">
+    <link rel="stylesheet" href="css/hover-motion.css?v=7">
+    <link rel="stylesheet" href="css/skeleton.css?v=3">
+    <script>
+        try {
+            if (localStorage.getItem('tv_theme') === 'light') document.documentElement.dataset.theme = 'light';
+            var tvPal = localStorage.getItem('tv_palette');
+            if (tvPal) document.documentElement.dataset.palette = tvPal;
+        } catch (e) {}
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
-<body class="profile-body">
+<body class="profile-body is-profile-loading">
     <div class="ambient-rays"><i class="ray ray-1"></i><i class="ray ray-2"></i><i class="ray ray-3"></i></div>
 
     <div class="profile-top">
@@ -37,6 +46,46 @@
             <div class="profile-fallback-actions">
                 <a href="auth.html?next=profile.html" class="btn btn-primary">Sign In / Switch</a>
                 <a href="index.html" class="btn btn-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-skel-overlay" id="profileSkeletonOverlay" role="status" aria-label="Loading profile">
+        <div class="tv-skel-card" style="align-items:center;text-align:center;gap:0.9rem;padding:2rem 1.5rem;">
+            <div class="tv-skel tv-skel-circle" style="width:104px;height:104px;"></div>
+            <div class="tv-skel-row-start" style="justify-content:center;">
+                <div class="tv-skel tv-skel-pill" style="width:104px;height:32px;"></div>
+                <div class="tv-skel tv-skel-pill" style="width:68px;height:32px;"></div>
+            </div>
+            <div class="tv-skel tv-skel-lg" style="width:52%;"></div>
+            <div class="tv-skel tv-skel-sm" style="width:66%;"></div>
+            <div class="tv-skel tv-skel-sm" style="width:48%;"></div>
+            <div class="tv-skel tv-skel-sm" style="width:60%;"></div>
+        </div>
+        <div class="tv-skel-stack" style="gap:1.25rem;">
+            <div class="profile-skel-stats">
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:48%;"></div><div class="tv-skel tv-skel-lg" style="width:62%;"></div></div>
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:44%;"></div><div class="tv-skel tv-skel-lg" style="width:56%;"></div></div>
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:52%;"></div><div class="tv-skel tv-skel-lg" style="width:64%;"></div></div>
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:48%;"></div><div class="tv-skel tv-skel-lg" style="width:70%;"></div></div>
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:58%;"></div><div class="tv-skel tv-skel-lg" style="width:52%;"></div></div>
+                <div class="tv-skel-card"><div class="tv-skel tv-skel-sm" style="width:42%;"></div><div class="tv-skel tv-skel-lg" style="width:48%;"></div></div>
+            </div>
+            <div class="tv-skel-card" style="gap:1rem;padding:1.6rem;">
+                <div class="tv-skel tv-skel-lg" style="width:32%;"></div>
+                <div class="tv-skel-grid-2">
+                    <div class="tv-skel-stack"><div class="tv-skel tv-skel-sm" style="width:42%;"></div><div class="tv-skel" style="height:42px;border-radius:10px;"></div></div>
+                    <div class="tv-skel-stack"><div class="tv-skel tv-skel-sm" style="width:38%;"></div><div class="tv-skel" style="height:42px;border-radius:10px;"></div></div>
+                </div>
+                <div class="tv-skel-stack"><div class="tv-skel tv-skel-sm" style="width:30%;"></div><div class="tv-skel" style="height:42px;border-radius:10px;"></div></div>
+                <div class="tv-skel-grid-2">
+                    <div class="tv-skel-stack"><div class="tv-skel tv-skel-sm" style="width:44%;"></div><div class="tv-skel" style="height:42px;border-radius:10px;"></div></div>
+                    <div class="tv-skel-stack"><div class="tv-skel tv-skel-sm" style="width:46%;"></div><div class="tv-skel" style="height:42px;border-radius:10px;"></div></div>
+                </div>
+                <div class="tv-skel-row-start" style="margin-top:0.5rem;">
+                    <div class="tv-skel tv-skel-pill" style="width:136px;height:40px;"></div>
+                    <div class="tv-skel tv-skel-pill" style="width:132px;height:40px;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -163,12 +212,13 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=11"></script>
+    <script src="js/config.js?v=12"></script>
     <script src="js/utils.js?v=4"></script>
-    <script src="js/db.js?v=22"></script>
+    <script src="js/db.js?v=26"></script>
     <script src="js/profile-logic.js?v=3"></script>
-    <script src="js/profile.js?v=6"></script>
-    <script src="js/motion-logic.js?v=2"></script>
-    <script src="js/scroll-fx.js?v=9"></script>
+    <script src="js/profile.js?v=7"></script>
+    <script src="js/telemetry-client.js?v=1"></script>
+    <script src="js/motion-logic.js?v=3"></script>
+    <script src="js/scroll-fx.js?v=10"></script>
 </body>
 </html>

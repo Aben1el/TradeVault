@@ -14,7 +14,9 @@
         psychology: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
         calculators: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
         goals: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+        themes: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
         settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        platform: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.5"/><rect x="12" y="6" width="3" height="11" rx="0.5"/><rect x="17" y="13" width="3" height="4" rx="0.5"/></svg>',
         moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
         sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
         profile: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
@@ -37,6 +39,7 @@
         { id: 'psychology', label: 'Psychology', tier: 'more' },
         { id: 'calculators', label: 'Calculators', tier: 'more' },
         { id: 'goals', label: 'Goals', tier: 'more' },
+        { id: 'themes', label: 'Themes', tier: 'more' },
         { id: 'settings', label: 'Settings', tier: 'more' }
     ];
 
@@ -146,6 +149,9 @@
                         <a class="tv-dropdown-item" href="profile.html" id="tvProfileLink">
                             <span class="tv-dropdown-icon">${ICONS.profile}</span><span>Profile</span>
                         </a>
+                        <button type="button" class="tv-dropdown-item" data-go="themes">
+                            <span class="tv-dropdown-icon">${ICONS.themes}</span><span>Themes</span>
+                        </button>
                         <button type="button" class="tv-dropdown-item" data-go="settings">
                             <span class="tv-dropdown-icon">${ICONS.settings}</span><span>Settings</span>
                         </button>
@@ -206,7 +212,8 @@
                 Chart.defaults.color = next === 'light' ? '#0B111E' : '#A6AEB6';
                 Chart.defaults.borderColor = next === 'light' ? 'rgba(15,23,42,0.16)' : 'rgba(107,115,125,0.25)';
             }
-            window.dispatchEvent(new CustomEvent('tv-theme-changed', { detail: { theme: next } }));
+            const activePalette = html.getAttribute('data-palette') || localStorage.getItem('tv_palette') || 'obsidian';
+            window.dispatchEvent(new CustomEvent('tv-theme-changed', { detail: { theme: next, palette: activePalette } }));
             if (typeof dashboard !== 'undefined') {
                 const active = document.querySelector('.section.active');
                 if (active && active.id === 'dashboard' && dashboard.loadDashboard) dashboard.loadDashboard();
@@ -368,7 +375,7 @@
                 el.classList.toggle('active', shouldActive);
             }
         });
-        const moreIds = ['psychology', 'calculators', 'goals', 'settings'];
+        const moreIds = ['psychology', 'calculators', 'goals', 'themes', 'settings', 'platform'];
         const midIds = ['reviews', 'strategies', 'analytics', 'news'];
         const isNarrow = window.innerWidth <= 1080;
         const inMore = moreIds.includes(id) || (isNarrow && midIds.includes(id));
@@ -378,9 +385,63 @@
             moreBtn.classList.toggle('active', inMore);
         }
         if (moreLabel) {
-            const match = NAV_ITEMS.find(i => i.id === id);
+            const match = id === 'platform'
+                ? { label: 'Platform' }
+                : NAV_ITEMS.find(i => i.id === id);
             const nextLabel = (inMore && match) ? match.label : 'More';
             if (moreLabel.textContent !== nextLabel) moreLabel.textContent = nextLabel;
+        }
+    }
+
+    function isOwnerUser() {
+        if (window.tvPlan && window.tvPlan.plan === 'owner') return true;
+        const email = String((window.tvUser && window.tvUser.email) || '').trim().toLowerCase();
+        return email === 'abenielllll@gmail.com';
+    }
+
+    function syncOwnerNavItems() {
+        const showOwner = isOwnerUser();
+        const moreMenu = document.getElementById('tvMoreMenu');
+        if (moreMenu) {
+            let desktopBtn = document.getElementById('tvOwnerPlatformBtn');
+            if (showOwner && !desktopBtn) {
+                desktopBtn = document.createElement('button');
+                desktopBtn.type = 'button';
+                desktopBtn.id = 'tvOwnerPlatformBtn';
+                desktopBtn.className = 'tv-dropdown-item';
+                desktopBtn.dataset.go = 'platform';
+                desktopBtn.innerHTML = `<span class="tv-dropdown-icon">${ICONS.platform}</span><span>Platform Analytics</span>`;
+                desktopBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigateToSection('platform');
+                    closeAllDropdowns();
+                    closeMobileMenu();
+                });
+                moreMenu.appendChild(desktopBtn);
+            } else if (!showOwner && desktopBtn) {
+                desktopBtn.remove();
+            }
+        }
+        const mobileLinks = document.querySelector('#tvMobileMenu .tv-mobile-links');
+        if (mobileLinks) {
+            let mobBtn = document.getElementById('tvMobilePlatformBtn');
+            if (showOwner && !mobBtn) {
+                mobBtn = document.createElement('button');
+                mobBtn.type = 'button';
+                mobBtn.id = 'tvMobilePlatformBtn';
+                mobBtn.className = 'tv-mobile-link';
+                mobBtn.dataset.go = 'platform';
+                mobBtn.innerHTML = `<span class="tv-nav-icon">${ICONS.platform}</span><span>Platform Analytics</span>`;
+                mobBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateToSection('platform');
+                    closeMobileMenu();
+                });
+                mobileLinks.appendChild(mobBtn);
+            } else if (!showOwner && mobBtn) {
+                mobBtn.remove();
+            }
         }
     }
 
@@ -451,6 +512,7 @@
         if (mLogout) mLogout.style.display = authDisplay;
         if (mSignIn) mSignIn.style.display = guestDisplay;
         if (mProf) mProf.href = hasAuth ? 'profile.html' : 'auth.html?next=profile.html';
+        syncOwnerNavItems();
     }
     window.tvSyncNavbar = syncProfileInfo;
 

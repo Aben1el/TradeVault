@@ -166,6 +166,58 @@
         return { next: settled ? { ...tgt } : next, settled };
     }
 
+    /**
+     * Maps normalized pointer coordinates (px, py in [0, 1]) into a smooth 3D tilt,
+     * vertical lift, scale, and specular spotlight coordinate target.
+     */
+    function computePointerTiltTarget(px, py, maxTiltDeg, maxLiftPx, maxScale) {
+        const u = clamp01(px);
+        const v = clamp01(py);
+        const tilt = Number.isFinite(Number(maxTiltDeg)) ? Math.max(0, Number(maxTiltDeg)) : 4;
+        const lift = Number.isFinite(Number(maxLiftPx)) ? Number(maxLiftPx) : 3;
+        const sc = Number.isFinite(Number(maxScale)) && Number(maxScale) > 0 ? Number(maxScale) : 1.02;
+
+        return {
+            cx: Number((u * 100).toFixed(2)),
+            cy: Number((v * 100).toFixed(2)),
+            rx: Number(((0.5 - v) * tilt * 2).toFixed(3)),
+            ry: Number(((u - 0.5) * tilt * 2).toFixed(3)),
+            lift: lift,
+            scale: sc
+        };
+    }
+
+    /**
+     * Frame-rate-independent exponential smoothing step for fluid 60/120Hz cursor response.
+     * Uses alpha = 1 - exp(-speed * dtSec) with dt clamped to [1ms, 50ms] so tab switches never jump.
+     */
+    function stepPointerSurfaceState(current, target, dtMs, speed) {
+        const cur = current || { cx: 50, cy: 50, rx: 0, ry: 0, lift: 0, scale: 1 };
+        const tgt = target || { cx: 50, cy: 50, rx: 0, ry: 0, lift: 0, scale: 1 };
+        const dtSec = Math.max(0.001, Math.min(0.05, (Number(dtMs) || 16.67) / 1000));
+        const k = Number.isFinite(Number(speed)) && Number(speed) > 0 ? Number(speed) : 14;
+        const a = 1 - Math.exp(-k * dtSec);
+
+        const next = {
+            cx: cur.cx + (tgt.cx - cur.cx) * a,
+            cy: cur.cy + (tgt.cy - cur.cy) * a,
+            rx: cur.rx + (tgt.rx - cur.rx) * a,
+            ry: cur.ry + (tgt.ry - cur.ry) * a,
+            lift: cur.lift + (tgt.lift - cur.lift) * a,
+            scale: cur.scale + (tgt.scale - cur.scale) * a
+        };
+
+        const settled =
+            Math.abs(tgt.cx - next.cx) < 0.08 &&
+            Math.abs(tgt.cy - next.cy) < 0.08 &&
+            Math.abs(tgt.rx - next.rx) < 0.025 &&
+            Math.abs(tgt.ry - next.ry) < 0.025 &&
+            Math.abs(tgt.lift - next.lift) < 0.03 &&
+            Math.abs(tgt.scale - next.scale) < 0.0004;
+
+        return { next: settled ? { ...tgt } : next, settled };
+    }
+
     const api = {
         clamp01,
         easeOutCubic,
@@ -176,7 +228,9 @@
         computeStaggerDelay,
         computeChartStaggerDelay,
         computeRayPointerTarget,
-        stepRayPointerState
+        stepRayPointerState,
+        computePointerTiltTarget,
+        stepPointerSurfaceState
     };
 
     if (typeof module !== 'undefined' && module.exports) {

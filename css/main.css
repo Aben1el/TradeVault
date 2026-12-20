@@ -622,16 +622,22 @@ body.tv-app-active .hero-scroll-cue svg {
 .landing-visual,
 .landing-visual.reveal,
 .landing-visual.reveal.revealed {
-    position: relative; height: calc(100vh - 9.5rem); min-height: 520px; max-height: 820px; overflow: hidden; z-index: 2;
+    position: relative;
+    height: clamp(500px, calc(100vh - 8.5rem), 780px);
+    overflow: hidden;
+    z-index: 2;
     opacity: calc(1 - var(--tv-hero-p, 0) * 0.40);
     transition: none;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
     transform: translate3d(0, calc(var(--tv-hero-p, 0) * 62px), 0) scale(calc(1 - var(--tv-hero-p, 0) * 0.06));
     will-change: transform, opacity;
 }
 .scrolling-grid {
-    display: flex; gap: 1.25rem; height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    height: 100%;
     transition: opacity 0.85s var(--ease-smooth) 0.14s, transform 0.9s var(--ease-smooth) 0.14s;
 }
 .landing-visual.reveal:not(.revealed) .scrolling-grid {
@@ -642,30 +648,71 @@ body.tv-app-active .hero-scroll-cue svg {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
 }
-.grid-column { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; animation: scrollUp 40s linear infinite; }
+.grid-column {
+    --tv-marquee-gap: 1.25rem;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--tv-marquee-gap);
+    height: max-content;
+    padding-bottom: var(--tv-marquee-gap);
+    box-sizing: border-box;
+    will-change: transform;
+    animation: scrollUp 36s linear infinite;
+}
 .col-1 { translate: 0 calc(var(--tv-hero-p, 0) * -42px); }
-.col-2 { animation: scrollDown 40s linear infinite; translate: 0 calc(var(--tv-hero-p, 0) * 42px); }
+.col-2 { animation: scrollDown 36s linear infinite; translate: 0 calc(var(--tv-hero-p, 0) * 42px); }
 .scroll-card {
-    background: #161618; border-radius: 20px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.06);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.3);
-    height: 340px; flex-shrink: 0; position: relative;
-    transition: all 0.5s var(--ease-smooth);
+    background: #0a0a0c;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    height: auto;
+    flex-shrink: 0;
+    position: relative;
+    transition: transform 0.45s var(--ease-smooth), box-shadow 0.45s var(--ease-smooth), border-color 0.35s ease;
 }
 .scroll-card::after {
-    content: ''; position: absolute; inset: 0; border-radius: 20px;
-    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.35) 100%); pointer-events: none;
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 28%, rgba(0,0,0,0.28) 100%);
+    pointer-events: none;
     transition: opacity 0.4s ease;
 }
 .scroll-card:hover {
-    transform: scale(1.04) translateY(-4px);
+    transform: scale(1.03) translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.16);
     box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 24px 56px rgba(0,0,0,0.45);
 }
-.scroll-card:hover::after { opacity: 0.4; }
-.scroll-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: all 0.5s ease; }
-.scroll-card:hover img { opacity: 1; transform: scale(1.05); }
-@keyframes scrollUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
-@keyframes scrollDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+.scroll-card:hover::after { opacity: 0.45; }
+.scroll-card img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.92;
+    transition: transform 0.5s var(--ease-smooth), opacity 0.4s ease;
+}
+.scroll-card img[src*="photo2"] { object-position: center 48%; }
+.scroll-card img[src*="photo4"] { object-position: center 44%; }
+.scroll-card img[src*="photo5"],
+.scroll-card img[src*="photo8"] {
+    object-fit: contain;
+    background: #000000;
+    padding: 4%;
+}
+.scroll-card img[src*="photo6"] {
+    object-position: center 36%;
+    transform: scale(1.06);
+}
+.scroll-card:hover img { opacity: 1; transform: scale(1.04); }
+.scroll-card:hover img[src*="photo6"] { transform: scale(1.10); }
+@keyframes scrollUp { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(0, -50%, 0); } }
+@keyframes scrollDown { 0% { transform: translate3d(0, -50%, 0); } 100% { transform: translate3d(0, 0, 0); } }
 
 /* Video divider */
 .cinematic-divider,
@@ -815,44 +862,61 @@ html[data-theme="light"] .tv-progress-line {
 
 /* ============ RESPONSIVE LANDING ============ */
 @media (max-width: 900px) {
-    .landing-navbar { top: 1rem; padding: 0.625rem 0.625rem 0.625rem 1.25rem; width: calc(100% - 2rem); }
+    .landing-navbar { top: 0.85rem; padding: 0.5rem 0.55rem 0.5rem 1rem; width: calc(100% - 1.5rem); }
     .navbar-logo { font-size: 0.875rem; gap: 0.5rem; }
     .navbar-logo svg { width: 20px; height: 20px; }
-    .nav-btn-primary { padding: 0.5rem 1rem; font-size: 0.75rem; min-height: 34px; }
-    .nav-btn-menu { width: 34px; height: 34px; min-width: 34px; }
-    .navbar-menu-dropdown { top: 5rem; right: max(1rem, calc(50% - 390px)); }
+    .navbar-actions { gap: 0.4rem; }
+    .nav-btn-ghost { min-height: 36px; padding: 0.42rem 0.82rem; font-size: 0.75rem; }
+    .nav-btn-primary { padding: 0.42rem 0.95rem; font-size: 0.75rem; min-height: 36px; display: inline-flex; align-items: center; }
+    .nav-btn-menu { width: 36px; height: 36px; min-width: 36px; }
+    .navbar-menu-dropdown { top: 4.6rem; right: 0.75rem; }
 
-    .hero-container { grid-template-columns: 1fr; text-align: center; padding: 6.5rem 1.5rem 3rem; min-height: auto; gap: 3.5rem; }
+    .hero-container { grid-template-columns: 1fr; text-align: center; padding: 6rem 1.25rem 2.75rem; min-height: auto; gap: 3rem; }
     .hero-content { margin: 0 auto; }
-    .landing-badge { margin-bottom: 1.5rem; }
-    .landing-title { font-size: 2.75rem; }
-    .landing-desc { margin: 0 auto 2rem auto; }
+    .landing-badge { margin-bottom: 1.25rem; }
+    .landing-title { font-size: 2.6rem; }
+    .landing-desc { margin: 0 auto 1.75rem auto; }
     .landing-buttons { justify-content: center; }
 
     .landing-visual,
     .landing-visual.reveal,
-    .landing-visual.reveal.revealed { display: block; height: 540px; min-height: 0; }
-    .scrolling-grid { gap: 1rem; }
-    .grid-column { gap: 1rem; }
-    .scroll-card { height: 260px; border-radius: 16px; }
+    .landing-visual.reveal.revealed { display: block; height: 470px; min-height: 0; }
+    .scrolling-grid { gap: 0.85rem; }
+    .grid-column { --tv-marquee-gap: 0.85rem; gap: var(--tv-marquee-gap); padding-bottom: var(--tv-marquee-gap); }
+    .scroll-card { border-radius: 18px; aspect-ratio: 4 / 5; height: auto; }
 
-    .cinematic-divider { height: 260px; margin: 1rem 0; }
-    .divider-fade-top, .divider-fade-bottom { height: 100px; }
+    .cinematic-divider { height: 240px; margin: 1rem 0; }
+    .divider-fade-top, .divider-fade-bottom { height: 90px; }
 
-    .features-section { padding: 4rem 1.5rem; }
+    .features-section { padding: 3.5rem 1.25rem 4.25rem; scroll-margin-top: 5.5rem; }
     .features-title { font-size: 2rem; }
-    .features-grid { grid-template-columns: 1fr; }
+    .features-subtitle { margin-bottom: 2.5rem; }
+    .features-grid { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2.5rem; }
+    .feature-card { padding: 1.5rem; }
 
     .back-btn { top: auto; bottom: 1.25rem; right: 1.25rem; }
 
-    .grid-column, .col-2 { animation-duration: 25s; }
+    .grid-column, .col-2 { animation-duration: 28s; }
+}
+
+@media (max-width: 560px) {
+    .site-footer { padding: 2.5rem 1.15rem 2rem; }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+    .footer-brand { grid-column: 1 / -1; }
+    .stats-strip { margin: 2.25rem 0; padding: 1.25rem 0.75rem; gap: 0.85rem; }
+    .stats-strip strong { font-size: 1.4rem; }
+    .t-card { padding: 1.35rem; }
 }
 
 @media (max-width: 400px) {
-    .landing-title { font-size: 2.25rem; }
-    .landing-navbar { padding-left: 1rem; }
-    .scroll-card { height: 220px; }
-    .landing-visual { height: 480px; }
+    .landing-title { font-size: 2.15rem; }
+    .landing-navbar { padding: 0.45rem 0.45rem 0.45rem 0.85rem; }
+    .nav-btn-ghost { padding: 0.4rem 0.68rem; font-size: 0.72rem; }
+    .nav-btn-primary { padding: 0.4rem 0.78rem; font-size: 0.72rem; }
+    .scroll-card { border-radius: 16px; aspect-ratio: 4 / 5; height: auto; }
+    .landing-visual,
+    .landing-visual.reveal,
+    .landing-visual.reveal.revealed { height: 400px; }
 }
 
 /* ============ DARK INPUTS (auth + profile + everywhere) ============ */
@@ -2001,7 +2065,10 @@ body.tv-app-active #tvNavbar {
     #tvNavbar {
         top: 0.75rem;
         width: calc(100vw - 1.5rem);
-        padding: 0.35rem 0.45rem 0.35rem 0.65rem;
+        padding: 0.35rem 0.45rem 0.35rem 0.75rem;
+    }
+    #tvMobileMenu {
+        padding: 1rem 1.15rem max(2.75rem, env(safe-area-inset-bottom));
     }
     .tv-nav-links,
     .tv-nav-divider {
@@ -2013,6 +2080,20 @@ body.tv-app-active #tvNavbar {
     .tv-mobile-toggle {
         display: inline-flex;
     }
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .section-header h1 {
+        font-size: 1.55rem;
+        line-height: 1.2;
+    }
+    .modal {
+        max-height: 88vh;
+        border-radius: 18px;
+        width: calc(100% - 1rem);
+    }
     html body #mainContent,
     html body .main-content,
     html body main,
@@ -2020,7 +2101,7 @@ body.tv-app-active #tvNavbar {
     body.sidebar-collapsed #mainContent,
     body.tv-sb-min #mainContent,
     body.sb-collapsed #mainContent {
-        padding: 4.75rem 1rem 2.5rem !important;
+        padding: 4.75rem 1rem 5.5rem !important;
     }
 }
 

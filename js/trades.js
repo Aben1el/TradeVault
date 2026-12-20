@@ -74,19 +74,38 @@
         async loadTrades() {
             this.ensureFilters();
             this.ensureHeader();
+            const jg = document.getElementById('journalGrid');
+            const jp = document.getElementById('journalPlanCard');
+            const tb = document.querySelector('#tradesTableBody') || document.querySelector('.trades-table tbody');
+            const skel = window.tvSkeleton;
+            const firstLoad = !this._loadedOnce;
+            if (firstLoad && skel && typeof skel.html === 'function') {
+                if (jp && !jp.children.length) jp.innerHTML = skel.html('journal-plan');
+                if (jg && !jg.closest('[aria-busy="true"]')) jg.innerHTML = skel.html('journal-cards');
+                if (tb && !tb.closest('[aria-busy="true"]')) tb.innerHTML = skel.html('trades-rows');
+            }
             const rawAll = await this.all();
+            const offlineEmpty = typeof navigator !== 'undefined' && navigator.onLine === false && (!rawAll || rawAll.length === 0);
+            if (offlineEmpty && skel && typeof skel.html === 'function') {
+                if (jp && !jp.children.length) jp.innerHTML = skel.html('journal-plan');
+                if (jg) jg.innerHTML = skel.html('journal-cards');
+                if (tb) tb.innerHTML = skel.html('trades-rows');
+                return;
+            }
             await this.populateFilterOptions(rawAll);
             const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
             const list = this.applyFilters(rawAll).sort((a, b) => parseDate(b.entryDate) - parseDate(a.entryDate));
-            const jg = document.getElementById('journalGrid');
-            if (jg) jg.innerHTML = list.length ? list.slice(0, 12).map(t => this.cardHTML(t)).join('') : '<div class="empty-state"><h3>No trades yet</h3><p>Start building your trading history and your performance insights will appear here.</p></div>';
-            const tb = document.querySelector('#tradesTableBody') || document.querySelector('.trades-table tbody');
+            if (jg) {
+                jg.innerHTML = list.length ? list.slice(0, 12).map(t => this.cardHTML(t)).join('') : '<div class="empty-state"><h3>No trades yet</h3><p>Start building your trading history and your performance insights will appear here.</p></div>';
+                if (firstLoad) jg.classList.add('tv-skel-reveal');
+            }
             const pages = Math.max(1, Math.ceil(list.length / this.perPage));
             if (this.page > pages) this.page = pages;
             const slice = list.slice((this.page - 1) * this.perPage, this.page * this.perPage);
             if (tb) tb.innerHTML = slice.length ? slice.map(t => this.rowHTML(t)).join('') : '<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--text-tertiary);">No trades match your filters.</td></tr>';
             const pg = document.getElementById('pagination') || document.getElementById('tradesPagination');
             if (pg) pg.innerHTML = pages > 1 ? `<button class="btn btn-text" ${this.page === 1 ? 'disabled' : ''} onclick="trades.goto(${this.page - 1})">←</button><span style="font-size:.8rem;color:var(--text-secondary);">Page ${this.page} / ${pages}</span><button class="btn btn-text" ${this.page === pages ? 'disabled' : ''} onclick="trades.goto(${this.page + 1})">→</button>` : '';
+            this._loadedOnce = true;
         },
         goto(p) { this.page = p; this.loadTrades(); },
 

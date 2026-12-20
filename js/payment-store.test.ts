@@ -99,3 +99,47 @@ test('verifyWebhookHmac validates SHA-256 HMAC signatures safely', () => {
     assert.equal(verifyWebhookHmac(rawBody, 'short', secret), false);
     assert.equal(verifyWebhookHmac(rawBody, validSig, ''), false);
 });
+
+test('payment store enforces subscription duration expiration and renewal extension', () => {
+    let now = 10_000_000;
+    const store = createPaymentStore({ now: () => now });
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    store.grantEntitlement({
+        userId: 'sub-user',
+        email: 'sub@example.com',
+        plan: 'pro',
+        billingCycle: 'quarterly',
+        durationDays: 90,
+        txRef: 'tvj-sub-90d',
+        amount: 2.55,
+        currency: 'ETB'
+    });
+
+    assert.equal(store.isEntitlementActive('sub-user'), true);
+    now += 89 * dayMs;
+    assert.equal(store.isEntitlementActive('sub-user'), true);
+    now += 2 * dayMs;
+    assert.equal(store.isEntitlementActive('sub-user'), false);
+
+    // Renew with 1-year plan starts fresh from current now since old expired
+    store.grantEntitlement({
+        userId: 'sub-user',
+        email: 'sub@example.com',
+        plan: 'pro',
+        billingCycle: 'yearly',
+        durationDays: 365,
+        txRef: 'tvj-sub-1y',
+        amount: 8.4,
+        currency: 'ETB'
+    });
+    assert.equal(store.isEntitlementActive('sub-user'), true);
+    assert.equal(store.getEntitlement('sub-user')?.billingCycle, 'yearly');
+    assert.equal(store.getEntitlement('sub-user')?.expiresAt, now + 365 * dayMs);
+
+    assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-1y'), true);
+    assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-1y'), false);
+    assert.equal(store.clearSubscriptionEmailDispatch('sub-user', 'tvj-sub-1y'), true);
+    assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-1y'), true);
+    assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-renew-2'), true);
+});

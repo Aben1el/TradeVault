@@ -24,11 +24,12 @@ const {
 test('sanitizeNextTarget allows only safe internal destinations and blocks open redirects', () => {
     assert.equal(sanitizeNextTarget('profile.html'), 'profile.html');
     assert.equal(sanitizeNextTarget('index.html'), 'index.html');
+    assert.equal(sanitizeNextTarget('index.html#dashboard'), 'index.html#dashboard');
     assert.equal(sanitizeNextTarget('index.html#journal'), 'index.html#journal');
-    assert.equal(sanitizeNextTarget('https://evil.example/phish'), 'index.html#journal');
-    assert.equal(sanitizeNextTarget('//evil.example'), 'index.html#journal');
-    assert.equal(sanitizeNextTarget('javascript:alert(1)'), 'index.html#journal');
-    assert.equal(sanitizeNextTarget(''), 'index.html#journal');
+    assert.equal(sanitizeNextTarget('https://evil.example/phish'), 'index.html#dashboard');
+    assert.equal(sanitizeNextTarget('//evil.example'), 'index.html#dashboard');
+    assert.equal(sanitizeNextTarget('javascript:alert(1)'), 'index.html#dashboard');
+    assert.equal(sanitizeNextTarget(''), 'index.html#dashboard');
 });
 
 test('normalizeEmail, isValidEmail, and isValidPassword validate auth inputs', () => {

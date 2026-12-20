@@ -432,6 +432,51 @@
         };
     }
 
+    function computeDoughnutTooltipPosition(opts = {}) {
+        const cx = Number(opts.cx) || 0;
+        const cy = Number(opts.cy) || 0;
+        const outerRadius = Math.max(0, Number(opts.outerRadius) || 0);
+        const startAngle = Number(opts.startAngle) || 0;
+        const endAngle = Number(opts.endAngle) || 0;
+        const canvasWidth = Math.max(0, Number(opts.canvasWidth) || 0);
+        const top = Number.isFinite(Number(opts.top)) ? Number(opts.top) : 0;
+        const bottom = Number.isFinite(Number(opts.bottom)) ? Number(opts.bottom) : (cy + outerRadius);
+        const tooltipWidth = Math.max(120, Number(opts.tooltipWidth) || 170);
+
+        const midAngle = (startAngle + endAngle) / 2;
+        const dx = Math.cos(midAngle);
+        const dy = Math.sin(midAngle);
+        const isRight = dx >= 0;
+
+        const sideOffset = Math.max(outerRadius * 0.88, Math.abs(dx) * (outerRadius + 8));
+        const anchorRightX = cx + sideOffset;
+        const anchorLeftX = cx - sideOffset;
+        const rightRoom = canvasWidth - anchorRightX;
+        const leftRoom = anchorLeftX;
+
+        const minY = top + 28;
+        const maxY = Math.max(minY, bottom - 28);
+        const rawY = cy + dy * (outerRadius * 0.55);
+        const clampedY = Math.min(maxY, Math.max(minY, rawY));
+
+        if (isRight && rightRoom >= tooltipWidth) {
+            return { x: anchorRightX, y: clampedY, xAlign: 'left', yAlign: 'center', outside: true };
+        }
+        if (!isRight && leftRoom >= tooltipWidth) {
+            return { x: anchorLeftX, y: clampedY, xAlign: 'right', yAlign: 'center', outside: true };
+        }
+
+        // Fallback on narrow cards: place cleanly near top/bottom rim so caret stays inside canvas
+        const preferTop = dy < 0;
+        return {
+            x: cx,
+            y: preferTop ? Math.max(top + 8, cy - outerRadius * 0.88) : Math.min(bottom - 8, cy + outerRadius * 0.88),
+            xAlign: 'center',
+            yAlign: preferTop ? 'top' : 'bottom',
+            outside: false
+        };
+    }
+
     const api = {
         BAD_EMOTIONS,
         SETUP_CHECKLIST_ITEMS,
@@ -443,6 +488,7 @@
         computeDailyGuardrails,
         formatAxisCurrency,
         computeEquityCurveSummary,
+        computeDoughnutTooltipPosition,
         extractUnsupportedColumn,
         stripUnsupportedSelectColumn,
         createQueryCache,

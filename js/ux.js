@@ -1,44 +1,182 @@
-// ============ TradeVault UX: Perfect Skeletons + Balance Sync ============
+// ============ TradeVault UX: Unified Skeleton Manager + Balance Sync ============
 (function () {
-    const st = document.createElement('style');
-    st.textContent = `
-        .skel-wrap { display: grid; gap: 1rem; margin: 0 0 1.5rem; }
-        .skel-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-        .skel-row.two { grid-template-columns: 1fr 1fr; }
-        .skel-row.three { grid-template-columns: repeat(3, 1fr); }
-        
-        /* Base shimmer */
-        .skel { background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.04) 75%); background-size: 200% 100%; animation: skelShimmer 1.2s linear infinite; border-radius: 8px; }
-        html[data-theme="light"] .skel { background: linear-gradient(90deg, rgba(15,23,42,.06) 25%, rgba(15,23,42,.12) 50%, rgba(15,23,42,.06) 75%); }
-        @keyframes skelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    const loadedSections = new Set();
+    const activeTokens = new Map();
+    const sectionShownAt = new Map();
+    const MIN_HOLD_MS = 220;
 
-        /* Stat Card Skeleton */
-        .skel.stat { height: 92px; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; border-radius: 14px; border: 1px solid var(--border-color); }
-        .skel.stat .l1 { height: 10px; width: 40%; }
-        .skel.stat .l2 { height: 24px; width: 60%; margin-top: .5rem; }
-        .skel.stat .l3 { height: 8px; width: 30%; margin-top: .5rem; }
+    function logic() {
+        return window.tvSkeletonLogic || null;
+    }
 
-        /* Calculator Card Skeleton */
-        .skel.calc { height: 320px; padding: 1.2rem; border-radius: 16px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: .8rem; }
-        .skel.calc .title { height: 18px; width: 70%; margin-bottom: .5rem; }
-        .skel.calc .lbl { height: 10px; width: 30%; }
-        .skel.calc .inp { height: 42px; width: 100%; border-radius: 10px; }
-        .skel.calc .btn { height: 38px; width: 100px; margin-top: auto; border-radius: 10px; background: rgba(217,224,231,.12); }
+    function html(sectionId) {
+        const L = logic();
+        if (L && typeof L.buildSectionSkeletonHTML === 'function') {
+            return L.buildSectionSkeletonHTML(sectionId);
+        }
+        return '<div class="tv-skel-wrap"><div class="tv-skel-card"><div class="tv-skel tv-skel-md" style="width:45%;"></div><div class="tv-skel tv-skel-sm" style="width:80%;"></div></div></div>';
+    }
 
-        /* Journal Card Skeleton */
-        .skel.jcard { height: 140px; padding: 1rem; border-radius: 14px; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }
-        .skel.jcard .top { display: flex; justify-content: space-between; }
-        .skel.jcard .top .sym { height: 16px; width: 30%; }
-        .skel.jcard .top .pl { height: 16px; width: 25%; }
-        .skel.jcard .mid { display: flex; gap: .5rem; }
-        .skel.jcard .mid .tag { height: 20px; width: 20%; border-radius: 100px; }
-        .skel.jcard .bot { height: 10px; width: 40%; }
+    function resolveSection(target) {
+        if (!target) return null;
+        return typeof target === 'string' ? document.getElementById(target) : target;
+    }
 
-        @media (max-width: 768px) { .skel-row, .skel-row.three { grid-template-columns: 1fr 1fr; } .skel-row.two { grid-template-columns: 1fr; } }
-    `;
-    document.head.appendChild(st);
+    function show(target, sectionId) {
+        const sec = resolveSection(target);
+        if (!sec) return;
+        const key = sectionId || sec.id || 'generic';
 
-    /* ================= 1. BALANCE SYNC ================= */
+        let wrap = sec.querySelector(':scope > .tv-skel-wrap');
+        if (!wrap) {
+            wrap = document.createElement('div');
+            wrap.className = 'tv-skel-wrap';
+            const header = sec.querySelector(':scope > .section-header, :scope > .dash-header');
+            if (header) header.after(wrap);
+            else sec.prepend(wrap);
+        }
+        wrap.innerHTML = html(key);
+        sectionShownAt.set(sec.id || key, Date.now());
+        sec.setAttribute('aria-busy', 'true');
+
+        const header = sec.querySelector(':scope > .section-header, :scope > .dash-header');
+        [...sec.children].forEach(child => {
+            if (child !== header && child !== wrap && !child.classList.contains('tv-skel-wrap')) {
+                if (child.dataset.skelHidden !== '1') {
+                    child.dataset.skelPrevDisplay = child.style.display || '';
+                }
+                child.dataset.skelHidden = '1';
+                child.style.display = 'none';
+            }
+        });
+    }
+
+    function hide(target, animate = true) {
+        const sec = resolveSection(target);
+        if (!sec) return;
+        sec.removeAttribute('aria-busy');
+        sec.querySelectorAll(':scope > .tv-skel-wrap, :scope > .skel-wrap').forEach(w => w.remove());
+        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        sec.querySelectorAll(':scope > [data-skel-hidden="1"]').forEach(el => {
+            const prev = el.dataset.skelPrevDisplay;
+            el.style.display = prev != null ? prev : '';
+            delete el.dataset.skelHidden;
+            delete el.dataset.skelPrevDisplay;
+            if (animate && !reduced) {
+                el.classList.remove('tv-skel-reveal');
+                void el.offsetWidth;
+                el.classList.add('tv-skel-reveal');
+            }
+        });
+    }
+
+    function showIn(container, sectionId) {
+        const el = resolveSection(container);
+        if (!el) return;
+        el.setAttribute('aria-busy', 'true');
+        el.innerHTML = html(sectionId);
+    }
+
+    function clearIn(container) {
+        const el = resolveSection(container);
+        if (!el) return;
+        el.removeAttribute('aria-busy');
+    }
+
+    function markDirty(sectionId) {
+        if (!sectionId) {
+            loadedSections.clear();
+            return;
+        }
+        loadedSections.delete(String(sectionId));
+    }
+
+    function markLoaded(sectionId) {
+        if (sectionId) loadedSections.add(String(sectionId));
+    }
+
+    function isLoaded(sectionId) {
+        return loadedSections.has(String(sectionId));
+    }
+
+    function sleep(ms) {
+        return ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
+    }
+
+    async function wrapAsync(sectionId, taskFn, opts = {}) {
+        const sec = resolveSection(sectionId);
+        const key = (sec && sec.id) || String(sectionId || '');
+        const L = logic();
+        const force = !!opts.force;
+        const shouldShow = sec && (L ? L.shouldShowSkeleton(loadedSections.has(key), force) : (!loadedSections.has(key) || force));
+        const minHold = opts.minHoldMs != null ? opts.minHoldMs : MIN_HOLD_MS;
+        const token = (activeTokens.get(key) || 0) + 1;
+        activeTokens.set(key, token);
+
+        const startedAt = Date.now();
+        if (shouldShow) {
+            show(sec, opts.template || key);
+        }
+
+        try {
+            const result = await taskFn();
+            const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+            if (isOffline && key === 'journal' && !loadedSections.has(key)) {
+                show(sec, opts.template || key);
+                return result;
+            }
+            return result;
+        } catch (err) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                show(sec, opts.template || key);
+                return undefined;
+            }
+            throw err;
+        } finally {
+            if (activeTokens.get(key) === token) {
+                const isOfflineHold = typeof navigator !== 'undefined' && navigator.onLine === false && key === 'journal';
+                if (shouldShow && !isOfflineHold) {
+                    const remain = L
+                        ? L.computeRemainingHoldMs(startedAt, Date.now(), minHold)
+                        : Math.max(0, minHold - (Date.now() - startedAt));
+                    if (remain > 0) await sleep(remain);
+                    if (activeTokens.get(key) === token) {
+                        hide(sec, true);
+                    }
+                }
+                if (!isOfflineHold) loadedSections.add(key);
+            }
+        }
+    }
+
+    window.addEventListener('offline', () => {
+        const activeSec = document.querySelector('.section.active');
+        if (activeSec && (activeSec.id === 'journal' || activeSec.id === 'trades') && !document.querySelectorAll('#journalGrid .trade-card').length) {
+            show(activeSec, activeSec.id);
+        }
+    });
+
+    window.addEventListener('online', () => {
+        loadedSections.clear();
+        const activeSec = document.querySelector('.section.active');
+        if (activeSec && typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+            app.navigateTo(activeSec.id);
+        }
+    });
+
+    window.tvSkeleton = {
+        html,
+        show,
+        hide,
+        showIn,
+        clearIn,
+        markDirty,
+        markLoaded,
+        isLoaded,
+        wrapAsync
+    };
+
+    /* ================= BALANCE SYNC ================= */
     async function syncBalance() {
         const main = document.getElementById('mainContent');
         if (!(main && main.style.display === 'block') || typeof db === 'undefined') return;
@@ -88,74 +226,9 @@
         });
     }
 
-    /* ================= 2. PERFECT SKELETONS ================= */
-    function skeletonHTML(secId) {
-        if (secId === 'dashboard') {
-            return `<div class="skel-row">
-                ${[1,2,3,4].map(i => `<div class="skel stat"><div class="skel l1"></div><div class="skel l2"></div><div class="skel l3"></div></div>`).join('')}
-            </div>
-            <div class="skel" style="height:230px; border-radius:14px; border:1px solid var(--border-color);"></div>
-            <div class="skel-row two">
-                <div class="skel" style="height:150px; border-radius:14px; border:1px solid var(--border-color);"></div>
-                <div class="skel" style="height:150px; border-radius:14px; border:1px solid var(--border-color);"></div>
-            </div>`;
-        }
-        if (secId === 'calculators') {
-            return `<div class="skel-row three">
-                ${[1,2,3].map(i => `<div class="skel calc"><div class="skel title"></div><div class="skel lbl"></div><div class="skel inp"></div><div class="skel lbl"></div><div class="skel inp"></div><div class="skel lbl"></div><div class="skel inp"></div><div class="skel btn"></div></div>`).join('')}
-            </div>
-            <div class="skel-row two">
-                ${[1,2].map(i => `<div class="skel calc"><div class="skel title"></div><div class="skel lbl"></div><div class="skel inp"></div><div class="skel lbl"></div><div class="skel inp"></div><div class="skel btn"></div></div>`).join('')}
-            </div>`;
-        }
-        if (secId === 'journal') {
-            return `<div class="skel-row three">
-                ${[1,2,3,4,5,6].map(i => `<div class="skel jcard"><div class="top"><div class="skel sym"></div><div class="skel pl"></div></div><div class="mid"><div class="skel tag"></div><div class="skel tag"></div></div><div class="skel bot"></div></div>`).join('')}
-            </div>`;
-        }
-        if (secId === 'trades') return `<div class="skel-row"><div class="skel" style="height:42px; border-radius:8px;"></div></div>`.repeat(6);
-        return `<div class="skel-row two"><div class="skel" style="height:150px; border-radius:14px;"></div><div class="skel" style="height:150px; border-radius:14px;"></div></div>`;
-    }
-
-    function showSkeleton(sec) {
-        if (!sec) return;
-        let wrap = sec.querySelector('.skel-wrap');
-        if (!wrap) {
-            wrap = document.createElement('div');
-            wrap.className = 'skel-wrap';
-            const header = sec.querySelector('.section-header, .dash-header');
-            if (header) header.after(wrap); else sec.prepend(wrap);
-        }
-        wrap.innerHTML = skeletonHTML(sec.id);
-
-        const header = sec.querySelector('.section-header, .dash-header');
-        [...sec.children].forEach(child => {
-            if (child !== header && child !== wrap && !child.classList.contains('skel-wrap')) {
-                child.dataset.skelHidden = '1';
-                child.style.display = 'none';
-            }
-        });
-    }
-
-    function hideSkeleton(sec) {
-        const wrap = sec.querySelector('.skel-wrap');
-        if (wrap) wrap.remove();
-        sec.querySelectorAll('[data-skel-hidden="1"]').forEach(el => {
-            el.style.display = '';
-            delete el.dataset.skelHidden;
-        });
-    }
-
-    function triggerSkeleton(sec) {
-        if (!sec) return;
-        showSkeleton(sec);
-        setTimeout(() => hideSkeleton(sec), 700); // 700ms feels premium
-    }
-
-    /* ================= BOOT ================= */
     function boot() {
         syncBalance();
-        if (typeof dashboard !== 'undefined' && !dashboard.__uxHooked) {
+        if (typeof dashboard !== 'undefined' && typeof dashboard.loadDashboard === 'function' && !dashboard.__uxHooked) {
             dashboard.__uxHooked = true;
             const od = dashboard.loadDashboard.bind(dashboard);
             dashboard.loadDashboard = async function () { const r = await od(); syncBalance(); return r; };
@@ -164,7 +237,10 @@
     if (document.readyState !== 'loading') boot();
     else window.addEventListener('DOMContentLoaded', boot);
 
-    window.addEventListener('tv-scope-changed', () => syncBalance());
+    window.addEventListener('tv-scope-changed', () => {
+        loadedSections.clear();
+        syncBalance();
+    });
     const mc = document.getElementById('mainContent');
     if (mc) new MutationObserver(() => {
         if (mc.style.display === 'block' && !(typeof dashboard !== 'undefined' && dashboard._isLoading)) syncBalance();

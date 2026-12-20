@@ -424,19 +424,40 @@
    MOBILE — JOURNAL OPTIMIZED FOR PHONES
    ========================================= */
 @media (max-width: 768px) {
-    .journal-grid, .strategies-grid, .goals-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .journal-grid, .strategies-grid, .goals-grid { grid-template-columns: 1fr; gap: 0.9rem; }
+
+    #journal .section-header .header-actions,
+    #trades .section-header .header-actions {
+        width: 100%;
+        margin-left: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+    #journal #addTradeBtn,
+    #trades #addTradeBtn2,
+    #trades #tradeSearch {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: center;
+    }
+    #journal .section-header .header-actions .btn,
+    #trades .section-header .header-actions .btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.84rem;
+        justify-content: center;
+    }
 
     /* Compact, readable trade cards */
-    .trade-card { padding: 1.25rem; border-radius: 16px; }
-    .trade-card-header { margin-bottom: 1.25rem; }
-    .trade-symbol { font-size: 1.25rem; }
-    .trade-card-body { grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+    .trade-card { padding: 1.15rem; border-radius: 16px; }
+    .trade-card-header { margin-bottom: 1rem; }
+    .trade-symbol { font-size: 1.18rem; }
+    .trade-card-body { grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 1rem; }
     .trade-info-value { font-size: 0.9375rem; }
-    .trade-card-footer { padding-top: 1rem; }
-    .trade-pl { font-size: 1.125rem; }
-
-    /* Full-width Add Trade button */
-    #addTradeBtn { width: 100%; justify-content: center; }
+    .trade-card-footer { padding-top: 0.9rem; }
+    .trade-pl { font-size: 1.1rem; }
 
     /* Table scrolls horizontally with tighter cells */
     .table-container { overflow-x: auto; }
@@ -444,15 +465,15 @@
     .trades-table th, .trades-table td { padding: 0.875rem 0.75rem; }
 
     /* Filters stack cleanly */
-    .filters-bar { flex-direction: column; align-items: stretch; }
+    .filters-bar { flex-direction: column; align-items: stretch; gap: 0.65rem; }
     .search-input, .filter-select { width: 100%; min-width: auto; }
 
     .calculators-grid, .psychology-grid { grid-template-columns: 1fr; }
-    .insights-container, .emotion-stats, .calculator-card, .settings-card { padding: 1.25rem; border-radius: 16px; }
-    .strategy-card, .goal-card { padding: 1.25rem; border-radius: 16px; }
+    .insights-container, .emotion-stats, .calculator-card, .settings-card { padding: 1.15rem; border-radius: 16px; }
+    .strategy-card, .goal-card { padding: 1.15rem; border-radius: 16px; }
 
     .trade-detail-grid { grid-template-columns: 1fr 1fr; gap: 0.875rem; }
-    .trade-detail-section { padding: 1.25rem; }
+    .trade-detail-section { padding: 1.15rem; }
 }
 
 @media (max-width: 400px) {
@@ -725,7 +746,9 @@ html[data-theme="light"] .insight-item { background: rgba(15, 23, 42, 0.05); bor
     .jp-grid > .jp-col:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 768px) {
-    .journal-plan-card { padding: 1.15rem; border-radius: 16px; }
+    .journal-plan-card { padding: 1.05rem; border-radius: 16px; }
+    .jp-head { align-items: flex-start; gap: 0.65rem; }
+    .jp-head-right { width: 100%; justify-content: space-between; }
     .jp-grid { grid-template-columns: 1fr; gap: 1rem; }
     .jp-toggle-btn { min-height: 40px; padding: 0.45rem 0.9rem; }
     .jp-check-item { min-height: 42px; }

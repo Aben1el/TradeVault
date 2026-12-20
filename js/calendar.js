@@ -2,7 +2,7 @@
 (function () {
     if (!document.querySelector('link[href*="css/calendar.css"]')) {
         const css = document.createElement('link');
-        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=15';
+        css.rel = 'stylesheet'; css.href = 'css/calendar.css?v=18';
         document.head.appendChild(css);
     }
 

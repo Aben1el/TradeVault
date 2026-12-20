@@ -35,6 +35,9 @@
     }
 
     function renderSkeletons() {
+        if (window.tvSkeleton && typeof window.tvSkeleton.html === 'function') {
+            return window.tvSkeleton.html('news');
+        }
         return `
             <div class="news-summary-grid">
                 <div class="skel news-stat-card" style="height:98px;"></div>

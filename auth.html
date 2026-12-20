@@ -8,155 +8,175 @@
     <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
+    <link rel="preload" as="image" href="Images/auth-mountains.jpg">
     <link rel="stylesheet" href="css/main.css?v=29">
-    <link rel="stylesheet" href="css/auth.css?v=12">
+    <link rel="stylesheet" href="css/auth.css?v=26">
     <link rel="stylesheet" href="css/theme-dark.css?v=8">
     <link rel="stylesheet" href="css/theme-light.css?v=12">
-    <link rel="stylesheet" href="css/hover-motion.css?v=4">
+    <link rel="stylesheet" href="css/hover-motion.css?v=7">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 </head>
 <body class="auth-body">
-    <div class="ambient-rays"><i class="ray ray-1"></i><i class="ray ray-2"></i><i class="ray ray-3"></i></div>
+    <!-- Photorealistic monochrome misty mountain backdrop -->
+    <div class="auth-scenery" aria-hidden="true">
+        <img class="auth-scenery-img" src="Images/auth-mountains.jpg" alt="" decoding="async">
+        <div class="auth-scenery-veil"></div>
+    </div>
 
-    <div class="auth-wrap">
-        <a class="auth-brand" href="index.html" aria-label="TradeVault">
-            <span class="tv-brand-mark">TrV</span>
-        </a>
+    <main class="auth-wrap">
+        <div class="auth-stage">
+            <a class="auth-wordmark-link" href="index.html" aria-label="TradeVault home">
+                <span class="auth-wordmark">TradeVault</span>
+            </a>
 
-        <div class="auth-card">
-            <div id="activeSessionCard" class="auth-session-card" style="display:none;">
-                <div class="auth-session-head">
-                    <div class="auth-session-avatar" id="activeSessAvatar">T</div>
-                    <div class="auth-session-meta">
-                        <div class="auth-session-label">Active Session</div>
-                        <div class="auth-session-name" id="activeSessName">Trader</div>
-                        <div class="auth-session-email" id="activeSessEmail"></div>
+            <div class="auth-split-card">
+                <div class="auth-left-pane">
+                    <div class="auth-heading-block" id="authHeadingBlock">
+                        <h1 class="auth-title" id="authHeadingTitle">Log In</h1>
+                        <p class="auth-subtitle" id="authHeadingSub">Continue to your trading journal</p>
+                    </div>
+
+                    <div id="activeSessionCard" class="auth-session-card" style="display:none;">
+                        <div class="auth-session-head">
+                            <div class="auth-session-avatar" id="activeSessAvatar">T</div>
+                            <div class="auth-session-meta">
+                                <div class="auth-session-label">Active Session</div>
+                                <div class="auth-session-name" id="activeSessName">Trader</div>
+                                <div class="auth-session-email" id="activeSessEmail"></div>
+                            </div>
+                        </div>
+                        <div class="auth-session-actions">
+                            <button type="button" class="btn btn-primary" id="continueSessionBtn">Continue</button>
+                            <button type="button" class="btn btn-secondary" id="switchSessionBtn">Sign Out &amp; Switch</button>
+                        </div>
+                        <p class="auth-session-note">Or sign in or create a different account below.</p>
+                    </div>
+
+                    <div id="configWarning" class="auth-alert warning" style="display:none;">
+                        Unable to reach the authentication service right now. Refresh or check your connection and try again.
+                    </div>
+                    <div id="authError" class="auth-alert error" style="display:none;"></div>
+                    <div id="authSuccess" class="auth-alert success" style="display:none;"></div>
+
+                    <form id="loginForm" class="auth-form" novalidate>
+                        <div class="form-group">
+                            <label class="auth-label" for="loginEmail">Email</label>
+                            <input class="auth-input" type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                        <div class="form-group" id="loginPwGroup">
+                            <div class="auth-label-row">
+                                <label class="auth-label" for="loginPassword">Password</label>
+                                <button type="button" class="auth-inline-link" id="forgotBtn">Forgot password?</button>
+                            </div>
+                            <div class="pw-wrap">
+                                <input class="auth-input auth-input-pw" type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+                                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>
+                        <div class="auth-row" id="loginMetaRow">
+                            <label class="checkbox auth-remember"><input type="checkbox" id="rememberMe" checked> Remember me</label>
+                        </div>
+                        <button class="auth-submit" id="loginBtn" type="submit">Log In</button>
+                    </form>
+
+                    <form id="signupForm" class="auth-form" style="display:none;" novalidate>
+                        <div class="auth-form-grid">
+                            <div class="form-group">
+                                <label class="auth-label" for="suName">Full name</label>
+                                <input class="auth-input" type="text" id="suName" placeholder="Your name" autocomplete="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="auth-label" for="suUsername">Username</label>
+                                <input class="auth-input" type="text" id="suUsername" placeholder="Trader01" autocomplete="username" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="suEmail">Email</label>
+                            <input class="auth-input" type="email" id="suEmail" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="suPassword">Password</label>
+                            <div class="pw-wrap">
+                                <input class="auth-input auth-input-pw" type="password" id="suPassword" placeholder="Min 8 chars, 1 number" autocomplete="new-password" required>
+                                <button type="button" class="pw-toggle" data-target="suPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                            <div class="pw-hint" id="pwHint">Use 8+ characters with at least one number.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="suConfirm">Confirm password</label>
+                            <div class="pw-wrap">
+                                <input class="auth-input auth-input-pw" type="password" id="suConfirm" placeholder="Repeat password" autocomplete="new-password" required>
+                                <button type="button" class="pw-toggle" data-target="suConfirm" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>
+                        <button class="auth-submit" id="signupBtn" type="submit">Create Account</button>
+                    </form>
+
+                    <form id="otpForm" class="auth-form" style="display:none;" novalidate>
+                        <div>
+                            <div class="auth-rec-title" id="otpTitle">Confirm it’s you</div>
+                            <div class="auth-rec-sub"><span id="otpSubPrefix">We sent a 6-digit code to</span> <strong id="otpEmailDisplay"></strong>.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="otpCode" id="otpCodeLabel">6-digit verification code</label>
+                            <input class="auth-input otp-input" type="text" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000" required>
+                            <div class="pw-hint" id="otpHint">Enter the 6-digit code from your inbox. Expires in 10 minutes.</div>
+                        </div>
+                        <button class="auth-submit" id="verifyOtpBtn" type="submit">Verify &amp; Log In</button>
+                        <div class="auth-otp-actions">
+                            <button type="button" class="link-btn" id="resendOtpBtn">Resend code</button>
+                            <button type="button" class="link-btn" id="otpBackBtn">← Back to Log In</button>
+                        </div>
+                    </form>
+
+                    <form id="recoveryForm" class="auth-form" style="display:none;" novalidate>
+                        <div>
+                            <div class="auth-rec-title">Set a new password</div>
+                            <div class="auth-rec-sub">Choose a new password for your TradeVault account.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="recPassword">New password</label>
+                            <div class="pw-wrap">
+                                <input class="auth-input auth-input-pw" type="password" id="recPassword" placeholder="Min 8 chars, 1 number" autocomplete="new-password" required>
+                                <button type="button" class="pw-toggle" data-target="recPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="auth-label" for="recConfirm">Confirm new password</label>
+                            <div class="pw-wrap">
+                                <input class="auth-input auth-input-pw" type="password" id="recConfirm" placeholder="Repeat password" autocomplete="new-password" required>
+                                <button type="button" class="pw-toggle" data-target="recConfirm" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>
+                        <button class="auth-submit" id="recoveryBtn" type="submit">Update Password</button>
+                        <button type="button" class="link-btn" id="recCancelBtn" style="align-self:center;">Back to Log In</button>
+                    </form>
+
+                    <!-- Clean mode switcher powered by existing tab IDs -->
+                    <div class="auth-tabs" id="authTabs">
+                        <span class="auth-switch-copy" id="authSwitchCopy">Don’t have an account?</span>
+                        <button type="button" class="auth-tab active" id="tabLogin">Log in</button>
+                        <button type="button" class="auth-tab" id="tabSignup">Sign up</button>
                     </div>
                 </div>
-                <div class="auth-session-actions">
-                    <button type="button" class="btn btn-primary" id="continueSessionBtn">Continue</button>
-                    <button type="button" class="btn btn-secondary" id="switchSessionBtn">Sign Out &amp; Switch</button>
-                </div>
-                <p class="auth-session-note">Or sign in or create a different account below.</p>
             </div>
-
-            <div class="auth-tabs" id="authTabs">
-                <button type="button" class="auth-tab active" id="tabLogin">Log In</button>
-                <button type="button" class="auth-tab" id="tabSignup">Sign Up</button>
-            </div>
-
-            <div id="configWarning" class="auth-alert warning" style="display:none;">
-                Unable to reach the authentication service right now. Refresh or check your connection and try again.
-            </div>
-            <div id="authError" class="auth-alert error" style="display:none;"></div>
-            <div id="authSuccess" class="auth-alert success" style="display:none;"></div>
-
-            <form id="loginForm" class="auth-form" novalidate>
-                <div class="form-group">
-                    <label for="loginEmail">Email</label>
-                    <input class="form-control" type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
-                </div>
-                <div class="form-group" id="loginPwGroup">
-                    <label for="loginPassword">Password</label>
-                    <div class="pw-wrap">
-                        <input class="form-control" type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
-                        <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    </div>
-                </div>
-                <div class="auth-row" id="loginMetaRow">
-                    <label class="checkbox"><input type="checkbox" id="rememberMe" checked> Remember me</label>
-                    <button type="button" class="link-btn" id="forgotBtn">Forgot password?</button>
-                </div>
-                <button class="btn btn-primary auth-submit" id="loginBtn" type="submit">Log In</button>
-                <div class="pw-hint" style="text-align:center;">We’ll email a 6-digit code to confirm it’s you.</div>
-            </form>
-
-            <form id="signupForm" class="auth-form" style="display:none;" novalidate>
-                <div class="form-group">
-                    <label for="suName">Full name</label>
-                    <input class="form-control" type="text" id="suName" placeholder="Your name" autocomplete="name" required>
-                </div>
-                <div class="form-group">
-                    <label for="suUsername">Username</label>
-                    <input class="form-control" type="text" id="suUsername" placeholder="Trader01" autocomplete="username" required>
-                </div>
-                <div class="form-group">
-                    <label for="suEmail">Email</label>
-                    <input class="form-control" type="email" id="suEmail" placeholder="you@example.com" autocomplete="email" required>
-                    <div class="pw-hint">A verification code will be sent to this email.</div>
-                </div>
-                <div class="form-group">
-                    <label for="suPassword">Password</label>
-                    <div class="pw-wrap">
-                        <input class="form-control" type="password" id="suPassword" placeholder="Min 8 chars, 1 number" autocomplete="new-password" required>
-                        <button type="button" class="pw-toggle" data-target="suPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    </div>
-                    <div class="pw-hint" id="pwHint">Use 8+ characters with at least one number.</div>
-                </div>
-                <div class="form-group">
-                    <label for="suConfirm">Confirm password</label>
-                    <div class="pw-wrap">
-                        <input class="form-control" type="password" id="suConfirm" placeholder="Repeat password" autocomplete="new-password" required>
-                        <button type="button" class="pw-toggle" data-target="suConfirm" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    </div>
-                </div>
-                <button class="btn btn-primary auth-submit" id="signupBtn" type="submit">Create Account</button>
-            </form>
-
-            <form id="otpForm" class="auth-form" style="display:none;" novalidate>
-                <div>
-                    <div class="auth-rec-title" id="otpTitle">Confirm it’s you</div>
-                    <div class="auth-rec-sub"><span id="otpSubPrefix">We sent a 6-digit code to</span> <strong id="otpEmailDisplay"></strong>.</div>
-                </div>
-                <div class="form-group">
-                    <label for="otpCode" id="otpCodeLabel">6-digit verification code</label>
-                    <input class="form-control otp-input" type="text" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000" required>
-                    <div class="pw-hint" id="otpHint">Enter the 6-digit code from your inbox. Expires in 10 minutes.</div>
-                </div>
-                <button class="btn btn-primary auth-submit" id="verifyOtpBtn" type="submit">Verify &amp; Log In</button>
-                <div class="auth-otp-actions">
-                    <button type="button" class="link-btn" id="resendOtpBtn">Resend code</button>
-                    <button type="button" class="link-btn" id="otpBackBtn">← Back to Log In</button>
-                </div>
-            </form>
-
-            <form id="recoveryForm" class="auth-form" style="display:none;" novalidate>
-                <div>
-                    <div class="auth-rec-title">Set a new password</div>
-                    <div class="auth-rec-sub">Choose a new password for your TradeVault account.</div>
-                </div>
-                <div class="form-group">
-                    <label for="recPassword">New password</label>
-                    <div class="pw-wrap">
-                        <input class="form-control" type="password" id="recPassword" placeholder="Min 8 chars, 1 number" autocomplete="new-password" required>
-                        <button type="button" class="pw-toggle" data-target="recPassword" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="recConfirm">Confirm new password</label>
-                    <div class="pw-wrap">
-                        <input class="form-control" type="password" id="recConfirm" placeholder="Repeat password" autocomplete="new-password" required>
-                        <button type="button" class="pw-toggle" data-target="recConfirm" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    </div>
-                </div>
-                <button class="btn btn-primary auth-submit" id="recoveryBtn" type="submit">Update Password</button>
-                <button type="button" class="link-btn" id="recCancelBtn" style="align-self:center;">Back to Log In</button>
-            </form>
         </div>
 
         <a class="auth-back" href="index.html">← Back to home</a>
-    </div>
+    </main>
 
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- Supabase loader: tries UMD build, falls back to ESM. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=11"></script>
+    <script src="js/config.js?v=12"></script>
     <script src="js/utils.js?v=4"></script>
-    <script src="js/auth-logic.js?v=7"></script>
-    <script src="js/auth.js?v=19"></script>
-    <script src="js/motion-logic.js?v=2"></script>
-    <script src="js/scroll-fx.js?v=9"></script>
+    <script src="js/auth-logic.js?v=8"></script>
+    <script src="js/auth.js?v=21"></script>
+    <script src="js/auth-art.js?v=3"></script>
+    <script src="js/telemetry-client.js?v=1"></script>
+    <script src="js/motion-logic.js?v=3"></script>
+    <script src="js/scroll-fx.js?v=10"></script>
 </body>
 </html>

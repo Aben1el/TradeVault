@@ -42,10 +42,10 @@ function tvChartPalette() {
         barNeuTop: light ? '#1E293B' : '#E2E8F0',
         barNeuBottom: light ? 'rgba(15, 23, 42, 0.78)' : 'rgba(148, 163, 184, 0.52)',
         pointRing: light ? '#F8FAFC' : '#0B0D11',
-        tooltipBg: light ? 'rgba(248, 250, 252, 0.97)' : 'rgba(12, 15, 22, 0.96)',
+        tooltipBg: light ? '#FFFFFF' : '#10141E',
         tooltipTitle: light ? '#0B111E' : '#F8FAFC',
         tooltipBody: light ? '#1E293B' : '#CBD5E1',
-        tooltipBorder: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)'
+        tooltipBorder: light ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.18)'
     };
 }
 
@@ -66,30 +66,68 @@ function tvAxisMoney(v) {
     return (n < 0 ? '-$' : '$') + clean;
 }
 
-// TradeVault chart defaults
+// TradeVault chart defaults & doughnut outer tooltip positioner
 if (window.Chart) {
     const pal = tvChartPalette();
     Chart.defaults.color = pal.axisText;
     Chart.defaults.borderColor = pal.grid;
     Chart.defaults.devicePixelRatio = tvChartDpr();
+    if (Chart.Tooltip && Chart.Tooltip.positioners && !Chart.Tooltip.positioners.tvDoughnutOuter) {
+        Chart.Tooltip.positioners.tvDoughnutOuter = function (items) {
+            if (!items || !items.length || !items[0].element) return false;
+            const el = items[0].element;
+            const chart = this.chart;
+            const area = (chart && chart.chartArea) || {};
+            const canvasWidth = (chart && chart.width) || 0;
+            if (window.tvTradesLogic && typeof window.tvTradesLogic.computeDoughnutTooltipPosition === 'function') {
+                const pos = window.tvTradesLogic.computeDoughnutTooltipPosition({
+                    cx: el.x,
+                    cy: el.y,
+                    outerRadius: el.outerRadius,
+                    startAngle: el.startAngle,
+                    endAngle: el.endAngle,
+                    canvasWidth,
+                    top: area.top,
+                    bottom: area.bottom,
+                    tooltipWidth: 175
+                });
+                return { x: pos.x, y: pos.y, xAlign: pos.xAlign, yAlign: pos.yAlign };
+            }
+            return { x: el.x, y: el.y };
+        };
+    }
 }
 
-// Draws win-rate % and trade breakdown cleanly in the center of the doughnut
+// Draws win-rate % and trade breakdown strictly BEFORE Chart.js draws tooltips
 const centerTextPlugin = {
     id: 'centerText',
-    afterDraw(chart) {
+    afterDatasetsDraw(chart) {
         if (chart.config.type !== 'doughnut') return;
         const meta = chart.getDatasetMeta(0);
         if (!meta.data.length) return;
         const { ctx } = chart;
         const pal = tvChartPalette();
-        const x = meta.data[0].x, y = meta.data[0].y;
+        const arc = meta.data[0];
+        const x = arc.x, y = arc.y;
         const data = chart.data.datasets[0].data || [];
         const total = data.reduce((a, b) => a + b, 0);
         const wins = data[0] || 0;
         const losses = data[1] || 0;
         const pct = total ? Math.round((wins / total) * 100) : 0;
+
+        let alpha = 1;
+        const active = chart.tooltip && chart.tooltip._active;
+        if (active && active.length) {
+            const tt = chart.tooltip;
+            const ttWidth = Number(tt.width) || 0;
+            const ttX = Number(tt.x);
+            const holeR = Number(arc.innerRadius) || 70;
+            const overlapsHole = !ttWidth || (Number.isFinite(ttX) && ttX < x + holeR * 0.85 && (ttX + ttWidth) > x - holeR * 0.85);
+            if (overlapsHole) alpha = 0.14;
+        }
+
         ctx.save();
+        ctx.globalAlpha = alpha;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = "800 26px 'Inter', -apple-system, sans-serif";
@@ -855,6 +893,8 @@ class Dashboard {
                         },
                         tooltip: {
                             ...this._tooltip(false),
+                            position: 'tvDoughnutOuter',
+                            caretPadding: 6,
                             callbacks: {
                                 label: c => {
                                     const sum = (wlData || []).reduce((a, b) => a + b, 0);

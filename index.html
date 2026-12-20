@@ -12,13 +12,23 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=29">
+    <link rel="stylesheet" href="css/main.css?v=31">
     <link rel="stylesheet" href="css/components.css?v=7">
-    <link rel="stylesheet" href="css/dashboard.css?v=11">
-    <link rel="stylesheet" href="css/trades.css?v=8">
+    <link rel="stylesheet" href="css/dashboard.css?v=14">
+    <link rel="stylesheet" href="css/trades.css?v=9">
     <link rel="stylesheet" href="css/news.css?v=5">
     <link rel="stylesheet" href="css/theme-dark.css?v=8">
-    <link rel="stylesheet" href="css/hover-motion.css?v=4">
+    <link rel="stylesheet" href="css/theme-light.css?v=12">
+    <link rel="stylesheet" href="css/themes-page.css?v=2">
+    <link rel="stylesheet" href="css/hover-motion.css?v=7">
+    <link rel="stylesheet" href="css/skeleton.css?v=3">
+    <script>
+        try {
+            if (localStorage.getItem('tv_theme') === 'light') document.documentElement.dataset.theme = 'light';
+            var tvPal = localStorage.getItem('tv_palette');
+            if (tvPal) document.documentElement.dataset.palette = tvPal;
+        } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://lwdegtvvlwcrocjajzvd.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,13 +67,12 @@
         .section.active .chart-container { animation: chartCardIn 0.55s var(--ease-smooth) backwards; }
         @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes chartCardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        @media (max-width: 900px) { .grid-column, .col-2 { animation-duration: 25s !important; } }
+        @media (max-width: 900px) { .grid-column, .col-2 { animation-duration: 28s !important; } }
         @media (max-width: 768px) {
             .table-action-btn { width: 40px !important; height: 40px !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
             .search-input, .filter-select, .form-control { font-size: 1rem !important; }
             .btn { min-height: 44px !important; }
             .section-header { gap: 0.875rem !important; }
-            .section-header .btn { width: 100%; }
         }
     </style>
 </head>
@@ -137,14 +146,14 @@
                         <div class="scroll-card"><img src="Images/photo5.jpg" alt="Trade Setup"></div>
                     </div>
                     <div class="grid-column col-2">
-                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
+                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
                         <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
                         <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
                         <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
+                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
                         <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
                         <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
+                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
                     </div>
                 </div>
             </div>
@@ -227,6 +236,7 @@
             <a href="#psychology" class="nav-item" data-section="psychology"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Psychology</span></a>
             <a href="#calculators" class="nav-item" data-section="calculators"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/></svg><span>Calculators</span></a>
             <a href="#goals" class="nav-item" data-section="goals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Goals</span></a>
+            <a href="#themes" class="nav-item" data-section="themes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg><span>Themes</span></a>
             <a href="#settings" class="nav-item" data-section="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
         </nav>
         
@@ -433,6 +443,16 @@
             <div class="goals-grid" id="goalsGrid"></div>
         </section>
         
+        <section class="section" id="themes">
+            <div class="section-header">
+                <div>
+                    <h1>Themes</h1>
+                    <p class="dash-subtitle">Personalize your journal with Dark or White mode, curated color themes, or your own background image</p>
+                </div>
+            </div>
+            <div id="themesBody"></div>
+        </section>
+
         <section class="section" id="settings">
             <div class="section-header"><h1>Settings</h1></div>
             <div class="settings-grid">
@@ -482,6 +502,28 @@
             </div>
             <div id="newsBody"></div>
         </section>
+
+        <section class="section" id="platform">
+            <div class="dash-header">
+                <div>
+                    <h1>Platform Analytics</h1>
+                    <p class="dash-subtitle">TradeVault user growth, live activity &amp; verified cash revenue</p>
+                </div>
+                <div class="dash-header-right">
+                    <div class="dash-header-tools">
+                        <button type="button" class="btn btn-secondary" id="platformRefreshBtn">Refresh</button>
+                        <button type="button" class="btn btn-secondary" id="platformExportBtn">Export CSV</button>
+                    </div>
+                    <div class="date-filter" id="platformRangeFilter">
+                        <button type="button" class="filter-btn" data-range="7">7 Days</button>
+                        <button type="button" class="filter-btn active" data-range="30">30 Days</button>
+                        <button type="button" class="filter-btn" data-range="90">90 Days</button>
+                        <button type="button" class="filter-btn" data-range="all">All Time</button>
+                    </div>
+                </div>
+            </div>
+            <div id="platformAnalyticsBody"></div>
+        </section>
     </main>
     
     <div class="modal-overlay" id="modalOverlay"></div>
@@ -498,39 +540,43 @@
         }
         window.dispatchEvent(new Event('tv-supabase-ready'));
     </script>
-    <script src="js/session-scope.js?v=3"></script>
-    <script src="js/config.js?v=11"></script>
-    <script src="js/trades-logic.js?v=3"></script>
+    <script src="js/session-scope.js?v=4"></script>
+    <script src="js/theme-logic.js?v=1"></script>
+    <script src="js/config.js?v=14"></script>
+    <script src="js/trades-logic.js?v=4"></script>
     <script src="js/polish-logic.js?v=1"></script>
-    <script src="js/motion-logic.js?v=2"></script>
-    <script src="js/db.js?v=23"></script>
-    <script src="js/scroll-fx.js?v=9"></script>
+    <script src="js/motion-logic.js?v=3"></script>
+    <script src="js/db.js?v=26"></script>
+    <script src="js/scroll-fx.js?v=11"></script>
     <script src="js/utils.js?v=4"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=3"></script>
-    <script src="js/dashboard.js?v=17"></script> 
+    <script src="js/dashboard.js?v=18"></script> 
     <script>
 /* Resilience: if dashboard.js ever fails to parse, the app still boots */
 if (typeof dashboard === 'undefined') {
     window.dashboard = { __stub: true, charts: {}, loadDashboard: async function () {}, loadAnalytics: async function () {} };
 }
 </script>
-    <script src="js/trades.js?v=10"></script>
+    <script src="js/trades.js?v=12"></script>
     <script src="js/daily-plan.js?v=2"></script>
-    <script src="js/strategies.js?v=2"></script>
-    <script src="js/psychology.js"></script>
-    <script src="js/goals.js?v=3"></script>
-    <script src="js/reviews.js?v=2"></script>
+    <script src="js/strategies.js?v=3"></script>
+    <script src="js/psychology.js?v=2"></script>
+    <script src="js/goals.js?v=4"></script>
+    <script src="js/reviews.js?v=3"></script>
     <script src="js/news-logic.js?v=5"></script>
-    <script src="js/news.js?v=6"></script>
-    <script src="js/app.js?v=8"></script>     
-    <script src="js/ux.js?v=6"></script> 
+    <script src="js/news.js?v=7"></script>
+    <script src="js/skeleton-logic.js?v=1"></script>
+    <script src="js/ux.js?v=9"></script>
+    <script src="js/app.js?v=11"></script>
     <script src="js/platform.js?v=6"></script>
     <script src="js/grading.js?v=8"></script>
     <script src="js/lightbox.js?v=2"></script>
     <script src="js/weekly.js?v=2"></script>
-    <script src="js/payment-logic.js?v=3"></script>
-    <script src="js/plans.js?v=9"></script>
+    <script src="js/payment-logic.js?v=6"></script>
+    <script src="js/plans.js?v=20"></script>
+    <script src="js/telemetry-client.js?v=1"></script>
+    <script src="js/owner-analytics.js?v=5"></script>
     
     <script>
         const tvBootApp = () => {
@@ -743,7 +789,7 @@ if (typeof dashboard === 'undefined') {
                 }
             };
 
-            const TV_APP_SECTIONS = new Set(['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'settings']);
+            const TV_APP_SECTIONS = new Set(['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'themes', 'settings', 'platform']);
             const getHashSection = () => {
                 const h = (location.hash || '').replace(/^#/, '').toLowerCase();
                 return TV_APP_SECTIONS.has(h) ? h : '';
@@ -753,19 +799,20 @@ if (typeof dashboard === 'undefined') {
             const tvLandedFromOAuth = (location.hash || '').includes('access_token=') || (location.search || '').includes('code=');
             const tvConfirmChallengeId = urlParams.get('confirm') || '';
             let tvPaymentReturn = urlParams.get('payment') === 'verify' || urlParams.get('chapa') === '1';
+            const tvWasPaymentReturn = tvPaymentReturn;
             const tvReturnTxRef = urlParams.get('tx_ref') || '';
             if (tvPaymentReturn && tvReturnTxRef) {
                 try {
                     localStorage.setItem('tv_bg_tx', tvReturnTxRef);
                     if (history.replaceState) {
-                        history.replaceState(null, '', location.pathname + (location.hash || ''));
+                        history.replaceState(null, '', location.pathname + '#dashboard');
                     }
                 } catch (e) {}
             }
 
             tvCheckAuth().then(async u => {
                 if (window.tvClient && !u && currentView === 'journal') {
-                    const sec = getHashSection() || 'journal';
+                    const sec = getHashSection() || 'dashboard';
                     location.href = 'auth.html?next=' + encodeURIComponent('index.html#' + sec);
                     return;
                 }
@@ -807,7 +854,7 @@ if (typeof dashboard === 'undefined') {
             });
 
             async function verifyJournalGate(desiredSection) {
-                const targetSec = desiredSection && TV_APP_SECTIONS.has(desiredSection) ? desiredSection : 'journal';
+                const targetSec = desiredSection && TV_APP_SECTIONS.has(desiredSection) ? desiredSection : 'dashboard';
                 const nextHash = '#' + targetSec;
                 await tvWaitClient();
                 if (!window.tvClient) {
@@ -843,7 +890,10 @@ if (typeof dashboard === 'undefined') {
             }
 
             window.tvEnterJournalAfterPayment = (targetSection) => {
-                setView('journal', true, targetSection || 'journal');
+                const sec = (targetSection && targetSection !== 'journal' && targetSection !== 'trades' && TV_APP_SECTIONS.has(targetSection))
+                    ? targetSection
+                    : 'dashboard';
+                setView('journal', true, sec);
             };
 
             function showJournalUI(targetSection) {
@@ -888,23 +938,24 @@ if (typeof dashboard === 'undefined') {
 
             async function setView(view, push = true, targetSection = '') {
                 const desiredSection = targetSection && TV_APP_SECTIONS.has(targetSection) ? targetSection : '';
-                const nextHash = desiredSection ? '#' + desiredSection : '#journal';
+                const resolvedSection = desiredSection || 'dashboard';
+                const nextHash = '#' + resolvedSection;
                 if (view === 'journal') {
-                    const gate = await verifyJournalGate(desiredSection || 'journal');
+                    const gate = await verifyJournalGate(resolvedSection);
                     if (!gate.allowed) return;
                 }
                 if (view === currentView && !(view === 'landing' && landingPage.style.display === 'none')) {
-                    if (view === 'journal' && desiredSection && typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
-                        app.navigateTo(desiredSection);
-                        if (push) history.pushState({ view: 'journal', section: desiredSection }, '', nextHash);
+                    if (view === 'journal' && typeof app !== 'undefined' && typeof app.navigateTo === 'function') {
+                        app.navigateTo(resolvedSection);
+                        if (push) history.pushState({ view: 'journal', section: resolvedSection }, '', nextHash);
                         if (typeof window.tvSyncNavbar === 'function') window.tvSyncNavbar();
                     }
                     return;
                 }
                 currentView = view;
                 if (view === 'journal') {
-                    showJournalUI(desiredSection);
-                    if (push) history.pushState({ view: 'journal', section: desiredSection || 'dashboard' }, '', nextHash);
+                    showJournalUI(resolvedSection);
+                    if (push) history.pushState({ view: 'journal', section: resolvedSection }, '', nextHash);
                 } else {
                     showLandingUI();
                     if (push) history.pushState({ view: 'landing' }, '', location.pathname);
@@ -914,15 +965,26 @@ if (typeof dashboard === 'undefined') {
             window.addEventListener('popstate', (e) => {
                 const hashSec = getHashSection();
                 if (hashSec || (e.state && e.state.view === 'journal')) {
+                    if (window.tvPlan && typeof window.tvPlan.closePaywall === 'function') window.tvPlan.closePaywall({ skipHashRestore: true });
                     setView('journal', false, (e.state && e.state.section) || hashSec);
+                } else if (location.hash === '#pricing' && window.tvPlan && typeof window.tvPlan.showJournalPaywall === 'function') {
+                    window.tvPlan.showJournalPaywall({ fromHash: true });
                 } else {
+                    if (window.tvPlan && typeof window.tvPlan.closePaywall === 'function') window.tvPlan.closePaywall({ skipHashRestore: true });
                     setView('landing', false);
                 }
             });
 
             window.addEventListener('hashchange', () => {
                 const hashSec = getHashSection();
-                if (hashSec) setView('journal', false, hashSec);
+                if (hashSec) {
+                    if (window.tvPlan && typeof window.tvPlan.closePaywall === 'function') window.tvPlan.closePaywall({ skipHashRestore: true });
+                    setView('journal', false, hashSec);
+                } else if (location.hash === '#pricing' && window.tvPlan && typeof window.tvPlan.showJournalPaywall === 'function') {
+                    window.tvPlan.showJournalPaywall({ fromHash: true });
+                } else if (location.hash !== '#pricing' && window.tvPlan && typeof window.tvPlan.closePaywall === 'function') {
+                    window.tvPlan.closePaywall({ skipHashRestore: true });
+                }
             });
 
             const autoStart = new URLSearchParams(location.search).get('autostart') === '1';
@@ -944,9 +1006,11 @@ if (typeof dashboard === 'undefined') {
                 setTimeout(() => { initScrollReveal(); }, 20);
                 setTimeout(() => { loadingScreen.style.display = 'none'; }, 260);
             }
+            window.tvFinishBootLoader = finishBootLoader;
 
-            const initialSection = getHashSection();
-            if (initialSection || autoStart) {
+            const initialSection = tvWasPaymentReturn ? 'dashboard' : getHashSection();
+            const initialPricing = location.hash === '#pricing';
+            if (initialSection || initialPricing || autoStart) {
                 if (window.__tvBootWatchdog) {
                     clearTimeout(window.__tvBootWatchdog);
                     window.__tvBootWatchdog = null;
@@ -968,6 +1032,9 @@ if (typeof dashboard === 'undefined') {
                     landingPage.style.opacity = '1';
                     landingPage.classList.add('visible');
                     setTimeout(() => { initScrollReveal(); }, 20);
+                    if (initialPricing && window.tvPlan && typeof window.tvPlan.showJournalPaywall === 'function') {
+                        window.tvPlan.showJournalPaywall({ fromHash: true });
+                    }
                 }
             } else {
                 const twBox = document.getElementById('tvTypewriter');
@@ -1122,7 +1189,7 @@ try { initScrollReveal(); } catch (e) {}
         if (done) return; done = true;
         fade(document.getElementById('loading-screen'));
         var h = (location.hash || '').replace(/^#/, '').toLowerCase();
-        var isAppHash = ['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'settings'].indexOf(h) !== -1;
+        var isAppHash = ['dashboard', 'journal', 'trades', 'reviews', 'strategies', 'analytics', 'news', 'psychology', 'calculators', 'goals', 'themes', 'settings', 'platform'].indexOf(h) !== -1;
         if (!isAppHash) {
             var lp = document.getElementById('landing-page');
             if (lp) { lp.style.display = 'block'; lp.style.opacity = '1'; lp.classList.add('visible'); }

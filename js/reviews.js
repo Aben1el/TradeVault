@@ -98,7 +98,11 @@ class Reviews {
         const list = document.getElementById('reviewList');
         if (!list) return;
         const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s ?? ''));
+        if (!this._loadedOnce && window.tvSkeleton && typeof window.tvSkeleton.html === 'function') {
+            list.innerHTML = window.tvSkeleton.html('review-list');
+        }
         const all = await db.getAllReviews();
+        this._loadedOnce = true;
         const parseDate = typeof parseLocalDate === 'function' ? parseLocalDate : (d => new Date(d));
         const items = all.filter(r => r.type === this.currentType)
             .sort((a, b) => parseDate(b.createdAt || b.date || 0) - parseDate(a.createdAt || a.date || 0));

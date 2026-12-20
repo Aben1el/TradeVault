@@ -2,6 +2,7 @@
 (function (root) {
     const SCOPED_KEYS = [
         'tv_theme',
+        'tv_palette',
         'tv_name',
         'tv_starting_balance',
         'tv_active_account_id',
@@ -95,11 +96,14 @@
             doc.documentElement.dataset.theme = theme === 'auto'
                 ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
                 : theme;
+            const pal = storage.getItem('tv_palette') || 'obsidian';
+            doc.documentElement.dataset.palette = pal;
         }
 
         function resetVisualTheme() {
             if (!doc || !doc.documentElement) return;
             doc.documentElement.dataset.theme = 'dark';
+            doc.documentElement.dataset.palette = 'obsidian';
             doc.documentElement.classList.remove('tv-has-bg');
             doc.documentElement.style.setProperty('--tv-bg', 'none');
             doc.documentElement.style.setProperty('--tv-veil-o', '0.7');

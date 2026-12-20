@@ -29,22 +29,70 @@
     border: 1px solid rgba(255, 255, 255, 0.04);
     padding: 0.5rem 0.6rem;
     display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: box-shadow 0.24s ease, background 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+    will-change: transform;
+}
+.tv-cal-cell.tv-cursor-active {
+    transition: box-shadow 0.22s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease !important;
+}
+.tv-cal-cell:not(.empty)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(135px circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 255, 255, 0.22), transparent 70%);
+    transition: opacity 0.26s ease;
+    z-index: 1;
+}
+.tv-cal-cell:not(.empty) > * {
+    position: relative;
+    z-index: 2;
+}
+.tv-cal-cell:not(.empty):hover,
+.tv-cal-cell:not(.empty).is-hover {
+    z-index: 4;
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.tv-cal-cell:not(.empty):hover::before,
+.tv-cal-cell:not(.empty).is-hover::before {
+    opacity: 1;
+}
+.tv-cal-cell:not(.empty):hover .tv-cal-day,
+.tv-cal-cell:not(.empty).is-hover .tv-cal-day {
+    color: #fff;
 }
 .tv-cal-cell.has-trades {
     cursor: pointer;
-    position: relative;
     user-select: none;
     touch-action: manipulation;
 }
 .tv-cal-cell.has-trades > * { pointer-events: none; }
-.tv-cal-cell.has-trades:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+.tv-cal-cell.has-trades:hover,
+.tv-cal-cell.has-trades.is-hover {
+    opacity: 1 !important;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
-.tv-cal-cell.has-trades:active { transform: scale(0.97); }
+.tv-cal-cell.has-trades.win:hover,
+.tv-cal-cell.has-trades.win.is-hover {
+    background: linear-gradient(150deg, rgba(46, 189, 133, 0.94), rgba(46, 189, 133, 0.56));
+    border-color: rgba(110, 231, 183, 0.58);
+    box-shadow: 0 16px 34px rgba(16, 185, 129, 0.32), 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.tv-cal-cell.has-trades.loss:hover,
+.tv-cal-cell.has-trades.loss.is-hover {
+    background: linear-gradient(150deg, rgba(229, 83, 107, 0.94), rgba(229, 83, 107, 0.56));
+    border-color: rgba(253, 164, 175, 0.52);
+    box-shadow: 0 16px 34px rgba(229, 83, 107, 0.32), 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
 .tv-cal-cell.has-trades:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.55); outline-offset: 2px; }
-.tv-cal-day { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
+.tv-cal-day { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; transition: color 0.18s ease; }
 .tv-cal-pl { font-size: 0.8125rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 .tv-cal-n { font-size: 0.656rem; color: rgba(255, 255, 255, 0.65); }
 
@@ -52,6 +100,8 @@
 .tv-cal-cell.loss { background: linear-gradient(150deg, rgba(229, 83, 107, 0.85), rgba(229, 83, 107, 0.4)); border-color: rgba(229, 83, 107, 0.35); }
 .tv-cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
 .tv-cal-cell.future { opacity: 0.35; }
+.tv-cal-cell.future:hover,
+.tv-cal-cell.future.is-hover { opacity: 0.78; }
 .tv-cal-cell.week { justify-content: center; align-items: flex-end; text-align: right; }
 
 /* Fast Liquid Glass Trade Pop-up (GPU-composited Web Animations grow) */
@@ -158,28 +208,75 @@
 .tv-cal-pop-full:hover { color: #FFFFFF; transform: translateX(2px); }
 
 @media (max-width: 900px) {
-    .tv-cal { padding: 1rem; }
-    .tv-cal-grid { gap: 4px; }
-    .tv-cal-cell { min-height: 58px; padding: 0.35rem 0.4rem; }
-    .tv-cal-pl { font-size: 0.65rem; }
+    .tv-cal { padding: 1rem; overflow: hidden; }
+    .tv-cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(44px, 1.08fr); gap: 4px; }
+    .tv-cal-cell { min-height: 56px; min-width: 0; padding: 0.32rem 0.25rem; overflow: hidden; }
+    .tv-cal-pl { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .tv-cal-n { display: none; }
-    .tv-cal-dow { font-size: 0.6rem; padding: 0.4rem 0; }
+    .tv-cal-dow { font-size: 0.58rem; padding: 0.38rem 0.1rem; }
+}
+@media (max-width: 600px) {
+    .tv-cal { padding: 0.9rem 0.75rem; }
+    .tv-cal-head { margin-bottom: 0.85rem; gap: 0.5rem; }
+    .tv-cal-title, .tv-cal-total { font-size: 1.05rem; }
+    .tv-cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(40px, 1.1fr); gap: 3px; }
+    .tv-cal-dow { font-size: 0.54rem; padding: 0.32rem 0.05rem; border-radius: 6px; }
+    .tv-cal-cell { min-height: 48px; padding: 0.26rem 0.18rem; border-radius: 6px; }
+    .tv-cal-day { font-size: 0.64rem; line-height: 1.1; }
+    .tv-cal-pl { font-size: 0.54rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .tv-cal-cell.week { align-items: center; text-align: center; padding: 0.26rem 0.12rem; }
+    .tv-cal-pop-overlay { padding: 0.75rem; }
+    .tv-cal-popup { padding: 1.1rem; border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .tv-cal-pop-overlay, .tv-cal-popup { animation: none !important; transition: none !important; }
-    .tv-cal-cell.has-trades:hover, .tv-cal-pop-item:hover { transform: none; }
+    .tv-cal-cell,
+    .tv-cal-cell:not(.empty):hover,
+    .tv-cal-cell:not(.empty).is-hover,
+    .tv-cal-cell.has-trades:hover,
+    .tv-cal-cell.has-trades.is-hover,
+    .tv-cal-pop-item:hover { transform: none !important; transition: none !important; }
+    .tv-cal-cell:not(.empty)::before { display: none !important; }
 }
 
 html[data-theme="light"] .tv-cal-title,
 html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss) .tv-cal-pl { color: #0B111E; }
 html[data-theme="light"] .tv-cal-dow { background: rgba(15, 23, 42, 0.07); color: #1E293B; }
 html[data-theme="light"] .tv-cal-cell { background: rgba(255, 255, 255, 0.24); border-color: rgba(15, 23, 42, 0.12); }
-html[data-theme="light"] .tv-cal-cell.has-trades:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.20); }
+html[data-theme="light"] .tv-cal-cell:not(.empty)::before {
+    background: radial-gradient(120px circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 255, 255, 0.58), transparent 68%);
+}
+html[data-theme="light"] .tv-cal-cell.win::before,
+html[data-theme="light"] .tv-cal-cell.loss::before {
+    background: radial-gradient(120px circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 255, 255, 0.28), transparent 68%);
+}
+html[data-theme="light"] .tv-cal-cell:not(.empty):hover,
+html[data-theme="light"] .tv-cal-cell:not(.empty).is-hover {
+    background: rgba(255, 255, 255, 0.54);
+    border-color: rgba(15, 23, 42, 0.26);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss):hover .tv-cal-day,
+html[data-theme="light"] .tv-cal-cell:not(.win):not(.loss).is-hover .tv-cal-day { color: #0B111E; }
+html[data-theme="light"] .tv-cal-cell.has-trades:hover,
+html[data-theme="light"] .tv-cal-cell.has-trades.is-hover { box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22); }
 html[data-theme="light"] .tv-cal-cell.has-trades:focus-visible { outline-color: #0F172A; }
 html[data-theme="light"] .tv-cal-day,
 html[data-theme="light"] .tv-cal-n { color: #1E293B; }
 html[data-theme="light"] .tv-cal-cell.win { background: linear-gradient(150deg, #047857, #065F46); border-color: #065F46; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.24); }
+html[data-theme="light"] .tv-cal-cell.win:hover,
+html[data-theme="light"] .tv-cal-cell.win.is-hover {
+    background: linear-gradient(150deg, #059669, #047857);
+    border-color: #047857;
+    box-shadow: 0 14px 28px rgba(4, 120, 87, 0.34), 0 4px 10px rgba(15, 23, 42, 0.14);
+}
 html[data-theme="light"] .tv-cal-cell.loss { background: linear-gradient(150deg, #B91C1C, #991B1B); border-color: #991B1B; box-shadow: 0 4px 12px rgba(185, 28, 28, 0.24); }
+html[data-theme="light"] .tv-cal-cell.loss:hover,
+html[data-theme="light"] .tv-cal-cell.loss.is-hover {
+    background: linear-gradient(150deg, #DC2626, #B91C1C);
+    border-color: #991B1B;
+    box-shadow: 0 14px 28px rgba(185, 28, 28, 0.34), 0 4px 10px rgba(15, 23, 42, 0.14);
+}
 html[data-theme="light"] .tv-cal-cell.win *,
 html[data-theme="light"] .tv-cal-cell.loss * { color: #FFFFFF; }
 

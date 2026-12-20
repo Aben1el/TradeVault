@@ -1,10 +1,100 @@
 (function (root) {
-    const DEFAULT_GATEWAY_BASE = 'https://birrgate.onrender.com/api/v1';
+    const DEFAULT_GATEWAY_BASE = 'https://birrgate.nexgrid.lol/api/v1';
+    const DEFAULT_INIT_PATH = '/api/v1/transaction/initialize';
+    const DEFAULT_VERIFY_PATH = '/api/v1/transaction/verify';
     const DEFAULT_PRICE_ETB = 3;
     const CURRENCY = 'ETB';
     const PAID_PLANS = new Set(['pro', 'owner', 'paid', 'active']);
     const PAID_STATUSES = new Set(['success', 'completed', 'paid', 'settled', 'verified']);
     const FULL_ACCESS_EMAILS = ['abenielllll@gmail.com'];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const PLAN_TIERS = {
+        monthly: {
+            cycle: 'monthly',
+            label: '1 Month',
+            shortLabel: '1 mo',
+            periodText: 'per month',
+            months: 1,
+            durationDays: 30,
+            discountPct: 0,
+            gatewayDescription: '1-Month Journal Access'
+        },
+        quarterly: {
+            cycle: 'quarterly',
+            label: '3 Months',
+            shortLabel: '3 mo',
+            periodText: 'for 3 months',
+            months: 3,
+            durationDays: 90,
+            discountPct: 15,
+            gatewayDescription: '3-Month Journal Access (15% off)'
+        },
+        yearly: {
+            cycle: 'yearly',
+            label: '1 Year',
+            shortLabel: '1 yr',
+            periodText: 'per year',
+            months: 12,
+            durationDays: 365,
+            discountPct: 30,
+            gatewayDescription: '12-Month Journal Access (30% off)'
+        }
+    };
+
+    function roundEtb(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return 0;
+        return Math.round(n * 100) / 100;
+    }
+
+    function normalizeBillingCycle(raw) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (s === 'quarterly' || s === '3m' || s === '3mo' || s === '3_months' || s === '3months' || s === '3') {
+            return 'quarterly';
+        }
+        if (s === 'yearly' || s === 'annual' || s === 'annually' || s === '12m' || s === '1y' || s === '1yr' || s === '12') {
+            return 'yearly';
+        }
+        return 'monthly';
+    }
+
+    function calculatePlanPricing(monthlyPriceEtb, rawCycle = 'monthly') {
+        const baseMonthly = parsePriceEtb(monthlyPriceEtb, DEFAULT_PRICE_ETB);
+        const cycle = normalizeBillingCycle(rawCycle);
+        const tier = PLAN_TIERS[cycle];
+        const fullPriceEtb = roundEtb(baseMonthly * tier.months);
+        const factor = (100 - tier.discountPct) / 100;
+        const totalEtb = Math.max(0.01, roundEtb(fullPriceEtb * factor));
+        const perMonthEtb = roundEtb(totalEtb / tier.months);
+        const savingsEtb = Math.max(0, roundEtb(fullPriceEtb - totalEtb));
+        return {
+            cycle: tier.cycle,
+            label: tier.label,
+            shortLabel: tier.shortLabel,
+            periodText: tier.periodText,
+            months: tier.months,
+            durationDays: tier.durationDays,
+            discountPct: tier.discountPct,
+            gatewayDescription: tier.gatewayDescription,
+            monthlyBaseEtb: baseMonthly,
+            fullPriceEtb,
+            totalEtb,
+            perMonthEtb,
+            savingsEtb
+        };
+    }
+
+    function getAllPlanOptions(monthlyPriceEtb) {
+        return ['monthly', 'quarterly', 'yearly'].map((cycle) => calculatePlanPricing(monthlyPriceEtb, cycle));
+    }
+
+    function computeExpiryTimestamp(durationDays, startMs = Date.now()) {
+        const days = Number(durationDays);
+        if (!Number.isFinite(days) || days <= 0) return null;
+        const base = Number.isFinite(Number(startMs)) && Number(startMs) > 0 ? Number(startMs) : Date.now();
+        return Math.round(base + days * DAY_MS);
+    }
 
     function isPrivilegedEmail(email, extraEmails = []) {
         const clean = String(email || '').trim().toLowerCase();
@@ -116,6 +206,30 @@
         }
     }
 
+    function resolveGatewayEndpointUrl(apiBase, rawPath, fallbackPath = DEFAULT_INIT_PATH) {
+        const validBase = validateGatewayBaseUrl(apiBase, DEFAULT_GATEWAY_BASE);
+        if (!validBase) return '';
+        let rel = String(rawPath || fallbackPath || '').trim();
+        if (!rel || /^https?:/i.test(rel) || rel.startsWith('//') || rel.includes('..') || /[?#\s]/.test(rel)) {
+            rel = String(fallbackPath || '').trim();
+        }
+        if (!rel.startsWith('/')) rel = '/' + rel;
+        rel = rel.replace(/\/+$/, '');
+        try {
+            const parsed = new URL(validBase);
+            const basePath = parsed.pathname.replace(/\/+$/, '');
+            if (basePath && (rel === basePath || rel.startsWith(basePath + '/'))) {
+                return parsed.origin + rel;
+            }
+            if (rel.startsWith('/api/')) {
+                return parsed.origin + rel;
+            }
+            return validBase + rel;
+        } catch (e) {
+            return '';
+        }
+    }
+
     function validateCheckoutUrl(rawUrl) {
         const input = String(rawUrl || '').trim();
         if (!input) return '';
@@ -130,6 +244,14 @@
         }
     }
 
+    function isStaticHostWithoutApi(hostname, apiBase) {
+        const base = String(apiBase || '').trim();
+        if (base) return false;
+        const host = String(hostname || '').trim().toLowerCase();
+        if (!host) return false;
+        return /\.(github\.io|gitlab\.io|bitbucket\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|surge\.sh|neocities\.org)$/.test(host);
+    }
+
     function extractCheckoutUrl(payload, baseUrl = DEFAULT_GATEWAY_BASE) {
         if (!payload || typeof payload !== 'object') return '';
         let baseOrigin = '';
@@ -137,23 +259,98 @@
         if (safeBase) {
             try { baseOrigin = new URL(safeBase).origin; } catch (e) {}
         }
+        const dataObj = (payload.data && typeof payload.data === 'object') ? payload.data : null;
         const candidates = [
-            payload.data && payload.data.checkout_url,
+            dataObj && dataObj.checkout_url,
             payload.checkout_url,
-            payload.data && payload.data.payment_url,
+            dataObj && dataObj.checkoutUrl,
+            payload.checkoutUrl,
+            dataObj && dataObj.payment_url,
             payload.payment_url,
-            payload.data && payload.data.url
+            dataObj && dataObj.paymentUrl,
+            payload.paymentUrl,
+            dataObj && dataObj.redirect_url,
+            payload.redirect_url,
+            dataObj && dataObj.redirectUrl,
+            payload.redirectUrl,
+            dataObj && dataObj.authorization_url,
+            payload.authorization_url,
+            dataObj && dataObj.link,
+            payload.link,
+            dataObj && dataObj.url,
+            payload.url
         ];
         for (const c of candidates) {
             let candidate = String(c || '').trim();
             if (!candidate) continue;
             if (candidate.startsWith('/') && !candidate.startsWith('//') && baseOrigin) {
                 candidate = baseOrigin + candidate;
+            } else if (baseOrigin) {
+                try {
+                    const parsed = new URL(candidate);
+                    if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && isBlockedHost(parsed.hostname)) {
+                        candidate = baseOrigin + parsed.pathname + parsed.search + parsed.hash;
+                    }
+                } catch (e) {}
             }
             const valid = validateCheckoutUrl(candidate);
             if (valid) return valid;
         }
         return '';
+    }
+
+    function classifyCheckoutResponse({ httpOk, status, data, staticHostWithoutApi = false, validateUrl = validateCheckoutUrl } = {}) {
+        if (data && data.alreadyUnlocked) {
+            return { ok: true, alreadyUnlocked: true, plan: normalizePlan(data.plan || 'pro') };
+        }
+        const rawCheckout = data && (data.checkout_url || data.checkoutUrl || (data.data && (data.data.checkout_url || data.data.checkoutUrl)));
+        const safeUrl = rawCheckout && typeof validateUrl === 'function' ? validateUrl(rawCheckout) : '';
+
+        if (httpOk && data && data.ok && safeUrl) {
+            return {
+                ok: true,
+                checkoutUrl: safeUrl,
+                txRef: String(data.tx_ref || '')
+            };
+        }
+
+        if (data && typeof data.error === 'string' && data.error.trim()) {
+            return { ok: false, error: data.error.trim(), suggestCode: status === 503 || status === 404 };
+        }
+
+        if (httpOk && data && data.ok && rawCheckout && !safeUrl) {
+            return {
+                ok: false,
+                error: 'The payment gateway returned an unsafe or invalid checkout link. Please contact support.',
+                suggestCode: false
+            };
+        }
+
+        if (staticHostWithoutApi || status === 404 || status === 405) {
+            return {
+                ok: false,
+                error: 'Online Telebirr checkout needs the TradeVault payment server (this static site cannot reach /api/payments). Enter an access code below or open the hosted TradeVault app.',
+                suggestCode: true
+            };
+        }
+
+        if (status === 401) {
+            return { ok: false, error: 'Your session expired. Please sign in again to continue.', suggestCode: false };
+        }
+
+        if (status === 502 || status === 503 || status === 504) {
+            return {
+                ok: false,
+                error: 'The payment server is waking up or temporarily unavailable. Wait a few seconds and try again.',
+                suggestCode: false
+            };
+        }
+
+        return {
+            ok: false,
+            error: status ? `Checkout request failed (HTTP ${status}). Please try again.` : 'Could not start payment checkout. Please try again.',
+            suggestCode: false
+        };
     }
 
     function parseGatewayVerifyStatus(payload, expectedAmountEtb, expectedCurrency = CURRENCY, expectedTxRef = '') {
@@ -163,7 +360,10 @@
         const data = (payload.data && typeof payload.data === 'object') ? payload.data : payload;
         const topStatus = String(payload.status || '').trim().toLowerCase();
         const txStatus = String(data.status || '').trim().toLowerCase();
-        const effectiveStatus = txStatus || topStatus;
+        const gwStatus = String(data.gateway_status || '').trim().toLowerCase();
+        const effectiveStatus = (txStatus === 'pending' && PAID_STATUSES.has(gwStatus))
+            ? gwStatus
+            : (txStatus || gwStatus || topStatus);
 
         if (!PAID_STATUSES.has(effectiveStatus)) {
             return {
@@ -228,11 +428,59 @@
         };
     }
 
+    function buildGatewayInitPayload({
+        amountEtb,
+        currency = CURRENCY,
+        email,
+        firstName,
+        lastName,
+        txRef,
+        title = 'TradeVault Journal',
+        description = '',
+        returnUrl = '',
+        callbackUrl = '',
+        projectId = '',
+        projectName = 'TradeVault',
+        telebirrNumber = '',
+        telebirrName = ''
+    } = {}) {
+        const payload = {
+            amount: String(amountEtb),
+            currency: String(currency || CURRENCY).trim().toUpperCase() || CURRENCY,
+            email: String(email || '').trim().toLowerCase(),
+            first_name: String(firstName || 'TradeVault').trim(),
+            last_name: String(lastName || 'Trader').trim(),
+            tx_ref: String(txRef || '').trim(),
+            customization: {
+                title: String(title || 'TradeVault Journal').trim(),
+                description: String(description || '').trim()
+            }
+        };
+        const cleanProjId = String(projectId || '').trim();
+        const cleanProjName = String(projectName || '').trim();
+        const cleanNumber = String(telebirrNumber || '').trim();
+        const cleanName = String(telebirrName || '').trim();
+        if (cleanProjId) payload.project_id = cleanProjId;
+        if (cleanProjName) payload.project_name = cleanProjName;
+        if (cleanNumber) payload.telebirr_number = cleanNumber;
+        if (cleanName) payload.telebirr_name = cleanName;
+        if (returnUrl) payload.return_url = returnUrl;
+        if (callbackUrl) payload.callback_url = callbackUrl;
+        return payload;
+    }
+
     const exported = {
         DEFAULT_GATEWAY_BASE,
+        DEFAULT_INIT_PATH,
+        DEFAULT_VERIFY_PATH,
         DEFAULT_PRICE_ETB,
         CURRENCY,
         FULL_ACCESS_EMAILS,
+        PLAN_TIERS,
+        normalizeBillingCycle,
+        calculatePlanPricing,
+        getAllPlanOptions,
+        computeExpiryTimestamp,
         isPrivilegedEmail,
         normalizePlan,
         isPaidPlan,
@@ -243,11 +491,15 @@
         shortUserTag,
         buildTxRef,
         txRefMatchesUser,
+        isStaticHostWithoutApi,
         validateGatewayBaseUrl,
+        resolveGatewayEndpointUrl,
         validateCheckoutUrl,
         extractCheckoutUrl,
+        classifyCheckoutResponse,
         parseGatewayVerifyStatus,
-        splitDisplayName
+        splitDisplayName,
+        buildGatewayInitPayload
     };
 
     if (typeof window !== 'undefined') {

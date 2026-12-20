@@ -11,6 +11,7 @@ const {
   getPrimaryMailSummary,
   isAuthCredentialError,
   isTransientMailError,
+  buildSubscriptionEmail,
   sendMailWithFailover,
   verifyMailPlans,
   triggerSupabaseOtp
@@ -194,5 +195,58 @@ test('verifyMailPlans verifies working port on failover and stops on explicit EA
   });
   assert.equal(badCredCheck.ok, false);
   assert.match(badCredCheck.reason || '', /credentials rejected/i);
+});
+
+test('buildSubscriptionEmail formats clean escaped HTML and no-reply envelope sends Auto-Submitted + Reply-To headers', async () => {
+  const emailContent = buildSubscriptionEmail({
+    firstName: 'Abenezer <VIP>',
+    email: 'abenielllll@gmail.com',
+    billingCycle: 'quarterly',
+    amount: 2.55,
+    currency: 'ETB',
+    expiresAt: Date.UTC(2027, 2, 17),
+    txRef: 'tvj-1234-abc',
+    appUrl: 'https://tradevault.example/#dashboard'
+  });
+
+  assert.equal(emailContent.subject, 'Welcome to TradeVault Pro — Subscription Active');
+  assert.match(emailContent.html, /Abenezer &lt;VIP&gt;/);
+  assert.doesNotMatch(emailContent.html, /<VIP>/);
+  assert.match(emailContent.html, /3 Months · Pro Access \(15% off\)/);
+  assert.match(emailContent.html, /2\.55 ETB/);
+  assert.match(emailContent.html, /Mar 17, 2027 \(UTC\)/);
+  assert.match(emailContent.html, /tvj-1234-abc/);
+  assert.match(emailContent.html, /Open TradeVault Dashboard/);
+  assert.match(emailContent.html, /#dashboard/);
+  assert.match(emailContent.html, /no-reply/i);
+  assert.match(emailContent.text, /do not reply/i);
+
+  let sentMsg: Record<string, unknown> | null = null;
+  await sendMailWithFailover({
+    to: 'abenielllll@gmail.com',
+    subject: emailContent.subject,
+    text: emailContent.text,
+    html: emailContent.html,
+    noReply: true,
+    env: {
+      GMAIL_USER: 'sender@gmail.com',
+      GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop'
+    },
+    createTransporter: () => ({
+      sendMail: async (msg: Record<string, unknown>) => {
+        sentMsg = msg;
+        return { messageId: 'sub-1' };
+      },
+      close: () => {}
+    })
+  });
+
+  assert.ok(sentMsg);
+  assert.equal((sentMsg as Record<string, unknown>).from, 'TradeVault (No-Reply) <sender@gmail.com>');
+  assert.equal((sentMsg as Record<string, unknown>).replyTo, 'no-reply@tradevault.app');
+  assert.deepEqual((sentMsg as Record<string, unknown>).headers, {
+    'Auto-Submitted': 'auto-generated',
+    'X-Auto-Response-Suppress': 'All'
+  });
 });
 

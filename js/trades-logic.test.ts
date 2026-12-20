@@ -6,7 +6,7 @@ const {
     SETUP_CHECKLIST_ITEMS,
     computeTradeMetrics, computeTradeGrade, parseChecklist,
     computeEdgeAnalytics, computeDailyGuardrails, extractUnsupportedColumn,
-    formatAxisCurrency, computeEquityCurveSummary,
+    formatAxisCurrency, computeEquityCurveSummary, computeDoughnutTooltipPosition,
     parseLocalDate, getLocalDateKey, LIGHT_TRADE_COLUMNS,
     stripUnsupportedSelectColumn, createQueryCache
 } = tradesLogic;
@@ -281,5 +281,57 @@ test('computeEquityCurveSummary sorts chronologically, tracks deltas, peak, trou
     assert.equal(redSummary.peakEquity, 200);
     assert.equal(redSummary.maxDrawdown, 500);
     assert.equal(redSummary.isPositive, false);
+});
+
+test('computeDoughnutTooltipPosition places tooltips outside ring on wide canvases and falls back safely on narrow ones', () => {
+    const rightSlice = computeDoughnutTooltipPosition({
+        cx: 270,
+        cy: 112,
+        innerRadius: 72,
+        outerRadius: 98,
+        startAngle: -Math.PI / 2,
+        endAngle: Math.PI * 0.72,
+        canvasWidth: 540,
+        top: 6,
+        bottom: 224,
+        tooltipWidth: 170
+    });
+    assert.equal(rightSlice.outside, true);
+    assert.equal(rightSlice.xAlign, 'left');
+    assert.equal(rightSlice.yAlign, 'center');
+    assert.ok(rightSlice.x > 270 + 72, 'Right slice anchor should sit outside inner center hole');
+
+    const leftSlice = computeDoughnutTooltipPosition({
+        cx: 270,
+        cy: 112,
+        innerRadius: 72,
+        outerRadius: 98,
+        startAngle: Math.PI * 0.72,
+        endAngle: Math.PI * 1.5,
+        canvasWidth: 540,
+        top: 6,
+        bottom: 224,
+        tooltipWidth: 170
+    });
+    assert.equal(leftSlice.outside, true);
+    assert.equal(leftSlice.xAlign, 'right');
+    assert.equal(leftSlice.yAlign, 'center');
+    assert.ok(leftSlice.x < 270 - 72, 'Left slice anchor should sit outside inner center hole');
+
+    const narrowSlice = computeDoughnutTooltipPosition({
+        cx: 155,
+        cy: 100,
+        innerRadius: 56,
+        outerRadius: 78,
+        startAngle: Math.PI * 0.72,
+        endAngle: Math.PI * 1.5,
+        canvasWidth: 310,
+        top: 6,
+        bottom: 190,
+        tooltipWidth: 170
+    });
+    assert.equal(narrowSlice.outside, false);
+    assert.equal(narrowSlice.xAlign, 'center');
+    assert.equal(narrowSlice.x, 155);
 });
 

@@ -2,15 +2,16 @@
 (function (root) {
     const ALLOWED_NEXT_TARGETS = new Set([
         'index.html',
+        'index.html#dashboard',
         'index.html#journal',
         'profile.html'
     ]);
 
     function sanitizeNextTarget(raw) {
-        if (!raw || typeof raw !== 'string') return 'index.html#journal';
+        if (!raw || typeof raw !== 'string') return 'index.html#dashboard';
         const val = raw.trim();
         if (ALLOWED_NEXT_TARGETS.has(val)) return val;
-        return 'index.html#journal';
+        return 'index.html#dashboard';
     }
 
     function normalizeEmail(raw) {

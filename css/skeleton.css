@@ -1,0 +1,388 @@
+/* ============ TradeVault Unified Skeleton Loading System ============ */
+:root {
+    --tv-skel-base: rgba(255, 255, 255, 0.06);
+    --tv-skel-sheen: rgba(255, 255, 255, 0.17);
+    --tv-skel-card-bg: rgba(18, 22, 28, 0.76);
+    --tv-skel-card-border: rgba(255, 255, 255, 0.09);
+    --tv-skel-card-top: rgba(255, 255, 255, 0.12);
+    --tv-skel-shell-bg: #07090c;
+    --tv-skel-shell-surface: rgba(14, 18, 24, 0.88);
+    --tv-skel-divider: rgba(255, 255, 255, 0.07);
+    --tv-skel-accent-win: rgba(52, 211, 153, 0.34);
+    --tv-skel-accent-loss: rgba(248, 113, 113, 0.32);
+}
+
+html[data-theme="light"] {
+    --tv-skel-base: rgba(15, 23, 42, 0.075);
+    --tv-skel-sheen: rgba(255, 255, 255, 0.72);
+    --tv-skel-card-bg: rgba(255, 255, 255, 0.64);
+    --tv-skel-card-border: rgba(15, 23, 42, 0.10);
+    --tv-skel-card-top: rgba(255, 255, 255, 0.82);
+    --tv-skel-shell-bg: #d9e0e8;
+    --tv-skel-shell-surface: rgba(240, 244, 249, 0.84);
+    --tv-skel-divider: rgba(15, 23, 42, 0.085);
+    --tv-skel-accent-win: rgba(4, 120, 87, 0.28);
+    --tv-skel-accent-loss: rgba(185, 28, 28, 0.26);
+}
+
+/* Shimmer bone primitive (also upgrades legacy .skel elements in news.js) */
+.tv-skel,
+.skel {
+    position: relative;
+    overflow: hidden;
+    background: var(--tv-skel-base);
+    border-radius: 8px;
+}
+
+.tv-skel::after,
+.skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        105deg,
+        transparent 18%,
+        var(--tv-skel-sheen) 50%,
+        transparent 82%
+    );
+    animation: tvSkelSweep 1.38s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+}
+
+@keyframes tvSkelSweep {
+    0% { transform: translateX(-105%); }
+    100% { transform: translateX(105%); }
+}
+
+.tv-skel-pill { border-radius: 999px; }
+.tv-skel-circle { border-radius: 50%; flex-shrink: 0; }
+.tv-skel-sm { height: 10px; }
+.tv-skel-md { height: 14px; }
+.tv-skel-lg { height: 22px; }
+.tv-skel-xl { height: 32px; }
+
+/* Frosted card container matching TradeVault glass surfaces */
+.tv-skel-card {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    background: var(--tv-skel-card-bg);
+    border: 1px solid var(--tv-skel-card-border);
+    box-shadow: inset 0 1px 0 var(--tv-skel-card-top);
+    border-radius: 16px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tv-skel-card--hero {
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem;
+}
+
+.tv-skel-card--trade {
+    position: relative;
+    overflow: hidden;
+    gap: 0.9rem;
+    padding: 1.2rem 1.25rem;
+}
+
+.tv-skel-card--trade::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--tv-skel-accent-win);
+}
+
+.tv-skel-card--trade.is-loss::before {
+    background: var(--tv-skel-accent-loss);
+}
+
+/* Wrapper & smooth reveal */
+.tv-skel-wrap,
+.skel-wrap {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    margin: 0 0 1.5rem;
+}
+
+.tv-skel-reveal {
+    animation: tvSkelReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tvSkelReveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Grids */
+.tv-skel-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.tv-skel-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+}
+
+.tv-skel-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.tv-skel-review-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.tv-skel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.tv-skel-row-start {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.tv-skel-stack {
+    display: grid;
+    gap: 0.7rem;
+}
+
+.tv-skel-divider {
+    height: 1px;
+    background: var(--tv-skel-divider);
+    width: 100%;
+}
+
+/* Specific Journal Daily Plan & Guardrails skeleton */
+.tv-skel-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    padding-top: 0.35rem;
+}
+
+.tv-skel-plan-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.tv-skel-plan-limits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.tv-skel-check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* Chart skeleton with subtle SVG curve silhouette */
+.tv-skel-chart {
+    height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.tv-skel-chart.is-tall {
+    height: 310px;
+}
+
+.tv-skel-chart-area {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.65rem;
+    padding: 0.75rem 0.25rem 0;
+    border-bottom: 1px solid var(--tv-skel-divider);
+}
+
+.tv-skel-chart-area svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.55;
+}
+
+.tv-skel-bar {
+    flex: 1;
+    border-radius: 7px 7px 2px 2px;
+}
+
+/* Calendar preview grid */
+.tv-skel-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.tv-skel-cal-day {
+    height: 54px;
+    border-radius: 10px;
+}
+
+/* Table row skeleton */
+.tv-skel-table {
+    background: var(--tv-skel-card-bg);
+    border: 1px solid var(--tv-skel-card-border);
+    box-shadow: inset 0 1px 0 var(--tv-skel-card-top);
+    border-radius: 16px;
+    padding: 0.75rem 1.15rem;
+    overflow: hidden;
+}
+
+.tv-skel-trow {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr 0.7fr 0.75fr 0.75fr 0.9fr 0.6fr 1fr 0.55fr 0.65fr;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.78rem 0;
+    border-bottom: 1px solid var(--tv-skel-divider);
+}
+
+.tv-skel-trow:last-child {
+    border-bottom: none;
+}
+
+.tv-skel-trow--head {
+    padding: 0.45rem 0 0.72rem;
+}
+
+/* Native <tr> skeleton cells inside real tables */
+.tv-skel-tr td {
+    padding: 0.85rem 0.75rem !important;
+    border-bottom: 1px solid var(--tv-skel-divider);
+    pointer-events: none;
+}
+
+/* Settings accounts inline skeleton */
+.tv-skel-acc-item {
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    background: var(--tv-skel-base);
+    border: 1px solid var(--tv-skel-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+/* List row skeleton (Recent Trades, Insights, News) */
+.tv-skel-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--tv-skel-divider);
+}
+
+.tv-skel-list-item:last-child {
+    border-bottom: none;
+}
+
+/* ============ PROFILE PAGE SKELETON STATE ============ */
+.profile-skel-overlay {
+    display: none;
+    max-width: 1000px;
+    margin: 1rem auto 4rem;
+    padding: 0 1.25rem;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+body.is-profile-loading .profile-skel-overlay {
+    display: grid;
+}
+
+body.is-profile-loading #profileWrap {
+    display: none;
+}
+
+.profile-skel-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .tv-skel-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tv-skel-plan-grid {
+        grid-template-columns: 1fr;
+    }
+    .tv-skel-review-layout {
+        grid-template-columns: 1fr;
+    }
+    .tv-skel-cal-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .profile-skel-overlay {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .tv-skel-grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .tv-skel-grid-2,
+    .tv-skel-plan-limits {
+        grid-template-columns: 1fr;
+    }
+    .tv-skel-trow {
+        grid-template-columns: 1fr 1fr 1fr 0.8fr;
+    }
+    .tv-skel-trow > :nth-child(n+5) {
+        display: none;
+    }
+    .profile-skel-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .tv-skel-grid-3,
+    .tv-skel-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tv-skel::after,
+    .skel::after {
+        animation: none !important;
+        display: none !important;
+    }
+    .tv-skel-reveal {
+        animation: none !important;
+    }
+}

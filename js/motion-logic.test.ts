@@ -113,3 +113,50 @@ test('stepRayPointerState lerps smoothly and settles cleanly at target', () => {
     assert.deepEqual(step2.next, target);
 });
 
+test('computePointerTiltTarget maps pointer bounds symmetrically and clamps inputs', () => {
+    const center = motion.computePointerTiltTarget(0.5, 0.5, 5, 3, 1.03);
+    assert.equal(center.cx, 50);
+    assert.equal(center.cy, 50);
+    assert.equal(center.rx, 0);
+    assert.equal(center.ry, 0);
+    assert.equal(center.lift, 3);
+    assert.equal(center.scale, 1.03);
+
+    const topRight = motion.computePointerTiltTarget(1.5, -0.2, 5, 4, 1.04);
+    assert.equal(topRight.cx, 100);
+    assert.equal(topRight.cy, 0);
+    assert.equal(topRight.rx, 5);
+    assert.equal(topRight.ry, 5);
+
+    const bottomLeft = motion.computePointerTiltTarget(0, 1, 5, 4, 1.04);
+    assert.equal(bottomLeft.rx, -5);
+    assert.equal(bottomLeft.ry, -5);
+});
+
+test('stepPointerSurfaceState damps smoothly regardless of frame rate and settles cleanly', () => {
+    const rest = { cx: 50, cy: 50, rx: 0, ry: 0, lift: 0, scale: 1 };
+    const target = { cx: 80, cy: 20, rx: 4, ry: -3, lift: 4, scale: 1.04 };
+
+    const s60 = motion.stepPointerSurfaceState(rest, target, 16.67, 14);
+    const s120 = motion.stepPointerSurfaceState(rest, target, 8.33, 14);
+    assert.equal(s60.settled, false);
+    assert.equal(s120.settled, false);
+    assert.ok(s120.next.rx < s60.next.rx && s60.next.rx < target.rx, 'higher refresh rate takes proportionally smaller steps');
+
+    // Run until settled (around ~0.8s max)
+    let cur = rest;
+    let settled = false;
+    for (let i = 0; i < 60; i++) {
+        const res = motion.stepPointerSurfaceState(cur, target, 16.67, 14);
+        cur = res.next;
+        settled = res.settled;
+        if (settled) break;
+    }
+    assert.equal(settled, true);
+    assert.deepEqual(cur, target);
+
+    // Huge dt (tab switch) clamps safely instead of overshooting
+    const clamped = motion.stepPointerSurfaceState(rest, target, 5000, 14);
+    assert.ok(clamped.next.rx >= 0 && clamped.next.rx <= target.rx);
+    assert.ok(clamped.next.scale >= 1 && clamped.next.scale <= target.scale);
+});

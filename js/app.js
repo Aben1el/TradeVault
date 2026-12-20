@@ -4,6 +4,11 @@ class App {
     constructor() { this.currentSection = 'dashboard'; }
 
     async init() {
+        const initialSec = this.currentSection || 'dashboard';
+        const skel = window.tvSkeleton;
+        if (skel && typeof skel.show === 'function' && !skel.isLoaded(initialSec)) {
+            skel.show(initialSec, initialSec);
+        }
         try {
             await db.init();
             await db.ensureActiveAccount();
@@ -16,17 +21,39 @@ class App {
             initCalculators();
             reviews.init();
 
-            const primaryTask = this.currentSection === 'analytics'
-                ? dashboard.loadAnalytics()
-                : dashboard.loadDashboard();
-            await primaryTask;
+            const runPrimary = async () => {
+                if (this.currentSection === 'analytics') return dashboard.loadAnalytics();
+                if (this.currentSection === 'journal' || this.currentSection === 'trades') return trades.loadTrades();
+                if (this.currentSection === 'strategies') return strategies.loadStrategies();
+                if (this.currentSection === 'psychology') return psychology.loadPsychology();
+                if (this.currentSection === 'goals') return goals.loadGoals();
+                if (this.currentSection === 'reviews') return reviews.refresh();
+                if (this.currentSection === 'news' && window.tvNews && typeof window.tvNews.loadNews === 'function') return window.tvNews.loadNews();
+                if (this.currentSection === 'themes' && window.tvThemeStudio && typeof window.tvThemeStudio.renderPage === 'function') {
+                    window.tvThemeStudio.renderPage();
+                    return Promise.resolve();
+                }
+                if (this.currentSection === 'platform' && window.tvOwnerAnalytics && typeof window.tvOwnerAnalytics.load === 'function') return window.tvOwnerAnalytics.load();
+                return dashboard.loadDashboard();
+            };
+
+            if (skel && typeof skel.wrapAsync === 'function') {
+                await skel.wrapAsync(initialSec, runPrimary, { minHoldMs: 240 });
+            } else {
+                await runPrimary();
+            }
+
+            if (typeof window.tvFinishBootLoader === 'function') window.tvFinishBootLoader();
+
             await Promise.allSettled([
-                trades.loadTrades(),
-                strategies.loadStrategies(),
-                psychology.loadPsychology(),
-                goals.loadGoals()
+                (this.currentSection !== 'journal' && this.currentSection !== 'trades') ? trades.loadTrades() : Promise.resolve(),
+                this.currentSection !== 'strategies' ? strategies.loadStrategies() : Promise.resolve(),
+                this.currentSection !== 'psychology' ? psychology.loadPsychology() : Promise.resolve(),
+                this.currentSection !== 'goals' ? goals.loadGoals() : Promise.resolve()
             ]);
         } catch (error) {
+            if (skel && typeof skel.hide === 'function') skel.hide(initialSec, false);
+            if (typeof window.tvFinishBootLoader === 'function') window.tvFinishBootLoader();
             console.error('App initialization error:', error);
             showToast('Error initializing app', 'error');
         }
@@ -243,14 +270,32 @@ class App {
         document.body.classList.remove('sb-push', 'sb-overlay');
         window.scrollTo(0, 0);
 
-        if (section === 'dashboard') dashboard.loadDashboard();
-        if (section === 'journal' || section === 'trades') trades.loadTrades();
-        if (section === 'reviews') reviews.refresh();
-        if (section === 'strategies') strategies.loadStrategies();
-        if (section === 'analytics') dashboard.loadAnalytics();
+        const skel = window.tvSkeleton;
+        const loadWithSkel = (secId, fn, minHoldMs = 220) => {
+            if (skel && typeof skel.wrapAsync === 'function') {
+                return skel.wrapAsync(secId, fn, { minHoldMs });
+            }
+            return fn();
+        };
+
+        if (section === 'dashboard') loadWithSkel('dashboard', () => dashboard.loadDashboard());
+        if (section === 'journal') loadWithSkel('journal', () => trades.loadTrades(), 260);
+        if (section === 'trades') loadWithSkel('trades', () => trades.loadTrades());
+        if (section === 'reviews') loadWithSkel('reviews', () => Promise.resolve(reviews.refresh()));
+        if (section === 'strategies') loadWithSkel('strategies', () => strategies.loadStrategies());
+        if (section === 'analytics') loadWithSkel('analytics', () => dashboard.loadAnalytics());
         if (section === 'news' && window.tvNews && typeof window.tvNews.loadNews === 'function') window.tvNews.loadNews();
-        if (section === 'psychology') psychology.loadPsychology();
-        if (section === 'goals') goals.loadGoals();
+        if (section === 'psychology') loadWithSkel('psychology', () => psychology.loadPsychology());
+        if (section === 'goals') loadWithSkel('goals', () => goals.loadGoals());
+        if (section === 'themes' && window.tvThemeStudio && typeof window.tvThemeStudio.renderPage === 'function') {
+            window.tvThemeStudio.renderPage();
+        }
+        if (section === 'platform' && window.tvOwnerAnalytics && typeof window.tvOwnerAnalytics.load === 'function') {
+            window.tvOwnerAnalytics.load();
+        }
+        if (typeof window.tvTrack === 'function') {
+            window.tvTrack('page_view', { section });
+        }
     }
 
     setupDashboardFilters() {
