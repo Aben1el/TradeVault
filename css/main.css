@@ -348,7 +348,7 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
 }
 .landing-section.visible { opacity: 1; }
 
-/* Volumetric top-left light rays — realistic shafts, noticeable sweep, live cursor response */
+/* Volumetric top-left light rays — calm ambient drift with gentle cursor response */
 .ambient-rays {
     position: absolute;
     top: 0;
@@ -417,7 +417,7 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     );
     rotate: var(--ray-rot, 0deg);
     translate: calc(var(--ray-sx, 0px) * 0.35) calc(var(--ray-sy, 0px) * 0.35);
-    animation: raySweep1 4.8s ease-in-out infinite alternate;
+    animation: raySweep1 20s ease-in-out infinite alternate;
 }
 .ray-2 {
     top: -25%;
@@ -435,7 +435,7 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     );
     rotate: calc(var(--ray-rot, 0deg) * -0.72);
     translate: calc(var(--ray-sx, 0px) * -0.22) calc(var(--ray-sy, 0px) * 0.28);
-    animation: raySweep2 6.2s ease-in-out infinite alternate-reverse;
+    animation: raySweep2 26s ease-in-out infinite alternate-reverse;
 }
 .ray-3 {
     top: -30%;
@@ -452,22 +452,22 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     );
     rotate: calc(var(--ray-rot, 0deg) * 1.28);
     translate: calc(var(--ray-sx, 0px) * 0.55) calc(var(--ray-sy, 0px) * 0.45);
-    animation: raySweep3 3.9s ease-in-out infinite alternate;
+    animation: raySweep3 18s ease-in-out infinite alternate;
 }
 @keyframes raySweep1 {
-    0%   { transform: rotate(-7.5deg) scale(0.98); opacity: calc(0.68 + var(--ray-boost, 0.35) * 0.22); }
-    50%  { transform: rotate(1deg) scale(1.03); opacity: calc(0.84 + var(--ray-boost, 0.35) * 0.18); }
-    100% { transform: rotate(8deg) scale(1.06); opacity: 1; }
+    0%   { transform: rotate(-3.5deg) scale(0.99); opacity: calc(0.74 + var(--ray-boost, 0.35) * 0.18); }
+    50%  { transform: rotate(0.5deg) scale(1.015); opacity: calc(0.86 + var(--ray-boost, 0.35) * 0.12); }
+    100% { transform: rotate(4deg) scale(1.03); opacity: 0.98; }
 }
 @keyframes raySweep2 {
-    0%   { transform: rotate(7deg) scale(1.04); opacity: calc(0.56 + var(--ray-boost, 0.35) * 0.22); }
-    50%  { transform: rotate(-1.5deg) scale(1); opacity: calc(0.8 + var(--ray-boost, 0.35) * 0.16); }
-    100% { transform: rotate(-8.5deg) scale(0.97); opacity: 0.96; }
+    0%   { transform: rotate(3.5deg) scale(1.02); opacity: calc(0.66 + var(--ray-boost, 0.35) * 0.18); }
+    50%  { transform: rotate(-0.5deg) scale(1); opacity: calc(0.82 + var(--ray-boost, 0.35) * 0.14); }
+    100% { transform: rotate(-4deg) scale(0.985); opacity: 0.94; }
 }
 @keyframes raySweep3 {
-    0%   { transform: rotate(-5.5deg) scale(1); opacity: 0.44; }
-    50%  { transform: rotate(2.5deg) scale(1.05); opacity: calc(0.76 + var(--ray-boost, 0.35) * 0.24); }
-    100% { transform: rotate(9.5deg) scale(1.02); opacity: 0.94; }
+    0%   { transform: rotate(-2.8deg) scale(1); opacity: 0.58; }
+    50%  { transform: rotate(1.2deg) scale(1.025); opacity: calc(0.78 + var(--ray-boost, 0.35) * 0.18); }
+    100% { transform: rotate(4.5deg) scale(1.01); opacity: 0.92; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ray {

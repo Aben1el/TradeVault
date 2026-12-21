@@ -565,11 +565,11 @@
         const ml = window.tvMotionLogic;
         let settled = false;
         if (ml && typeof ml.stepRayPointerState === 'function') {
-            const res = ml.stepRayPointerState(rayCurrent, rayTarget, 0.14);
+            const res = ml.stepRayPointerState(rayCurrent, rayTarget, 0.06);
             rayCurrent = res.next;
             settled = res.settled;
         } else {
-            const a = 0.14;
+            const a = 0.06;
             rayCurrent = {
                 rot: rayCurrent.rot + (rayTarget.rot - rayCurrent.rot) * a,
                 shiftX: rayCurrent.shiftX + (rayTarget.shiftX - rayCurrent.shiftX) * a,
