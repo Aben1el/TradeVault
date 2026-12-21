@@ -39,7 +39,7 @@ window.tvClient = null;
         document.documentElement.dataset.palette = p;
     }
     const s = document.createElement('script');
-    s.src = 'js/theme.js?v=11';
+    s.src = 'js/theme.js?v=12';
     document.body.appendChild(s);
 })();
 

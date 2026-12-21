@@ -142,7 +142,8 @@
         '.journal-plan-card', '.review-form-card', '.calculator-card',
         '.settings-card', '.profile-card', '.edit-card', '.badge-grid-wrap',
         '.auth-card', '.profile-fallback-card', '.tv-cal-pop-item',
-        '.tv-mode-card', '.tv-theme-swatch-card', '.tv-theme-preview-card'
+        '.tv-mode-card', '.tv-theme-swatch-card', '.tv-theme-preview-card',
+        '.lp-mock-shell', '.lp-closing-cta', '.lp-theme-tile'
     ].join(', ');
     const SPOT_ONLY_PANELS = [
         '.chart-container', '.table-container', '.insights-container',
@@ -491,8 +492,10 @@
         if (!cue || cue.dataset.tvBound) return;
         cue.dataset.tvBound = '1';
         cue.addEventListener('click', () => {
-            const target = document.querySelector('.cinematic-divider') || document.getElementById('features-section');
-            if (target) target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            const target = document.getElementById('lp-showcase') || document.querySelector('.cinematic-divider') || document.getElementById('features-section');
+            if (!target) return;
+            if (typeof window.tvSmoothScrollTo === 'function') window.tvSmoothScrollTo(target);
+            else target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
         });
     }
 

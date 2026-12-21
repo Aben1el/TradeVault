@@ -375,7 +375,7 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     width: 82%;
     height: 82%;
     background:
-        radial-gradient(52% 48% at 18% 18%, rgba(255, 255, 255, calc(0.11 + var(--ray-boost, 0.35) * 0.08)) 0%, rgba(226, 234, 244, 0.065) 36%, rgba(196, 208, 224, 0.02) 62%, transparent 82%);
+        radial-gradient(52% 48% at 18% 18%, rgba(255, 232, 184, calc(0.11 + var(--ray-boost, 0.35) * 0.08)) 0%, rgba(255, 206, 134, 0.068) 36%, rgba(248, 178, 112, 0.022) 62%, transparent 82%);
     translate: calc(var(--ray-sx, 0px) * 0.65) calc(var(--ray-sy, 0px) * 0.55);
     will-change: translate;
 }
@@ -385,8 +385,8 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     inset: 0;
     background: radial-gradient(
         48% 42% at calc(26% + var(--ray-sx, 0px) * 0.8) calc(22% + var(--ray-sy, 0px) * 0.8),
-        rgba(232, 240, 250, calc(0.03 + var(--ray-boost, 0.35) * 0.055)) 0%,
-        rgba(205, 218, 234, 0.018) 48%,
+        rgba(255, 218, 152, calc(0.032 + var(--ray-boost, 0.35) * 0.055)) 0%,
+        rgba(246, 186, 120, 0.018) 48%,
         transparent 78%
     );
     pointer-events: none;
@@ -407,12 +407,12 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     background: conic-gradient(
         from 0deg at 16.5% 16.5%,
         transparent 0deg 94deg,
-        rgba(225, 233, 244, 0.03) 103deg,
-        rgba(255, 255, 255, 0.21) 114deg,
-        rgba(218, 228, 242, 0.025) 124deg,
-        rgba(246, 250, 255, 0.27) 135deg,
-        rgba(214, 224, 238, 0.035) 146deg,
-        rgba(240, 246, 254, 0.16) 157deg,
+        rgba(255, 214, 146, 0.03) 103deg,
+        rgba(255, 236, 188, 0.21) 114deg,
+        rgba(250, 198, 124, 0.025) 124deg,
+        rgba(255, 228, 168, 0.27) 135deg,
+        rgba(244, 188, 114, 0.035) 146deg,
+        rgba(255, 222, 158, 0.16) 157deg,
         transparent 173deg 360deg
     );
     rotate: var(--ray-rot, 0deg);
@@ -425,12 +425,12 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     background: conic-gradient(
         from 0deg at 16.5% 16.5%,
         transparent 0deg 99deg,
-        rgba(214, 226, 242, 0.02) 108deg,
-        rgba(228, 237, 248, 0.19) 119deg,
-        rgba(255, 255, 255, 0.025) 129deg,
-        rgba(238, 244, 252, 0.22) 140deg,
-        rgba(210, 222, 238, 0.03) 151deg,
-        rgba(232, 240, 250, 0.13) 162deg,
+        rgba(248, 198, 126, 0.022) 108deg,
+        rgba(255, 220, 154, 0.19) 119deg,
+        rgba(255, 238, 192, 0.025) 129deg,
+        rgba(255, 216, 144, 0.22) 140deg,
+        rgba(244, 184, 112, 0.03) 151deg,
+        rgba(252, 208, 138, 0.13) 162deg,
         transparent 174deg 360deg
     );
     rotate: calc(var(--ray-rot, 0deg) * -0.72);
@@ -443,11 +443,11 @@ html[data-theme="light"] #navbarDropdown .dropdown-item.danger { color: #f87171;
     background: conic-gradient(
         from 0deg at 16.5% 16.5%,
         transparent 0deg 106deg,
-        rgba(255, 255, 255, 0.22) 118deg,
+        rgba(255, 240, 202, 0.22) 118deg,
         transparent 125deg,
-        rgba(255, 255, 255, 0.26) 134deg,
+        rgba(255, 234, 184, 0.26) 134deg,
         transparent 142deg,
-        rgba(242, 247, 255, 0.18) 150deg,
+        rgba(255, 220, 154, 0.18) 150deg,
         transparent 162deg 360deg
     );
     rotate: calc(var(--ray-rot, 0deg) * 1.28);
@@ -727,16 +727,16 @@ body.tv-app-active .hero-scroll-cue svg {
     will-change: transform, opacity;
 }
 .cinematic-divider video {
-    width: 100%; height: 100%; object-fit: cover; opacity: 0.78; filter: brightness(0.86) contrast(1.12);
-    transform: translate3d(0, calc((var(--tv-div-p, 0.5) - 0.5) * -90px), 0) scale(calc(1.22 - var(--tv-div-p, 0.5) * 0.14));
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0.82; filter: brightness(0.88) contrast(1.12);
+    transform: translate3d(0, calc((var(--tv-div-p, 0.5) - 0.5) * -90px), 0) scale(calc(1.24 - var(--tv-div-p, 0.5) * 0.14));
     will-change: transform;
 }
-.divider-fade-top, .divider-fade-bottom { position: absolute; left: 0; right: 0; height: 200px; pointer-events: none; z-index: 3; }
+.divider-fade-top, .divider-fade-bottom { position: absolute; left: 0; right: 0; height: 160px; pointer-events: none; z-index: 3; }
 .divider-fade-top { top: 0; background: linear-gradient(to bottom, #0a0a0a 0%, transparent 100%); }
 .divider-fade-bottom { bottom: 0; background: linear-gradient(to top, #0a0a0a 0%, transparent 100%); }
 .cinematic-divider::after {
     content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-    background: linear-gradient(90deg, #0a0a0a 0%, transparent 14%, transparent 80%, #0a0a0a 100%);
+    background: linear-gradient(90deg, #0a0a0a 0%, transparent 12%, transparent 88%, #0a0a0a 100%);
 }
 
 /* Features */
@@ -1127,6 +1127,14 @@ html[data-theme="light"] .landing-section {
     --border-color: rgba(255, 255, 255, 0.08);
     background: #0a0a0a;
     color: #ffffff;
+}
+html[data-theme="light"]:has(#landing-page[style*="display: block"]),
+html[data-theme="light"] body:not(.tv-app-active) {
+    background: #0a0a0a !important;
+}
+html[data-theme="light"] body:not(.tv-app-active) .tv-progress-line {
+    background: linear-gradient(90deg, #CBD5E1 0%, #FFFFFF 55%, #94A3B8 100%) !important;
+    box-shadow: 0 0 4px rgba(226, 232, 240, 0.22) !important;
 }
 
 /* broker card */

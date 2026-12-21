@@ -184,19 +184,19 @@
           border-radius: 12px; }
 
         /* glass shell: modals, navs */
-        html:not([data-theme="light"]) .modal,
+        html:not([data-theme="light"]) .modal:not(.tv-confirm-modal),
         html:not([data-theme="light"]) .acc-modal {
           background: linear-gradient(145deg, rgba(24, 31, 42, 0.88) 0%, rgba(14, 19, 27, 0.84) 55%, rgba(20, 27, 37, 0.87) 100%) !important;
           backdrop-filter: blur(16px) saturate(155%) !important;
           -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
           border: 1px solid rgba(255, 255, 255, 0.18) !important; border-radius: 20px;
           box-shadow: 0 28px 72px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.32) !important; }
-        html:not([data-theme="light"]) .modal-overlay { background: rgba(4,6,10,.62) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        html:not([data-theme="light"]) .modal-overlay { background: rgba(4,6,10,.50) !important; backdrop-filter: blur(10px) saturate(135%) !important; -webkit-backdrop-filter: blur(10px) saturate(135%) !important; }
         html:not([data-theme="light"]) .toast {
-          background: linear-gradient(135deg, rgba(24, 30, 40, 0.95) 0%, rgba(15, 19, 27, 0.92) 100%) !important;
-          backdrop-filter: blur(26px) saturate(175%) !important; -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.18) !important;
-          box-shadow: 0 16px 40px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.22) !important; }
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 16, 22, 0.58) 54%, rgba(255, 255, 255, 0.04) 100%) !important;
+          backdrop-filter: blur(26px) saturate(185%) !important; -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+          border: 1px solid rgba(255, 255, 255, 0.18) !important; border-radius: 18px !important;
+          box-shadow: 0 18px 44px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.28) !important; }
         #tvBottomNav { background: rgba(11,14,20,.62) !important; backdrop-filter: blur(24px) saturate(175%); -webkit-backdrop-filter: blur(24px) saturate(175%); border-top: 1px solid rgba(255,255,255,.14) !important; }
         #tvSheet { background: rgba(12,16,24,.76) !important; backdrop-filter: blur(30px) saturate(175%); -webkit-backdrop-filter: blur(30px) saturate(175%); }
         .navbar, .landing-nav { background: rgba(11,14,20,.42) !important; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-bottom: 1px solid rgba(255,255,255,.10); }
@@ -506,6 +506,11 @@
         /* Liquid Glass Headers & Empty states over custom background */
         html[data-theme="light"].tv-has-bg .dash-header,
         html[data-theme="light"].tv-has-bg .section-header {
+          position: relative;
+          overflow: hidden;
+          isolation: isolate;
+          contain: layout paint style;
+          transform: translateZ(0);
           background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(235, 241, 248, 0.44) 100%);
           backdrop-filter: blur(20px) saturate(155%);
           -webkit-backdrop-filter: blur(20px) saturate(155%);

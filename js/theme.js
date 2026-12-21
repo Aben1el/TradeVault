@@ -41,7 +41,8 @@
     }
 
     function notify(msg, type) {
-        if (typeof showToast === 'function') showToast(msg, type);
+        if (typeof showToast === 'function') return showToast(msg, type);
+        return null;
     }
 
     function emitThemeChange() {
@@ -263,19 +264,23 @@
                     const f = input.files && input.files[0];
                     if (!f) return;
                     if (f.size > 4 * 1024 * 1024) return notify('Image too large (max 4MB)', 'warning');
-                    notify('Uploading background…');
+                    const uploadingToast = notify('Uploading background…', 'loading');
                     const c = await client();
-                    if (!c || !state.uid) return;
+                    if (!c || !state.uid) {
+                        if (uploadingToast && uploadingToast._tvDismiss) uploadingToast._tvDismiss();
+                        return;
+                    }
                     const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
                     const path = `bg/${state.uid}/${Date.now()}.${ext}`;
                     const { error } = await c.storage.from('backgrounds').upload(path, f, { cacheControl: '3600' });
+                    if (uploadingToast && uploadingToast._tvDismiss) uploadingToast._tvDismiss();
                     if (error) return notify('Upload failed: ' + error.message, 'error');
                     const url = c.storage.from('backgrounds').getPublicUrl(path).data.publicUrl;
                     state.url = L.formatSafeBgUrl(url);
                     apply();
                     syncControls();
                     await save({ bg_url: state.url });
-                    notify('Custom background is live');
+                    notify('Custom background is live', 'success');
                 };
                 input.click();
             });

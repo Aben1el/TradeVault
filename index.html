@@ -12,14 +12,15 @@
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="css/main.css?v=31">
-    <link rel="stylesheet" href="css/components.css?v=7">
+    <link rel="stylesheet" href="css/main.css?v=33">
+    <link rel="stylesheet" href="css/components.css?v=10">
     <link rel="stylesheet" href="css/dashboard.css?v=14">
     <link rel="stylesheet" href="css/trades.css?v=9">
     <link rel="stylesheet" href="css/news.css?v=5">
-    <link rel="stylesheet" href="css/theme-dark.css?v=8">
-    <link rel="stylesheet" href="css/theme-light.css?v=12">
-    <link rel="stylesheet" href="css/themes-page.css?v=2">
+    <link rel="stylesheet" href="css/theme-dark.css?v=9">
+    <link rel="stylesheet" href="css/theme-light.css?v=14">
+    <link rel="stylesheet" href="css/themes-page.css?v=3">
+    <link rel="stylesheet" href="css/landing.css?v=7">
     <link rel="stylesheet" href="css/hover-motion.css?v=7">
     <link rel="stylesheet" href="css/skeleton.css?v=3">
     <script>
@@ -95,9 +96,15 @@
             <i class="ray ray-3"></i>
         </div>
 
-        <nav class="landing-navbar">
+        <nav class="landing-navbar" aria-label="Main navigation">
             <div class="navbar-logo" aria-label="TradeVault">
                 <span class="tv-brand-mark">TrV</span>
+            </div>
+            <div class="lp-nav-links">
+                <a href="#lp-showcase" class="lp-nav-link">Preview</a>
+                <a href="#lp-workflow" class="lp-nav-link">Workflow</a>
+                <a href="#features-section" class="lp-nav-link">Features</a>
+                <a href="#lp-faq" class="lp-nav-link">FAQ</a>
             </div>
             <div class="navbar-actions">
                 <a href="auth.html" class="nav-btn-ghost" id="landingSignInBtn">Sign In</a>
@@ -123,94 +130,445 @@
             <button class="dropdown-item danger" id="dropLogout" style="display:none;">Log Out</button>
         </div>
 
+        <!-- 1. Hero Split + Live Product Preview Deck -->
         <div class="hero-container">
             <div class="hero-content reveal">
-                <div class="landing-badge"><span class="landing-badge-dot" aria-hidden="true"></span>Professional Trading Tool</div>
+                <div class="lp-kicker">TradeVault · Trading Journal</div>
                 <h1 class="landing-title">Master Your<br>Trading Edge</h1>
-                <p class="landing-desc">Trade smarter. Understand your performance. Improve consistently. A professional journal built for serious traders.</p>
+                <p class="landing-desc">Log every execution, track funded accounts, and turn your real trade history into repeatable discipline — inside a fast, private glass workspace.</p>
                 <div class="landing-buttons">
                     <button class="btn btn-primary btn-large enter-btn">Open Journal</button>
-                    <button class="btn btn-secondary btn-large" id="view-features-btn">View Features</button>
+                    <button class="btn btn-secondary btn-large" id="view-features-btn">Explore Features</button>
+                </div>
+                <div class="lp-trust-line">
+                    <span>Live &amp; Funded accounts</span>
+                    <span class="lp-trust-sep" aria-hidden="true">·</span>
+                    <span>P&amp;L Calendar</span>
+                    <span class="lp-trust-sep" aria-hidden="true">·</span>
+                    <span>Private per user</span>
                 </div>
             </div>
-            <div class="landing-visual reveal reveal-delay">
-                <div class="scrolling-grid">
-                    <div class="grid-column col-1">
-                        <div class="scroll-card"><img src="Images/photo2.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo3.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo4.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo5.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo2.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo3.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo4.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo5.jpg" alt="Trade Setup"></div>
+
+            <div class="lp-preview-stage reveal reveal-delay" aria-label="TradeVault dashboard preview">
+                <div class="lp-preview-glow" aria-hidden="true"></div>
+                <div class="lp-mock-shell">
+                    <div class="lp-mock-topbar">
+                        <div class="lp-mock-brand-row">
+                            <span class="lp-mock-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span>Performance Overview</span>
+                        </div>
+                        <span class="lp-mock-range">Funded · Last 30 Days</span>
                     </div>
-                    <div class="grid-column col-2">
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo9.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo7.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo8.jpg" alt="Trade Setup"></div>
-                        <div class="scroll-card"><img src="Images/photo6.jpg" alt="Trade Setup"></div>
+                    <div class="lp-mock-kpis">
+                        <div class="lp-mock-kpi">
+                            <span>Net P&amp;L</span>
+                            <strong class="is-pos">+$4,820</strong>
+                        </div>
+                        <div class="lp-mock-kpi">
+                            <span>Win Rate</span>
+                            <strong>64.2%</strong>
+                        </div>
+                        <div class="lp-mock-kpi">
+                            <span>Profit Factor</span>
+                            <strong>2.86</strong>
+                        </div>
+                    </div>
+                    <div class="lp-mock-chart-box">
+                        <div class="lp-mock-chart-head">
+                            <span>Equity Curve</span>
+                            <strong>+4.82%</strong>
+                        </div>
+                        <svg class="lp-equity-svg" viewBox="0 0 420 116" fill="none" role="img" aria-label="Sample upward equity curve">
+                            <defs>
+                                <linearGradient id="lpEqFill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#34D399" stop-opacity="0.34"/>
+                                    <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <line x1="0" y1="28" x2="420" y2="28" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+                            <line x1="0" y1="62" x2="420" y2="62" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+                            <line x1="0" y1="96" x2="420" y2="96" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+                            <path d="M0 98 L40 90 L76 94 L118 76 L156 80 L204 54 L244 61 L286 38 L328 43 L374 20 L420 12 L420 116 L0 116 Z" fill="url(#lpEqFill)"/>
+                            <path d="M0 98 L40 90 L76 94 L118 76 L156 80 L204 54 L244 61 L286 38 L328 43 L374 20 L420 12" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="420" cy="12" r="4" fill="#34D399"/>
+                        </svg>
+                    </div>
+                    <div class="lp-mock-bottom">
+                        <div class="lp-mini-cal-box">
+                            <div class="lp-mini-label"><span>December P&amp;L</span><span style="color:#34D399;">14W · 5L</span></div>
+                            <div class="lp-mini-cal-grid" aria-hidden="true">
+                                <span class="lp-cal-sq"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq l"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq"></span><span class="lp-cal-sq"></span>
+                                <span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq l"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq"></span><span class="lp-cal-sq"></span>
+                                <span class="lp-cal-sq l"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq l"></span><span class="lp-cal-sq"></span><span class="lp-cal-sq"></span>
+                                <span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq l"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq w"></span><span class="lp-cal-sq"></span><span class="lp-cal-sq"></span>
+                            </div>
+                        </div>
+                        <div class="lp-mini-trades-box">
+                            <div class="lp-mini-label"><span>Recent Executions</span></div>
+                            <div class="lp-mini-trade-list">
+                                <div class="lp-mini-trade">
+                                    <div><strong>XAUUSD</strong><small>Long · 2.4R</small></div>
+                                    <b class="pos">+$420</b>
+                                </div>
+                                <div class="lp-mini-trade">
+                                    <div><strong>EURUSD</strong><small>Short · 1.8R</small></div>
+                                    <b class="pos">+$215</b>
+                                </div>
+                                <div class="lp-mini-trade">
+                                    <div><strong>NAS100</strong><small>Long · -0.8R</small></div>
+                                    <b class="neg">-$118</b>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <button type="button" class="hero-scroll-cue" id="heroScrollCue" aria-label="Scroll to features">
+
+            <button type="button" class="hero-scroll-cue" id="heroScrollCue" aria-label="Scroll to explore">
                 <span>Scroll to explore</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
         </div>
 
-        <div class="cinematic-divider reveal">
-            <video autoplay muted loop playsinline>
+        <!-- 2. Cinematic Money Video Centerpiece -->
+        <div class="cinematic-divider" aria-label="Capital discipline film showcase">
+            <div class="divider-fade-top" aria-hidden="true"></div>
+            <video autoplay loop muted playsinline preload="auto" aria-label="Cash video background">
                 <source src="Images/scene.mp4" type="video/mp4">
             </video>
-            <div class="divider-fade-top"></div>
-            <div class="divider-fade-bottom"></div>
+            <div class="lp-video-overlay reveal">
+                <div class="lp-video-kicker">Precision &amp; Risk Management</div>
+                <h2>Capital rewards discipline.</h2>
+                <p>Every dollar kept comes from following rules, respecting risk, and reviewing every decision without emotion.</p>
+                <div class="lp-video-meta">
+                    <span><i aria-hidden="true"></i>Live &amp; Funded tracking</span>
+                    <span><i aria-hidden="true"></i>Real R-multiple math</span>
+                    <span><i aria-hidden="true"></i>Zero guesswork</span>
+                </div>
+            </div>
+            <div class="divider-fade-bottom" aria-hidden="true"></div>
         </div>
 
+        <!-- Ambient Scrolling Market & Feature Ticker -->
+        <div class="lp-ticker" aria-hidden="true">
+            <div class="lp-ticker-track">
+                <span>XAUUSD</span><span>EURUSD</span><span>NAS100</span><span>GBPJPY</span><span>US30</span><span>BTCUSD</span><span>R-Multiple Tracking</span><span>Funded Account Rules</span><span>P&amp;L Calendar</span><span>Discipline Scorecard</span>
+                <span>XAUUSD</span><span>EURUSD</span><span>NAS100</span><span>GBPJPY</span><span>US30</span><span>BTCUSD</span><span>R-Multiple Tracking</span><span>Funded Account Rules</span><span>P&amp;L Calendar</span><span>Discipline Scorecard</span>
+            </div>
+        </div>
+
+        <!-- 3. Interactive Product Showcase -->
+        <section id="lp-showcase" class="lp-band">
+            <div class="lp-section-inner">
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">Inside the Workspace</div>
+                    <h2>Built for daily execution and review</h2>
+                    <p>Switch between live performance scoring, calendar P&amp;L tracking, and customizable Dark &amp; White liquid-glass themes.</p>
+                </div>
+
+                <div class="lp-tabs-center">
+                    <div class="lp-showcase-tabs" role="tablist" aria-label="Workspace preview tabs">
+                        <button type="button" class="lp-showcase-tab is-active" role="tab" aria-selected="true" data-lp-tab="scorecard">Scorecard</button>
+                        <button type="button" class="lp-showcase-tab" role="tab" aria-selected="false" data-lp-tab="calendar">P&amp;L Calendar</button>
+                        <button type="button" class="lp-showcase-tab" role="tab" aria-selected="false" data-lp-tab="themes">Themes</button>
+                    </div>
+                </div>
+
+                <div class="lp-showcase-frame reveal">
+                    <div class="lp-showcase-panel is-active" data-lp-panel="scorecard" role="tabpanel">
+                        <div class="lp-panel-copy">
+                            <h3>Measure discipline, not just P&amp;L</h3>
+                            <p>Your Trader Scorecard grades execution quality automatically across discipline, journaling consistency, risk control, and win rate.</p>
+                            <ul class="lp-panel-points">
+                                <li><i aria-hidden="true"></i>Automatic profit factor, expectancy, and average R</li>
+                                <li><i aria-hidden="true"></i>Separate Live, Funded, and Demo account tracking</li>
+                                <li><i aria-hidden="true"></i>Instant weekly review and drawdown alerts</li>
+                            </ul>
+                        </div>
+                        <div class="lp-vis-card">
+                            <div class="lp-score-row">
+                                <div class="lp-score-ring"><span>81</span></div>
+                                <div class="lp-bars">
+                                    <div class="lp-bar-item"><div><span>Discipline</span><span>84%</span></div><div class="lp-bar-track"><div class="lp-bar-fill" style="width:84%;"></div></div></div>
+                                    <div class="lp-bar-item"><div><span>Journaling</span><span>100%</span></div><div class="lp-bar-track"><div class="lp-bar-fill" style="width:100%;"></div></div></div>
+                                    <div class="lp-bar-item"><div><span>Risk Control</span><span>92%</span></div><div class="lp-bar-track"><div class="lp-bar-fill" style="width:92%;"></div></div></div>
+                                    <div class="lp-bar-item"><div><span>Win Rate</span><span>64%</span></div><div class="lp-bar-track"><div class="lp-bar-fill" style="width:64%;"></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lp-showcase-panel" data-lp-panel="calendar" role="tabpanel" hidden>
+                        <div class="lp-panel-copy">
+                            <h3>Spot streaks and leak days in seconds</h3>
+                            <p>See every trading day color-coded by net return, inspect session notes with one click, and keep weekly totals right in view.</p>
+                            <ul class="lp-panel-points">
+                                <li><i aria-hidden="true"></i>Daily trade count and R-multiple breakdown</li>
+                                <li><i aria-hidden="true"></i>Weekly rollups to protect funded challenge rules</li>
+                                <li><i aria-hidden="true"></i>Interactive day detail view with screenshots</li>
+                            </ul>
+                        </div>
+                        <div class="lp-vis-card">
+                            <div class="lp-big-cal">
+                                <div class="lp-big-day w"><span>Mon 2</span><strong>+$310</strong></div>
+                                <div class="lp-big-day l"><span>Tue 3</span><strong>-$115</strong></div>
+                                <div class="lp-big-day w"><span>Wed 4</span><strong>+$420</strong></div>
+                                <div class="lp-big-day"><span>Thu 5</span><strong>—</strong></div>
+                                <div class="lp-big-day w"><span>Fri 6</span><strong>+$195</strong></div>
+                                <div class="lp-big-day w"><span>Mon 9</span><strong>+$280</strong></div>
+                                <div class="lp-big-day w"><span>Tue 10</span><strong>+$140</strong></div>
+                                <div class="lp-big-day l"><span>Wed 11</span><strong>-$86</strong></div>
+                                <div class="lp-big-day w"><span>Thu 12</span><strong>+$365</strong></div>
+                                <div class="lp-big-day"><span>Fri 13</span><strong>—</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lp-showcase-panel" data-lp-panel="themes" role="tabpanel" hidden>
+                        <div class="lp-panel-copy">
+                            <h3>Dark Obsidian or Smoked-Mist Glass</h3>
+                            <p>Personalize your journal on the dedicated Themes page with Dark and White liquid-glass modes, 8 curated color palettes, or your own backdrop image.</p>
+                            <ul class="lp-panel-points">
+                                <li><i aria-hidden="true"></i>8 trading-tuned color themes with crisp P&amp;L contrast</li>
+                                <li><i aria-hidden="true"></i>Private background image upload with veil slider</li>
+                                <li><i aria-hidden="true"></i>Syncs smoothly across every journal view</li>
+                            </ul>
+                        </div>
+                        <div class="lp-theme-duo">
+                            <div class="lp-theme-tile is-dark">
+                                <div style="font-size:.74rem;font-weight:700;opacity:.8;">Dark · Desk Emerald</div>
+                                <div class="lp-theme-tile-card"><span>XAUUSD</span><span style="color:#34D399;">+$420</span></div>
+                            </div>
+                            <div class="lp-theme-tile is-mist">
+                                <div style="font-size:.74rem;font-weight:700;opacity:.8;">White · Smoked Mist</div>
+                                <div class="lp-theme-tile-card"><span>EURUSD</span><span style="color:#047857;">+$215</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Three-Step Trading Workflow -->
+        <section id="lp-workflow" class="lp-band lp-band-tint">
+            <div class="lp-section-inner">
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">How It Works</div>
+                    <h2>One calm loop for every trading session</h2>
+                    <p>Build consistency with a structured workflow that fits right alongside your charts.</p>
+                </div>
+                <div class="lp-workflow-grid">
+                    <div class="lp-step-card reveal">
+                        <span class="lp-step-num">01 · PREPARE</span>
+                        <h3>Plan your session</h3>
+                        <p>Check high-impact economic news, verify position sizing with built-in risk calculators, and set clear bias before the open.</p>
+                    </div>
+                    <div class="lp-step-card reveal">
+                        <span class="lp-step-num">02 · EXECUTE</span>
+                        <h3>Log every trade cleanly</h3>
+                        <p>Capture entry, exit, R-multiple, strategy tag, chart screenshots, and emotional state in seconds across Live, Funded, or Demo accounts.</p>
+                    </div>
+                    <div class="lp-step-card reveal">
+                        <span class="lp-step-num">03 · REVIEW</span>
+                        <h3>Double down on your edge</h3>
+                        <p>Audit your weekly scorecard, P&amp;L calendar, and playbook stats to cut bad habits early and scale your highest-expectancy setups.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Core Toolkit Bento Grid + Funded Banner + Metrics -->
         <section id="features-section" class="features-section">
             <div class="features-container">
-                <h2 class="features-title reveal">Everything You Need to Trade Better</h2>
-                <p class="features-subtitle reveal">Powerful tools designed for serious traders who want to improve consistently.</p>
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">Core Toolkit</div>
+                    <h2>Everything you need to trade better</h2>
+                    <p>Focused, distraction-free tools built for traders who review their numbers seriously.</p>
+                </div>
+
                 <div class="features-grid">
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Performance Dashboard</h3><p>Track your win rate, profit factor, and equity curve with beautiful real-time charts.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>Trade Journal</h3><p>Log every trade with entry/exit details, screenshots, notes, and psychology tracking.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><h3>Strategy Tracking</h3><p>Compare different strategies and discover which setups actually make you money.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3>Psychology Insights</h3><p>Track emotions and discipline to identify patterns in your best and worst trades.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></div><h3>Risk Calculators</h3><p>Position size and risk/reward calculators to ensure proper risk management.</p></div>
-                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Goal Setting</h3><p>Set trading goals and track your progress visually to stay motivated and disciplined.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Performance Dashboard</h3><p>Track win rate, profit factor, expectancy, and equity curves across Live, Funded, and Demo accounts.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>Trade Journal</h3><p>Log every trade with entry and exit details, chart screenshots, pre-session plans, and post-trade grades.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><h3>Strategy Playbook</h3><p>Tag every setup by strategy and see exactly which patterns produce your cleanest R-multiples.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3>Psychology &amp; Reviews</h3><p>Track emotions, rule adherence, and weekly reflections to eliminate costly impulsive trades.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></div><h3>Risk Calculators</h3><p>Size positions accurately and map risk-to-reward before entering the market.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><h3>Market News &amp; Goals</h3><p>Stay ahead of weekly economic releases while tracking monthly profit targets visually.</p></div>
+                </div>
+
+                <div class="lp-funded-banner reveal">
+                    <div>
+                        <div class="lp-section-kicker" style="color:#6EE7B7;">Account Isolation</div>
+                        <h3>Keep Live, Funded, and Demo stats completely separate</h3>
+                        <p>Never mix evaluation trades with personal capital again. Switch accounts in one click and track daily drawdown, profit factor, and equity independently.</p>
+                    </div>
+                    <div class="lp-acct-pills">
+                        <div class="lp-acct-row"><div><strong>Funded Account</strong><small>Prop Challenge · Max DD 8%</small></div><span>+$4,820</span></div>
+                        <div class="lp-acct-row"><div><strong>Live Personal</strong><small>FX &amp; Gold Swing</small></div><span>+$2,140</span></div>
+                        <div class="lp-acct-row"><div><strong>Backtest / Demo</strong><small>New Breakout Playbook</small></div><span>61.5% WR</span></div>
+                    </div>
                 </div>
 
                 <div class="stats-strip reveal">
                     <div><strong>3</strong><span>Account types</span></div>
                     <div><strong>5</strong><span>Pro calculators</span></div>
-                    <div><strong>12+</strong><span>Performance charts</span></div>
-                    <div><strong>100%</strong><span>Your data, protected</span></div>
-                </div>
-
-                <div class="testimonials">
-                    <div class="t-card reveal reveal-left">"Finally a journal that thinks like a trader. The funded dashboard alone saved my challenge."<span>— Prop firm trader</span></div>
-                    <div class="t-card reveal reveal-right">"Clean, fast, honest. No gimmicks — just my data, organized beautifully."<span>— Full-time day trader</span></div>
-                </div>
-
-                <div class="features-cta reveal">
-                    <button class="btn btn-primary btn-large enter-btn">Start Trading Journal</button>
+                    <div><strong>8</strong><span>Curated themes</span></div>
+                    <div><strong>100%</strong><span>Private data control</span></div>
                 </div>
             </div>
         </section>
 
+        <!-- 6. Theme Studio Showcase -->
+        <section class="lp-band lp-band-tint">
+            <div class="lp-section-inner">
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">Theme Studio</div>
+                    <h2>Craft your desk atmosphere</h2>
+                    <p>Open the dedicated Themes page inside your journal to swap between Obsidian Dark, Smoked-Mist White glass, 8 color palettes, or your own custom backdrop.</p>
+                </div>
+                <div class="lp-studio-grid">
+                    <div class="lp-studio-card dark reveal">
+                        <div>
+                            <div class="lp-section-kicker" style="color:#6EE7B7;">Dark Glass</div>
+                            <h3>Obsidian Night Desk</h3>
+                            <p>Deep translucent glass panels with crisp emerald P&amp;L highlights built for late-night reviews and zero eye strain.</p>
+                        </div>
+                        <div class="lp-mini-trade" style="background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12);">
+                            <div><strong>XAUUSD</strong><small>Session A · +2.4R</small></div>
+                            <b class="pos">+$420</b>
+                        </div>
+                    </div>
+                    <div class="lp-studio-card light reveal">
+                        <div>
+                            <div class="lp-section-kicker" style="color:#334155;">White Glass</div>
+                            <h3>Smoked-Mist Daylight</h3>
+                            <p>Cool frosted mist glass with real backdrop blur, specular white rims, and unmistakable contrast for daytime sessions.</p>
+                        </div>
+                        <div class="lp-mini-trade" style="background:rgba(255,255,255,0.58);border-color:rgba(255,255,255,0.88);">
+                            <div><strong style="color:#0F172A;">EURUSD</strong><small style="color:#475569;">Session B · +1.8R</small></div>
+                            <b style="color:#047857;">+$215</b>
+                        </div>
+                    </div>
+                </div>
+                <div class="lp-swatch-bar reveal">
+                    <span>8 trading-tuned palettes available inside Themes:</span>
+                    <span class="lp-swatch-dots" aria-hidden="true">
+                        <i style="background:#0A0C10;"></i>
+                        <i style="background:#059669;"></i>
+                        <i style="background:#0284C7;"></i>
+                        <i style="background:#4F46E5;"></i>
+                        <i style="background:#D97706;"></i>
+                        <i style="background:#BE123C;"></i>
+                        <i style="background:#0F766E;"></i>
+                        <i style="background:#CBD5E1;"></i>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Editorial Testimonials -->
+        <section id="lp-reviews" class="lp-band">
+            <div class="lp-section-inner">
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">Trader Feedback</div>
+                    <h2>Trusted by disciplined traders</h2>
+                    <p>Built around the exact numbers, notes, and reviews active traders check every week.</p>
+                </div>
+                <div class="testimonials">
+                    <div class="t-card reveal">
+                        <div>
+                            <span class="t-quote-mark" aria-hidden="true">“</span>
+                            Finally a journal that thinks like a trader. Tracking my funded challenge rules next to my weekly scorecard completely changed how I size risk.
+                        </div>
+                        <span class="t-author">Prop Firm Trader · Funded Account</span>
+                    </div>
+                    <div class="t-card reveal">
+                        <div>
+                            <span class="t-quote-mark" aria-hidden="true">“</span>
+                            Clean, fast, honest. No noise or gimmicks — just my executions, screenshots, and real edge laid out clearly.
+                        </div>
+                        <span class="t-author">FX &amp; Gold Swing Trader</span>
+                    </div>
+                    <div class="t-card reveal">
+                        <div>
+                            <span class="t-quote-mark" aria-hidden="true">“</span>
+                            The P&amp;L calendar paired with psychology tags immediately showed me I was giving back profits on Fridays. Best review habit I built all year.
+                        </div>
+                        <span class="t-author">NAS100 &amp; Indices Day Trader</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. FAQ Accordion -->
+        <section id="lp-faq" class="lp-band lp-band-tint">
+            <div class="lp-section-inner">
+                <div class="lp-section-head reveal">
+                    <div class="lp-section-kicker">FAQ</div>
+                    <h2>Common questions</h2>
+                    <p>Quick answers about accounts, privacy, themes, and how TradeVault works.</p>
+                </div>
+                <div class="lp-faq-list reveal">
+                    <div class="lp-faq-item">
+                        <button type="button" class="lp-faq-q" aria-expanded="false">
+                            <span>Can I track Live, Funded, and Demo accounts separately?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lp-faq-a" hidden>Yes. Every account type stays cleanly separated so your evaluation trades, backtests, and personal live capital each have their own dashboard metrics, equity curve, and P&amp;L calendar.</div>
+                    </div>
+                    <div class="lp-faq-item">
+                        <button type="button" class="lp-faq-q" aria-expanded="false">
+                            <span>Is my trading journal data private?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lp-faq-a" hidden>Yes. Your trades, chart screenshots, notes, reviews, and custom theme backgrounds are strictly scoped to your account and never shared with other users.</div>
+                    </div>
+                    <div class="lp-faq-item">
+                        <button type="button" class="lp-faq-q" aria-expanded="false">
+                            <span>Can I customize how the journal looks?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lp-faq-a" hidden>Open the dedicated Themes page anytime to switch between Dark Obsidian glass and White Smoked-Mist glass, pick from 8 color palettes, or upload your own background image with adjustable veil opacity.</div>
+                    </div>
+                    <div class="lp-faq-item">
+                        <button type="button" class="lp-faq-q" aria-expanded="false">
+                            <span>What risk calculators are included?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lp-faq-a" hidden>TradeVault includes 5 built-in calculators for position sizing, risk-to-reward planning, pip value, compounding, and drawdown recovery so you can size trades cleanly before entering.</div>
+                    </div>
+                    <div class="lp-faq-item">
+                        <button type="button" class="lp-faq-q" aria-expanded="false">
+                            <span>Does the journal work on mobile and offline?</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lp-faq-a" hidden>Yes. Every screen adapts cleanly to mobile viewports, and when your connection drops the journal gracefully displays skeleton states instead of blocking your workflow.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Closing CTA -->
+        <section class="lp-band">
+            <div class="lp-closing-cta reveal">
+                <h2>Ready to trade with clarity?</h2>
+                <p>Start logging your executions, protecting your funded rules, and turning every review into sharper discipline.</p>
+                <div class="lp-closing-actions">
+                    <button class="btn btn-primary btn-large enter-btn">Open Journal</button>
+                    <a href="auth.html?mode=signup" class="btn btn-secondary btn-large">Create Account</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. Footer -->
         <footer class="site-footer">
             <div class="footer-grid">
                 <div class="footer-brand reveal">
                     <div class="footer-logo" aria-label="TradeVault"><span class="tv-brand-mark">TrV</span></div>
-                    <p>The professional trading journal for traders who take improvement seriously.</p>
+                    <p>The focused trading journal for traders who take discipline and long-term performance seriously.</p>
                 </div>
-                <div class="footer-col reveal"><h4>Product</h4><a href="#features-section">Features</a><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a></div>
-                <div class="footer-col reveal"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#calculators">Calculators</a><a href="index.html#dashboard">Funded Dashboard</a></div>
-                <div class="footer-col reveal"><h4>Account</h4><a href="profile.html">Profile</a><a href="index.html#settings">Settings</a><a href="index.html#dashboard">Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Product</h4><a href="#lp-showcase">Preview</a><a href="#lp-workflow">Workflow</a><a href="#features-section">Features</a><a href="#lp-faq">FAQ</a></div>
+                <div class="footer-col reveal"><h4>Tools</h4><a href="index.html#journal">Journal</a><a href="index.html#calculators">Calculators</a><a href="index.html#themes">Themes</a><a href="index.html#dashboard">Funded Dashboard</a></div>
+                <div class="footer-col reveal"><h4>Account</h4><a href="auth.html">Sign In</a><a href="auth.html?mode=signup">Create Account</a><a href="profile.html">Profile</a><a href="index.html#settings">Settings</a></div>
             </div>
             <div class="footer-bottom reveal"><span>© 2026 TradeVault — Trade smarter.</span><span>Built for traders, by traders.</span></div>
         </footer>
@@ -546,9 +904,10 @@
     <script src="js/trades-logic.js?v=4"></script>
     <script src="js/polish-logic.js?v=1"></script>
     <script src="js/motion-logic.js?v=3"></script>
-    <script src="js/db.js?v=26"></script>
-    <script src="js/scroll-fx.js?v=11"></script>
-    <script src="js/utils.js?v=4"></script>
+    <script src="js/db.js?v=28"></script>
+    <script src="js/scroll-fx.js?v=13"></script>
+    <script src="js/landing-showcase.js?v=5"></script>
+    <script src="js/utils.js?v=6"></script>
     <script src="js/calculators.js"></script>
     <script src="js/analytics.js?v=3"></script>
     <script src="js/dashboard.js?v=18"></script> 
@@ -1092,7 +1451,9 @@ if (typeof dashboard === 'undefined') {
 
             function scrollToFeatures() {
                 const f = document.getElementById('features-section');
-                if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (!f) return;
+                if (typeof window.tvSmoothScrollTo === 'function') window.tvSmoothScrollTo(f);
+                else f.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
             if (viewFeaturesBtn) viewFeaturesBtn.onclick = scrollToFeatures;
 
@@ -1111,7 +1472,10 @@ if (typeof dashboard === 'undefined') {
                 dropdown.style.right = rightGap + 'px';
             }
 
-            if (navbarLogo) navbarLogo.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (navbarLogo) navbarLogo.onclick = () => {
+                if (typeof window.tvSmoothScrollTo === 'function') window.tvSmoothScrollTo(0);
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
             if (menuBtn && dropdown) {
                 menuBtn.setAttribute('aria-expanded', 'false');
                 menuBtn.onclick = (e) => {
@@ -1133,7 +1497,11 @@ if (typeof dashboard === 'undefined') {
                 if (landingNavbar) landingNavbar.addEventListener('transitionend', syncLandingDropdownPos);
             }
             const dropHome = document.getElementById('dropHome');
-            if (dropHome) dropHome.onclick = () => { dropdown.classList.remove('open'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+            if (dropHome) dropHome.onclick = () => {
+                dropdown.classList.remove('open');
+                if (typeof window.tvSmoothScrollTo === 'function') window.tvSmoothScrollTo(0);
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
             const dropFeatures = document.getElementById('dropFeatures');
             if (dropFeatures) dropFeatures.onclick = () => { dropdown.classList.remove('open'); scrollToFeatures(); };
             const dropJournal = document.getElementById('dropJournal');

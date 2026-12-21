@@ -95,6 +95,130 @@
             if ($('authSuccess')) $('authSuccess').style.display = 'none';
         };
 
+        const PROMO_STORAGE_KEY = 'tv_pending_promo_code';
+        const normalizePromoCode = (raw) => String(raw || '').trim().toUpperCase().slice(0, 64);
+        const getStoredPromoCode = () => {
+            try { return normalizePromoCode(sessionStorage.getItem(PROMO_STORAGE_KEY) || ''); } catch (e) { return ''; }
+        };
+        const setStoredPromoCode = (code) => {
+            const clean = normalizePromoCode(code);
+            try {
+                if (clean) sessionStorage.setItem(PROMO_STORAGE_KEY, clean);
+                else sessionStorage.removeItem(PROMO_STORAGE_KEY);
+            } catch (e) {}
+            return clean;
+        };
+        const getCurrentPromoCode = () => {
+            const input = $('authPromoCode');
+            const typed = input ? normalizePromoCode(input.value) : '';
+            return typed || getStoredPromoCode();
+        };
+        const setPromoExpanded = (expanded, focusInput) => {
+            const panel = $('authPromoPanel');
+            const toggle = $('authPromoToggle');
+            if (panel) panel.style.display = expanded ? 'flex' : 'none';
+            if (toggle) toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            if (expanded && focusInput && $('authPromoCode')) {
+                setTimeout(() => { try { $('authPromoCode').focus(); } catch (e) {} }, 40);
+            }
+        };
+        const syncPromoSessionUi = (hasSession) => {
+            const applyBtn = $('authPromoApplyBtn');
+            const hint = $('authPromoHint');
+            if (applyBtn) applyBtn.style.display = hasSession ? 'inline-flex' : 'none';
+            if (hint) hint.textContent = hasSession
+                ? 'Redeem immediately on your signed-in account.'
+                : 'Applied automatically once you sign in.';
+        };
+        const notifyAuthToast = (msg, type) => {
+            if (typeof window.showToast === 'function') {
+                window.showToast(msg, type || 'success');
+            }
+        };
+        const promoApiUrl = (path) => {
+            const base = (typeof window.TV_API_BASE === 'string' && window.TV_API_BASE)
+                ? window.TV_API_BASE.replace(/\/+$/, '')
+                : '';
+            return base + path;
+        };
+        async function redeemPromoCode(client, rawCode, sessionObj) {
+            const code = normalizePromoCode(rawCode);
+            if (!code) return { ok: false, skipped: true };
+            let accessToken = sessionObj && sessionObj.access_token ? sessionObj.access_token : '';
+            if (!accessToken && client && client.auth && typeof client.auth.getSession === 'function') {
+                try {
+                    const { data } = await client.auth.getSession();
+                    accessToken = data && data.session && data.session.access_token ? data.session.access_token : '';
+                } catch (e) {}
+            }
+            if (!accessToken) {
+                return { ok: false, error: 'Sign in first to redeem your code.' };
+            }
+            let serverHandled = false;
+            try {
+                const resp = await fetch(promoApiUrl('/api/payments/redeem'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({ code })
+                });
+                const srv = await resp.json().catch(() => null);
+                if (resp.ok && srv && srv.ok && srv.entitled) {
+                    const plan = String(srv.plan || 'pro').toLowerCase();
+                    localStorage.setItem('tv_plan', plan);
+                    setStoredPromoCode('');
+                    return { ok: true, plan };
+                }
+                if (srv && srv.code === 'ALREADY_USED') {
+                    return { ok: false, error: srv.error || 'This code has already been redeemed.' };
+                }
+                if (resp.status === 429) {
+                    return { ok: false, error: (srv && srv.error) || 'Too many attempts. Wait a moment and try again.' };
+                }
+                if (srv && srv.code && srv.code !== 'CODE_NOT_FOUND') {
+                    serverHandled = true;
+                    return { ok: false, error: srv.error || 'Invalid or already-used code.' };
+                }
+            } catch (e) {}
+
+            if (!serverHandled && client && typeof client.rpc === 'function') {
+                try {
+                    const { data, error } = await client.rpc('redeem_pro_code', { p_code: code });
+                    if (!error && data === 'ok') {
+                        localStorage.setItem('tv_plan', 'pro');
+                        setStoredPromoCode('');
+                        return { ok: true, plan: 'pro' };
+                    }
+                } catch (e) {}
+            }
+            return { ok: false, error: 'Invalid or already-used activation code.' };
+        }
+
+        const urlPromo = normalizePromoCode(params.get('code') || params.get('promo') || '');
+        const initialPromo = urlPromo || getStoredPromoCode();
+        if (urlPromo) setStoredPromoCode(urlPromo);
+        if ($('authPromoCode')) {
+            if (initialPromo) {
+                $('authPromoCode').value = initialPromo;
+                setPromoExpanded(true, false);
+            }
+            $('authPromoCode').addEventListener('input', () => {
+                const raw = $('authPromoCode').value;
+                const upper = raw.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64);
+                if (raw !== upper) $('authPromoCode').value = upper;
+                setStoredPromoCode(upper);
+            });
+        }
+        if ($('authPromoToggle')) {
+            $('authPromoToggle').onclick = () => {
+                const panel = $('authPromoPanel');
+                const open = !panel || panel.style.display === 'none';
+                setPromoExpanded(open, open);
+            };
+        }
+
         const stopHandoffPolling = () => {
             if (handoffPollTimer) {
                 clearInterval(handoffPollTimer);
@@ -334,6 +458,7 @@
                 resendTimer = null;
             }
             if ($('authTabs')) $('authTabs').style.display = 'flex';
+            if ($('authPromoWrap')) $('authPromoWrap').style.display = 'flex';
             if ($('recoveryForm')) $('recoveryForm').style.display = 'none';
             if ($('otpForm')) $('otpForm').style.display = 'none';
             if ($('tabLogin')) $('tabLogin').classList.toggle('active', which === 'login');
@@ -349,6 +474,7 @@
             stopHandoffPolling();
             if ($('activeSessionCard')) $('activeSessionCard').style.display = 'none';
             if ($('authTabs')) $('authTabs').style.display = 'none';
+            if ($('authPromoWrap')) $('authPromoWrap').style.display = 'none';
             if ($('loginForm')) $('loginForm').style.display = 'none';
             if ($('signupForm')) $('signupForm').style.display = 'none';
             if ($('otpForm')) $('otpForm').style.display = 'none';
@@ -422,6 +548,7 @@
             const copy = applyOtpUiCopy(config);
             if ($('activeSessionCard')) $('activeSessionCard').style.display = 'none';
             if ($('authTabs')) $('authTabs').style.display = 'none';
+            if ($('authPromoWrap')) $('authPromoWrap').style.display = 'none';
             if ($('loginForm')) $('loginForm').style.display = 'none';
             if ($('signupForm')) $('signupForm').style.display = 'none';
             if ($('recoveryForm')) $('recoveryForm').style.display = 'none';
@@ -562,12 +689,67 @@
             if (typeof window.tvTrack === 'function') {
                 window.tvTrack(profileFields ? 'signup' : 'login', { section: 'auth' }).catch(() => {});
             }
+            const pendingPromo = getCurrentPromoCode();
+            if (pendingPromo && client) {
+                const redeemRes = await redeemPromoCode(client, pendingPromo, null);
+                if (redeemRes.ok) {
+                    if ($('authPromoCode')) $('authPromoCode').value = '';
+                    notifyAuthToast('Activation code applied — welcome to Pro!', 'success');
+                } else if (!redeemRes.skipped) {
+                    setStoredPromoCode('');
+                    isSubmittingAuth = false;
+                    inOtpStep = false;
+                    showTab('login');
+                    showError(`Signed in, but code "${pendingPromo}" could not be applied: ${redeemRes.error}`);
+                    notifyAuthToast(redeemRes.error, 'error');
+                    if ($('authPromoCode')) $('authPromoCode').value = pendingPromo;
+                    setPromoExpanded(true, false);
+                    try {
+                        const { data } = await client.auth.getSession();
+                        if (data && data.session) {
+                            activeSession = data.session;
+                            syncPromoSessionUi(true);
+                            await renderActiveSession(client, data.session);
+                        }
+                    } catch (e) {}
+                    return;
+                }
+            }
             try { sessionStorage.removeItem('tv_oauth_next'); } catch (e) {}
             location.href = nextTarget;
         }
 
+        if ($('authPromoApplyBtn')) {
+            $('authPromoApplyBtn').onclick = async () => {
+                hideAlerts();
+                const code = getCurrentPromoCode();
+                if (!code) {
+                    setPromoExpanded(true, true);
+                    return showError('Enter an activation or promo code first.');
+                }
+                const btn = $('authPromoApplyBtn');
+                setLoading(btn, true);
+                const client = await waitForClient();
+                if (!client) {
+                    setLoading(btn, false);
+                    return showError('Service unavailable right now. Try again shortly.');
+                }
+                const res = await redeemPromoCode(client, code, activeSession);
+                setLoading(btn, false);
+                if (res.ok) {
+                    if ($('authPromoCode')) $('authPromoCode').value = '';
+                    showSuccess('Activation code redeemed — Pro access is now active!');
+                    notifyAuthToast('Activation code applied!', 'success');
+                } else {
+                    showError(res.error || 'Invalid or already-used activation code.');
+                    notifyAuthToast(res.error || 'Invalid activation code.', 'error');
+                }
+            };
+        }
+
         async function renderActiveSession(client, session) {
             activeSession = session || null;
+            syncPromoSessionUi(!!(session && session.user));
             const card = $('activeSessionCard');
             if (!card) return;
             if (!session || !session.user || inRecovery || inOtpStep) {
@@ -635,6 +817,7 @@
                 }
                 if (typeof window.tvClearSupabaseTokens === 'function') window.tvClearSupabaseTokens();
                 activeSession = null;
+                syncPromoSessionUi(false);
                 if ($('activeSessionCard')) $('activeSessionCard').style.display = 'none';
                 setLoading(btn, false);
                 showSuccess('Signed out. Enter credentials below.');
@@ -1175,6 +1358,7 @@
                     showRecoveryForm();
                 } else if (event === 'SIGNED_OUT') {
                     activeSession = null;
+                    syncPromoSessionUi(false);
                     if ($('activeSessionCard')) $('activeSessionCard').style.display = 'none';
                     if (window.tvScope) window.tvScope.syncUser(null);
                 } else if (event === 'SIGNED_IN' && session && inOtpStep && awaitingEmailConfirmation) {
