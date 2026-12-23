@@ -210,11 +210,12 @@ html[data-theme="light"] body:not(.tv-app-active) .tv-progress-line {
     margin-bottom: 1.25rem;
 }
 #landing-page .landing-title {
-    margin: 0 0 1.2rem;
+    margin: 0 0 calc(1.2rem - 0.18em);
+    padding-bottom: 0.18em;
     font-family: 'Inter', sans-serif;
     font-size: clamp(2.85rem, 5vw, 4.35rem);
     font-weight: 800;
-    line-height: 1.03;
+    line-height: 1.1;
     letter-spacing: -0.04em;
     background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
     -webkit-background-clip: text;
