@@ -980,7 +980,7 @@
                         if (srv.entitled || LOGIC.isPaidPlan(srv.plan)) {
                             resolvedEntitled = true;
                             resolvedPlan = (resolvedPlan === 'owner' || LOGIC.normalizePlan(srv.plan) === 'owner') ? 'owner' : 'pro';
-                        } else if (srv.expired && resolvedPlan !== 'owner') {
+                        } else if (resolvedPlan !== 'owner') {
                             resolvedEntitled = false;
                             resolvedPlan = 'free';
                         }

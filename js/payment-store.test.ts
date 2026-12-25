@@ -143,3 +143,71 @@ test('payment store enforces subscription duration expiration and renewal extens
     assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-1y'), true);
     assert.equal(store.claimSubscriptionEmailDispatch('sub-user', 'tvj-sub-renew-2'), true);
 });
+
+test('payment store blocks txRef replay stacking and cross-account reuse even after renewal and reload', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-replay-test-'));
+    const storeFile = path.join(tmpDir, 'payments.json');
+    try {
+        const dayMs = 24 * 60 * 60 * 1000;
+        let now = 50_000_000;
+        const store = createPaymentStore({ filePath: storeFile, now: () => now });
+
+        const firstGrant = store.grantEntitlement({
+            userId: 'alice',
+            email: 'alice@example.com',
+            plan: 'pro',
+            billingCycle: 'monthly',
+            durationDays: 30,
+            txRef: 'tvj-alice-tx1',
+            amount: 500,
+            currency: 'ETB'
+        });
+        const initialExpiry = firstGrant.expiresAt;
+        assert.equal(initialExpiry, now + 30 * dayMs);
+
+        // Replaying the same txRef must NOT extend expiry (zero stacking)
+        const replaySameUser = store.grantEntitlement({
+            userId: 'alice',
+            email: 'alice@example.com',
+            plan: 'pro',
+            billingCycle: 'monthly',
+            durationDays: 30,
+            txRef: 'tvj-alice-tx1',
+            amount: 500,
+            currency: 'ETB'
+        });
+        assert.equal(replaySameUser.expiresAt, initialExpiry);
+
+        // Another user must NOT be able to claim alice's consumed txRef
+        assert.equal(store.verifyOwnership('tvj-alice-tx1', 'mallory').ok, false);
+        assert.equal(store.grantEntitlement({
+            userId: 'mallory',
+            email: 'mallory@example.com',
+            plan: 'pro',
+            billingCycle: 'monthly',
+            durationDays: 30,
+            txRef: 'tvj-alice-tx1',
+            amount: 500,
+            currency: 'ETB'
+        }), null);
+
+        // Even after alice renews with a newer txRef2, old txRef1 remains consumed & locked
+        now += 31 * dayMs;
+        store.grantEntitlement({
+            userId: 'alice',
+            email: 'alice@example.com',
+            plan: 'pro',
+            billingCycle: 'monthly',
+            durationDays: 30,
+            txRef: 'tvj-alice-tx2',
+            amount: 500,
+            currency: 'ETB'
+        });
+        const reloaded = createPaymentStore({ filePath: storeFile, now: () => now });
+        assert.equal(reloaded.verifyOwnership('tvj-alice-tx1', 'mallory').ok, false);
+        assert.equal(reloaded.verifyOwnership('tvj-alice-tx1', 'alice').alreadyConsumed, true);
+        assert.equal(reloaded.getConsumedTxRef('tvj-alice-tx1')?.userId, 'alice');
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});

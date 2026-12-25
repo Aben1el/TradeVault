@@ -16,7 +16,12 @@
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    background: #0d0e10;
+    background: #0d0e10 url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDABMNDhEODBMRDxEVFBMXHTAfHRoaHToqLCMwRT1JR0Q9Q0FMVm1dTFFoUkFDX4JgaHF1e3x7SlyGkIV3j214e3b/wAALCAAWACgBAREA/8QAGQAAAgMBAAAAAAAAAAAAAAAAAwQBAgUG/8QAIhAAAgICAQMFAAAAAAAAAAAAAQIAAwQhEQUSMTJBUnGh/9oACAEBAAA/ANgJXzphCCtfkJPaANMIJyoG3EqFRvcGccvUckH1GPU5+RYvBJEZOTatWrP2K35LInc9nJ+4svWGQ6YzLfMY6AAkLm2r4Msc+1l4Jgnvd9EmDJM//9k=") center 42% / cover no-repeat;
+}
+.auth-scenery picture {
+    position: absolute;
+    inset: 0;
+    display: block;
 }
 .auth-scenery-img {
     position: absolute;

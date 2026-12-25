@@ -75,7 +75,7 @@ test('tx_ref generation binds deterministically to user and passes validation', 
 });
 
 test('SSRF and checkout URL validators reject non-HTTPS and private targets', () => {
-    assert.equal(validateGatewayBaseUrl(''), 'https://birrgate.nexgrid.lol/api/v1');
+    assert.equal(validateGatewayBaseUrl(''), 'https://birrgate.onrender.com/api/v1');
     assert.equal(validateGatewayBaseUrl('https://api.birrgate.com/v1/'), 'https://api.birrgate.com/v1');
     assert.equal(validateGatewayBaseUrl('http://api.chapa.co/v1'), '');
     assert.equal(validateGatewayBaseUrl('https://127.0.0.1/v1'), '');
@@ -85,16 +85,16 @@ test('SSRF and checkout URL validators reject non-HTTPS and private targets', ()
     assert.equal(validateGatewayBaseUrl('https://user:pass@api.chapa.co/v1'), '');
 
     assert.equal(
-        resolveGatewayEndpointUrl('https://birrgate.nexgrid.lol/api/v1', '/api/v1/transaction/initialize'),
-        'https://birrgate.nexgrid.lol/api/v1/transaction/initialize'
+        resolveGatewayEndpointUrl('https://birrgate.onrender.com/api/v1', '/api/v1/transaction/initialize'),
+        'https://birrgate.onrender.com/api/v1/transaction/initialize'
     );
     assert.equal(
-        resolveGatewayEndpointUrl('https://birrgate.nexgrid.lol/api/v1', '/transaction/verify', '/api/v1/transaction/verify'),
-        'https://birrgate.nexgrid.lol/api/v1/transaction/verify'
+        resolveGatewayEndpointUrl('https://birrgate.onrender.com/api/v1', '/transaction/verify', '/api/v1/transaction/verify'),
+        'https://birrgate.onrender.com/api/v1/transaction/verify'
     );
     assert.equal(
-        resolveGatewayEndpointUrl('https://birrgate.nexgrid.lol', '/api/v1/transaction/verify', '/api/v1/transaction/verify'),
-        'https://birrgate.nexgrid.lol/api/v1/transaction/verify'
+        resolveGatewayEndpointUrl('https://birrgate.onrender.com', '/api/v1/transaction/verify', '/api/v1/transaction/verify'),
+        'https://birrgate.onrender.com/api/v1/transaction/verify'
     );
 
     assert.equal(validateCheckoutUrl('https://checkout.chapa.co/checkout/payment/abc'), 'https://checkout.chapa.co/checkout/payment/abc');
@@ -103,12 +103,12 @@ test('SSRF and checkout URL validators reject non-HTTPS and private targets', ()
     assert.equal(validateCheckoutUrl('https://192.168.1.10/pay'), '');
 
     assert.equal(
-        extractCheckoutUrl({ status: 'success', data: { checkout_url: 'https://birrgate.nexgrid.lol/pay/chk_123' } }),
-        'https://birrgate.nexgrid.lol/pay/chk_123'
+        extractCheckoutUrl({ status: 'success', data: { checkout_url: 'https://birrgate.onrender.com/pay/chk_123' } }),
+        'https://birrgate.onrender.com/pay/chk_123'
     );
     assert.equal(
-        extractCheckoutUrl({ status: 'success', data: { checkout_url: '/pay/chk_456' } }, 'https://birrgate.nexgrid.lol/api/v1'),
-        'https://birrgate.nexgrid.lol/pay/chk_456'
+        extractCheckoutUrl({ status: 'success', data: { checkout_url: '/pay/chk_456' } }, 'https://birrgate.onrender.com/api/v1'),
+        'https://birrgate.onrender.com/pay/chk_456'
     );
     assert.equal(
         extractCheckoutUrl({ status: 'success', data: { checkout_url: '//evil.example/pay' } }),
@@ -119,19 +119,19 @@ test('SSRF and checkout URL validators reject non-HTTPS and private targets', ()
         ''
     );
     assert.equal(
-        extractCheckoutUrl({ status: 'success', data: { checkoutUrl: 'https://birrgate.nexgrid.lol/pay/chk_camel' } }),
-        'https://birrgate.nexgrid.lol/pay/chk_camel'
+        extractCheckoutUrl({ status: 'success', data: { checkoutUrl: 'https://birrgate.onrender.com/pay/chk_camel' } }),
+        'https://birrgate.onrender.com/pay/chk_camel'
     );
     assert.equal(
-        extractCheckoutUrl({ status: 'success', redirect_url: 'https://birrgate.nexgrid.lol/pay/chk_redir' }),
-        'https://birrgate.nexgrid.lol/pay/chk_redir'
+        extractCheckoutUrl({ status: 'success', redirect_url: 'https://birrgate.onrender.com/pay/chk_redir' }),
+        'https://birrgate.onrender.com/pay/chk_redir'
     );
     assert.equal(
         extractCheckoutUrl(
             { status: 'success', data: { checkout_url: 'https://localhost:10000/pay/tvj-abc?session=tok123' } },
-            'https://birrgate.nexgrid.lol/api/v1'
+            'https://birrgate.onrender.com/api/v1'
         ),
-        'https://birrgate.nexgrid.lol/pay/tvj-abc?session=tok123'
+        'https://birrgate.onrender.com/pay/tvj-abc?session=tok123'
     );
 });
 
@@ -156,10 +156,10 @@ test('static host detection and checkout response classification report accurate
     const ready = classifyCheckoutResponse({
         httpOk: true,
         status: 200,
-        data: { ok: true, tx_ref: 'tvj-1234-abc', checkout_url: 'https://birrgate.nexgrid.lol/pay/ok' }
+        data: { ok: true, tx_ref: 'tvj-1234-abc', checkout_url: 'https://birrgate.onrender.com/pay/ok' }
     });
     assert.equal(ready.ok, true);
-    assert.equal(ready.checkoutUrl, 'https://birrgate.nexgrid.lol/pay/ok');
+    assert.equal(ready.checkoutUrl, 'https://birrgate.onrender.com/pay/ok');
 });
 
 test('parseGatewayVerifyStatus enforces completed status, currency, tx_ref, and minimum amount', () => {
@@ -204,6 +204,33 @@ test('parseGatewayVerifyStatus enforces completed status, currency, tx_ref, and 
         'tvj-a9c4b211-abc'
     );
     assert.equal(wrongRef.verified, false);
+
+    const missingAmount = parseGatewayVerifyStatus(
+        { status: 'success', data: { status: 'success', tx_ref: 'tvj-a9c4b211-abc', currency: 'ETB' } },
+        3,
+        'ETB',
+        'tvj-a9c4b211-abc'
+    );
+    assert.equal(missingAmount.verified, false);
+    assert.equal(missingAmount.status, 'invalid_amount');
+
+    const missingCurrency = parseGatewayVerifyStatus(
+        { status: 'success', data: { status: 'success', tx_ref: 'tvj-a9c4b211-abc', amount: 3 } },
+        3,
+        'ETB',
+        'tvj-a9c4b211-abc'
+    );
+    assert.equal(missingCurrency.verified, false);
+    assert.equal(missingCurrency.status, 'currency_mismatch');
+
+    const missingRef = parseGatewayVerifyStatus(
+        { status: 'success', data: { status: 'success', amount: 3, currency: 'ETB' } },
+        3,
+        'ETB',
+        'tvj-a9c4b211-abc'
+    );
+    assert.equal(missingRef.verified, false);
+    assert.equal(missingRef.status, 'mismatch');
 });
 
 test('price parsing, subscription multi-month discounts, expiry timestamps, and name splitting', () => {

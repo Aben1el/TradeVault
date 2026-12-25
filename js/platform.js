@@ -286,11 +286,15 @@
 
     /* ---- quiet once-daily notifications ---- */
     async function quietNotifs() {
+        const mc = document.getElementById('mainContent');
+        if (!mc || mc.style.display === 'none' || typeof db === 'undefined') return;
+        const uidCheck = (typeof tvUid === 'function') ? await tvUid() : null;
+        if (!uidCheck) return;
         const dateKey = typeof getLocalDateKey === 'function' ? getLocalDateKey : (d => new Date(d).toISOString().split('T')[0]);
         const today = dateKey(new Date());
         const dayKey = 'tv_notif_' + today;
         const key = window.tvScope ? window.tvScope.getAccountKey(dayKey) : dayKey;
-        if (localStorage.getItem(key) || typeof db === 'undefined') return;
+        if (localStorage.getItem(key)) return;
         localStorage.setItem(key, '1');
         const trades = await db.getAllTrades();
         const tPnl = trades.filter(t => dateKey(t.entryDate) === today).reduce((s, t) => s + (t.profitLoss || 0), 0);

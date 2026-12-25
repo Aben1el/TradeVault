@@ -8,9 +8,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="Images/favicon.png?v=9">
     <link rel="shortcut icon" href="favicon.ico?v=9">
     <link rel="apple-touch-icon" href="Images/favicon.png?v=9">
-    <link rel="preload" as="image" href="Images/auth-mountains.jpg">
+    <link rel="preload" as="image" href="Images/auth-mountains.webp?v=1" type="image/webp" fetchpriority="high">
     <link rel="stylesheet" href="css/main.css?v=34">
-    <link rel="stylesheet" href="css/auth.css?v=27">
+    <link rel="stylesheet" href="css/auth.css?v=28">
     <link rel="stylesheet" href="css/theme-dark.css?v=9">
     <link rel="stylesheet" href="css/theme-light.css?v=14">
     <link rel="stylesheet" href="css/hover-motion.css?v=7">
@@ -19,7 +19,10 @@
 <body class="auth-body">
     <!-- Photorealistic monochrome misty mountain backdrop -->
     <div class="auth-scenery" aria-hidden="true">
-        <img class="auth-scenery-img" src="Images/auth-mountains.jpg" alt="" decoding="async">
+        <picture>
+            <source srcset="Images/auth-mountains.webp?v=1" type="image/webp">
+            <img class="auth-scenery-img" src="Images/auth-mountains.jpg?v=1" alt="" width="1280" height="714" fetchpriority="high" decoding="sync">
+        </picture>
         <div class="auth-scenery-veil"></div>
     </div>
 

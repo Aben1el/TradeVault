@@ -32,6 +32,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
     const pending = new Map();
     const entitled = new Map();
     const redeemedCodes = new Map();
+    const consumedTxRefs = new Map();
     const validHashes = Array.isArray(allowedCodeHashes)
         ? allowedCodeHashes.map(h => String(h || '').trim().toLowerCase()).filter(h => /^[0-9a-f]{64}$/.test(h))
         : [];
@@ -53,6 +54,24 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
                 for (const item of raw.entitled) {
                     if (item && item.userId && item.plan) {
                         entitled.set(String(item.userId), item);
+                        if (item.txRef) {
+                            consumedTxRefs.set(String(item.txRef), {
+                                txRef: String(item.txRef),
+                                userId: String(item.userId),
+                                consumedAt: Number(item.verifiedAt) || now(),
+                                amount: Number(item.amount) || 0,
+                                currency: String(item.currency || 'ETB').toUpperCase(),
+                                billingCycle: String(item.billingCycle || 'monthly'),
+                                gateway: String(item.gateway || 'gateway')
+                            });
+                        }
+                    }
+                }
+            }
+            if (raw && Array.isArray(raw.consumedTxRefs)) {
+                for (const item of raw.consumedTxRefs) {
+                    if (item && item.txRef && item.userId) {
+                        consumedTxRefs.set(String(item.txRef), item);
                     }
                 }
             }
@@ -78,6 +97,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
                 updatedAt: now(),
                 pending: Array.from(pending.values()),
                 entitled: Array.from(entitled.values()),
+                consumedTxRefs: Array.from(consumedTxRefs.values()),
                 redeemedCodes: Array.from(redeemedCodes.values())
             };
             fs.writeFileSync(tmp, JSON.stringify(snapshot, null, 2), { encoding: 'utf8', mode: 0o600 });
@@ -124,10 +144,22 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         return pending.get(String(txRef || '')) || null;
     }
 
+    function getConsumedTxRef(txRef) {
+        const ref = String(txRef || '').trim();
+        if (!ref) return null;
+        return consumedTxRefs.get(ref) || null;
+    }
+
     function verifyOwnership(txRef, userId) {
         const ref = String(txRef || '');
         const uid = String(userId || '');
         if (!ref || !uid) return { ok: false, reason: 'missing_identity' };
+
+        const consumed = consumedTxRefs.get(ref);
+        if (consumed) {
+            if (consumed.userId !== uid) return { ok: false, reason: 'forbidden' };
+            return { ok: true, entry: entitled.get(uid) || consumed, alreadyConsumed: true };
+        }
 
         const existing = pending.get(ref);
         if (existing) {
@@ -137,7 +169,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
 
         const userEnt = entitled.get(uid);
         if (userEnt && userEnt.txRef === ref) {
-            return { ok: true, entry: userEnt };
+            return { ok: true, entry: userEnt, alreadyConsumed: true };
         }
 
         for (const ent of entitled.values()) {
@@ -152,8 +184,16 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
     function grantEntitlement({ userId, email, plan = 'pro', billingCycle = 'monthly', durationDays = 0, expiresAt = null, txRef = '', amount = 0, currency = 'ETB', gateway = 'gateway' }) {
         const uid = String(userId || '').trim();
         if (!uid) return null;
-        const curNow = now();
+        const cleanRef = String(txRef || '').trim();
         const existing = entitled.get(uid);
+        if (cleanRef) {
+            const consumed = consumedTxRefs.get(cleanRef);
+            if (consumed) {
+                if (consumed.userId !== uid) return null;
+                return existing || null;
+            }
+        }
+        const curNow = now();
         let resolvedExpiresAt = Number.isFinite(Number(expiresAt)) && Number(expiresAt) > 0 ? Number(expiresAt) : null;
         const days = Number(durationDays);
         if (!resolvedExpiresAt && Number.isFinite(days) && days > 0) {
@@ -167,7 +207,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
             billingCycle: String(billingCycle || 'monthly'),
             durationDays: Number.isFinite(days) && days > 0 ? days : 0,
             expiresAt: resolvedExpiresAt,
-            txRef: String(txRef || ''),
+            txRef: cleanRef,
             amount: Number(amount) || 0,
             currency: String(currency || 'ETB').toUpperCase(),
             gateway: String(gateway || 'gateway'),
@@ -175,7 +215,18 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
             subscriptionEmailSentTxRef: (existing && existing.subscriptionEmailSentTxRef) || ''
         };
         entitled.set(uid, record);
-        if (txRef) pending.delete(String(txRef));
+        if (cleanRef) {
+            pending.delete(cleanRef);
+            consumedTxRefs.set(cleanRef, {
+                txRef: cleanRef,
+                userId: uid,
+                consumedAt: curNow,
+                amount: record.amount,
+                currency: record.currency,
+                billingCycle: record.billingCycle,
+                gateway: record.gateway
+            });
+        }
         persist();
         return record;
     }
@@ -292,6 +343,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
         return {
             pending: Array.from(pending.values()),
             entitled: Array.from(entitled.values()),
+            consumedTxRefs: Array.from(consumedTxRefs.values()),
             redeemedCodes: Array.from(redeemedCodes.values())
         };
     }
@@ -301,6 +353,7 @@ function createPaymentStore({ filePath = '', now = () => Date.now(), allowedCode
     return {
         recordPending,
         getPending,
+        getConsumedTxRef,
         verifyOwnership,
         grantEntitlement,
         claimSubscriptionEmailDispatch,

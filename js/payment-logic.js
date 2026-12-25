@@ -1,5 +1,5 @@
 (function (root) {
-    const DEFAULT_GATEWAY_BASE = 'https://birrgate.nexgrid.lol/api/v1';
+    const DEFAULT_GATEWAY_BASE = 'https://birrgate.onrender.com/api/v1';
     const DEFAULT_INIT_PATH = '/api/v1/transaction/initialize';
     const DEFAULT_VERIFY_PATH = '/api/v1/transaction/verify';
     const DEFAULT_PRICE_ETB = 3;
@@ -373,8 +373,8 @@
             };
         }
 
-        const returnedRef = String(data.tx_ref || data.reference || payload.tx_ref || '').trim();
-        if (expectedTxRef && returnedRef && returnedRef !== expectedTxRef) {
+        const returnedRef = String(data.tx_ref || data.reference || payload.tx_ref || payload.reference || '').trim();
+        if (expectedTxRef && (!returnedRef || returnedRef !== expectedTxRef)) {
             return {
                 verified: false,
                 status: 'mismatch',
@@ -382,8 +382,9 @@
             };
         }
 
-        const returnedCurrency = String(data.currency || expectedCurrency || CURRENCY).trim().toUpperCase();
-        if (expectedCurrency && returnedCurrency !== String(expectedCurrency).toUpperCase()) {
+        const rawCurrency = data.currency !== undefined ? data.currency : payload.currency;
+        const returnedCurrency = String(rawCurrency || '').trim().toUpperCase();
+        if (expectedCurrency && (!returnedCurrency || returnedCurrency !== String(expectedCurrency).toUpperCase())) {
             return {
                 verified: false,
                 status: 'currency_mismatch',
@@ -392,13 +393,15 @@
         }
 
         const rawAmount = data.amount !== undefined ? data.amount : payload.amount;
-        if (expectedAmountEtb > 0 && rawAmount !== undefined && rawAmount !== null && rawAmount !== '') {
-            const paidAmount = Number(rawAmount);
-            if (!Number.isFinite(paidAmount) || paidAmount + 0.001 < expectedAmountEtb) {
+        const paidAmount = Number(rawAmount);
+        if (expectedAmountEtb > 0) {
+            if (rawAmount === undefined || rawAmount === null || rawAmount === '' || !Number.isFinite(paidAmount) || paidAmount <= 0 || paidAmount + 0.001 < expectedAmountEtb) {
                 return {
                     verified: false,
-                    status: 'underpaid',
-                    reason: 'Paid amount is below the required amount.'
+                    status: (rawAmount !== undefined && rawAmount !== null && rawAmount !== '' && Number.isFinite(paidAmount) && paidAmount >= 0) ? 'underpaid' : 'invalid_amount',
+                    reason: (rawAmount !== undefined && rawAmount !== null && rawAmount !== '' && Number.isFinite(paidAmount) && paidAmount >= 0)
+                        ? 'Paid amount is below the required amount.'
+                        : 'Missing or invalid payment amount.'
                 };
             }
         }
@@ -407,8 +410,8 @@
             verified: true,
             status: effectiveStatus,
             txRef: returnedRef || expectedTxRef,
-            amount: Number(rawAmount) || expectedAmountEtb,
-            currency: returnedCurrency
+            amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : expectedAmountEtb,
+            currency: returnedCurrency || String(expectedCurrency || CURRENCY).toUpperCase()
         };
     }
 
